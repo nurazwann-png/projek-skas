@@ -68,8 +68,10 @@ function jalankan(nama: string, input: Record<string, unknown>, d: Data, cadanga
       if (d.skop.spm.jenis === "tiada") return { ralat: d.skop.spm.sebab };
       return prestasiSpm(d);
     case "rekod_skas":
+      if (d.skop.skas.jenis === "tiada") return { ralat: d.skop.skas.sebab };
       return rekodSkas(d);
     case "aduan_fasiliti":
+      if (d.skop.efasiliti.jenis === "tiada") return { ralat: d.skop.efasiliti.sebab };
       return aduanFasiliti(d, typeof input.status === "string" ? input.status : undefined);
     case "cadang_peringatan_markah": {
       const ids = Array.isArray(input.kelasIds) ? input.kelasIds.map(String).slice(0, 40) : [];

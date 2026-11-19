@@ -65,6 +65,8 @@ export function LaporanApp() {
         const sesi = auth.session();
         const pengguna = sesi && auth.findById(sesi.uid);
         if (!sesi || !pengguna) return location.replace("/welcome.html");
+        // Akaun terhad (contohnya akaun demo SK@S) tidak membuka Laporan
+        if (pengguna.apps?.length) return location.replace("/ppd-dalat.html");
         if (sesi.level === "pengguna") return location.replace("/ppd-dalat.html"); // laporan untuk pentadbir sekolah dan PPD
         const dariHash = TAB.find((t) => t.id === location.hash.slice(1));
         if (dariHash) setTab(dariHash.id);

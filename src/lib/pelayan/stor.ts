@@ -4,7 +4,7 @@
 // mengubah item berlainan (cth. markah murid berlainan) tidak saling menimpa.
 import { db, type Pertanyaan } from "./db";
 import benihOrganisasi from "./benih-organisasi.json";
-import { janaDataUjian } from "./benih-ujian";
+import { AKAUN_DEMO_SKAS, janaDataUjian } from "./benih-ujian";
 import { bersihNama } from "./nama";
 
 export type JenisKoleksi = "senarai" | "peta" | "nilai";
@@ -46,6 +46,8 @@ export interface PenggunaStor {
   kodSekolah: string;
   org?: string;
   roles: string[];
+  apps?: string[]; // akaun terhad: hanya aplikasi ini (contohnya akaun demo SK@S)
+  utama?: boolean; // akaun demo yang dipaparkan pada halaman log masuk
 }
 
 export const DOMAIN_RASMI = ["moe.gov.my", "moe-dl.edu.my"];
@@ -123,6 +125,18 @@ function pastikanBenih() {
       if (modDemo()) {
         const ada = await p.query<{ n: number }>(`SELECT count(*)::int AS n FROM stor_item WHERE koleksi IN ('ppd_organisasi','ppd_users')`);
         if (!ada.rows[0]?.n) return gantiKoleksi(janaDataUjian(), null);
+        // Pangkalan data demo sedia ada: tambah akaun demo SK@S jika belum wujud (data lain tidak disentuh)
+        const { pengguna: u, profil, rekod } = AKAUN_DEMO_SKAS;
+        const wujud = await p.query(`SELECT 1 FROM stor_item WHERE koleksi = 'ppd_users' AND id = $1`, [u.id]);
+        if (!wujud.rows.length) {
+          await p.transaksi(async (q) => {
+            await upsert(q, "ppd_users", u.id, u, null);
+            const t = await q.query<{ nilai: string[] }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = 'ppd_users'`, [TERTIB]);
+            await upsert(q, TERTIB, "ppd_users", [u.id, ...(t.rows[0]?.nilai || []).filter((x) => x !== u.id)], null);
+            await q.query(`INSERT INTO stor_item (koleksi, id, nilai) VALUES ('ppd_profil', $1, $2::jsonb) ON CONFLICT DO NOTHING`, [u.id, JSON.stringify(profil)]);
+            await q.query(`INSERT INTO stor_item (koleksi, id, nilai) VALUES ('ppd_skas_rekod', $1, $2::jsonb) ON CONFLICT DO NOTHING`, [u.id, JSON.stringify(rekod)]);
+          });
+        }
       }
       await p.transaksi(async (q) => {
         const ada = await q.query<{ koleksi: string }>(`SELECT DISTINCT koleksi FROM stor_item WHERE koleksi IN ('ppd_organisasi','ppd_users')`);

@@ -48,6 +48,7 @@ export interface Pengguna {
   kodSekolah: string;
   org: string;
   roles: string[];
+  apps?: string[]; // akaun terhad: hanya aplikasi ini (contohnya akaun demo SK@S)
 }
 
 export type Tahap = "pengguna" | "sekolah" | "admin" | "superadmin";

@@ -713,9 +713,9 @@ img { max-width: 100%; }
       <div class="panel" id="pautan">
         <div class="panel-h"><span><span class="panel-ic"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></span>Pautan Pantas</span></div>
         <div class="qgrid">
-          <a class="qlink" style="--c:#0b7f77" href="skas-preview.html"><span class="qlink-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></svg></span><span><b>SK@S</b><small>Kualiti@Sekolah</small></span></a>
+          <a class="qlink" data-app="skas" style="--c:#0b7f77" href="skas-preview.html"><span class="qlink-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></svg></span><span><b>SK@S</b><small>Kualiti@Sekolah</small></span></a>
           <a class="qlink" data-app="spm" style="--c:#9a6f12" href="/spm"><span class="qlink-ic"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span><b>Analitik SPM</b><small>GPS &amp; trend</small></span></a>
-          <a class="qlink" style="--c:#1d6fa5" href="/e-fasiliti"><span class="qlink-ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span><b>e-Fasiliti</b><small>Aduan kerosakan</small></span></a>
+          <a class="qlink" data-app="efasiliti" style="--c:#1d6fa5" href="/e-fasiliti"><span class="qlink-ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span><b>e-Fasiliti</b><small>Aduan kerosakan</small></span></a>
           <a class="qlink" style="--c:#13406e" href="https://www.moe.gov.my" target="_blank" rel="noopener"><span class="qlink-ic"><svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></span><span><b>Laman Web KPM</b><small>moe.gov.my</small></span></a>
           <a class="qlink" id="q-laporan" style="--c:#6941c6;grid-column:1 / -1;flex-direction:row;align-items:center" href="/laporan" hidden><span class="qlink-ic"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span><span><b>Laporan</b><small>SKPM 5.4, SPM dan ketepatan AI · cetak atau Excel</small></span></a>
         </div>
@@ -755,9 +755,9 @@ img { max-width: 100%; }
     <div>
       <h4>Aplikasi</h4>
       <ul>
-        <li><a href="skas-preview.html">SK@S</a></li>
+        <li data-app="skas"><a href="skas-preview.html">SK@S</a></li>
         <li data-app="spm"><a href="/spm">Analitik SPM</a></li>
-        <li><a href="/e-fasiliti">e-Fasiliti</a></li>
+        <li data-app="efasiliti"><a href="/e-fasiliti">e-Fasiliti</a></li>
       </ul>
     </div>
     <div>
@@ -1045,6 +1045,9 @@ const ICON_USERS = '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a
 function getUser() { return A.currentUser(); }
 // Analitik SPM hanya untuk SMK dan pegawai PPD; SK dan SJK tidak menduduki SPM
 const bolehSpm = (u = getUser()) => A.aksesApp(u, 'spm');
+const bolehApp = (app, u = getUser()) => A.aksesApp(u, app);
+// Akaun terhad kepada aplikasi tertentu (contohnya akaun demo SK@S)
+const akaunTerhad = (u = getUser()) => !!(u && Array.isArray(u.apps) && u.apps.length);
 function activeLevel() { const s = A.session(); return s ? s.level : 'pengguna'; }
 
 function roleView(u, lv, app) {
@@ -1176,8 +1179,8 @@ function renderFokus(u, lv) {
       </span>
     </a>`}
     <div class="fokus-rows">
-      <a class="fokus-row" href="${A.APPS.skas.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.award}</svg></span><span class="l">${s.lblRekod}</span><b>${bilRekod}</b>${go}</a>
-      <a class="fokus-row" href="${A.APPS.efasiliti.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.wrench}</svg></span><span class="l">${s.lblTiket}</span><b>${aduan}</b>${go}</a>
+      ${bolehApp('skas', u) ? `<a class="fokus-row" href="${A.APPS.skas.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.award}</svg></span><span class="l">${s.lblRekod}</span><b>${bilRekod}</b>${go}</a>` : ''}
+      ${bolehApp('efasiliti', u) ? `<a class="fokus-row" href="${A.APPS.efasiliti.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.wrench}</svg></span><span class="l">${s.lblTiket}</span><b>${aduan}</b>${go}</a>` : ''}
     </div>`;
   // Cincin terisi selepas lukisan pertama supaya peralihan kelihatan
   const isi = el.querySelector('.isi');
@@ -1194,11 +1197,11 @@ function renderKPI(u, lv) {
     const aduan = PPDData.efasiliti.tiket().filter(t => t.pelaporId === u.id && PPDData.efasiliti.aktif(t)).length;
     el.innerHTML = (bolehSpm(u)
       ? kpiHTML('book', '#2f6fb3', kelas.length, 'Kelas Saya') + kpiHTML('pen', belum ? '#b54708' : '#17935a', belum, 'Markah Percubaan Belum Diisi')
-      : kpiHTML('grid', '#2f6fb3', 2, 'Aplikasi Untuk Anda') + kpiHTML('cal', '#c4321f', 2026, 'Sesi Persekolahan'))
-      + kpiHTML('award', '#0f9e94', rekod.length, 'Rekod Pencapaian SK@S')
-      + kpiHTML('wrench', '#1d6fa5', aduan, 'Aduan Aktif Saya');
+      : kpiHTML('grid', '#2f6fb3', APP_CARDS.filter(([, a]) => bolehApp(a, u)).length, 'Aplikasi Untuk Anda') + kpiHTML('cal', '#c4321f', 2026, 'Sesi Persekolahan'))
+      + (bolehApp('skas', u) ? kpiHTML('award', '#0f9e94', rekod.length, 'Rekod Pencapaian SK@S') : '')
+      + (bolehApp('efasiliti', u) ? kpiHTML('wrench', '#1d6fa5', aduan, 'Aduan Aktif Saya') : '');
   } else {
-    el.innerHTML = kpiHTML('grid', '#2f6fb3', 3, 'Aplikasi Aktif')
+    el.innerHTML = kpiHTML('grid', '#2f6fb3', APP_CARDS.filter(([, a]) => bolehApp(a, u)).length, 'Aplikasi Aktif')
       + kpiHTML('school', '#c8962a', PPDLokasi.senarai.filter(l => l.jenis !== 'PPD').length, 'Sekolah Seliaan')
       + kpiHTML('users', '#17935a', A.users().length, 'Pengguna Berdaftar')
       + kpiHTML('cal', '#c4321f', 2026, 'Sesi Persekolahan');
@@ -1214,7 +1217,7 @@ function renderTugasan(u, lv) {
   const sec = document.getElementById('tugasan');
   sec.hidden = lv !== 'pengguna';
   if (sec.hidden) return;
-  const list = PPDData.tugasan(u);
+  const list = PPDData.tugasan(u).filter(t => bolehApp(t.app, u));
   document.getElementById('tugasan-meta').textContent = list.length ? `${list.length} perkara perlu perhatian` : '';
   document.getElementById('tugasan-list').innerHTML = list.length ? list.map(t => {
     const [lbl, c, ic] = APP_GAYA[t.app];
@@ -1252,11 +1255,14 @@ function updateUI() {
   document.getElementById('greet').textContent = `${salam()},`;
   document.getElementById('greet-nama').textContent = u.nama;
   renderFokus(u, lv);
-  document.getElementById('q-laporan').hidden = lv === 'pengguna';
+  document.getElementById('q-laporan').hidden = lv === 'pengguna' || akaunTerhad(u);
   APP_CARDS.forEach(([, app, strip]) => buildRoleStrip(app, strip));
-  const adaSpm = bolehSpm(u);
-  document.getElementById('spm-card').hidden = !adaSpm;
-  document.querySelectorAll('[data-app="spm"]').forEach(e => { e.hidden = !adaSpm; });
+  // Kad dan pautan aplikasi ikut akses pengguna (SPM hanya SMK; akaun terhad hanya aplikasinya)
+  APP_CARDS.forEach(([cardId, app]) => {
+    const ada = bolehApp(app, u);
+    document.getElementById(cardId).hidden = !ada;
+    document.querySelectorAll(`[data-app="${app}"]`).forEach(e => { e.hidden = !ada; });
+  });
   renderLevelPills();
   if (!bolehUrusPengguna(lv)) closeUrusPengguna();
   const btnAdmin = document.getElementById('btn-pengumuman-admin');
@@ -1639,15 +1645,15 @@ document.getElementById('hero-tarikh').textContent =
   }
   function semuaItem() {
     const out = [
-      { k: 'Aplikasi', t: 'SK@S', d: 'SKPM Kualiti@Sekolah', c: '#0b7f77', ic: svg(KPI_IC.award), f: () => handleAppCardClick('skas') },
+      ...(bolehApp('skas') ? [{ k: 'Aplikasi', t: 'SK@S', d: 'SKPM Kualiti@Sekolah', c: '#0b7f77', ic: svg(KPI_IC.award), f: () => handleAppCardClick('skas') }] : []),
       ...(bolehSpm() ? [{ k: 'Aplikasi', t: 'Analitik SPM', d: 'GPS, trend dan murid berisiko', c: '#9a6f12', ic: svg(KPI_IC.chart), f: () => handleAppCardClick('spm') }] : []),
-      { k: 'Aplikasi', t: 'e-Fasiliti', d: 'Aduan dan pemantauan kerosakan', c: '#1d6fa5', ic: svg(KPI_IC.wrench), f: () => handleAppCardClick('efasiliti') },
+      ...(bolehApp('efasiliti') ? [{ k: 'Aplikasi', t: 'e-Fasiliti', d: 'Aduan dan pemantauan kerosakan', c: '#1d6fa5', ic: svg(KPI_IC.wrench), f: () => handleAppCardClick('efasiliti') }] : []),
       { k: 'Bahagian', t: 'Pengumuman', d: 'Makluman terkini PPD', ic: svg(IC.bahagian), f: keBahagian('pengumuman') },
       { k: 'Bahagian', t: 'Pautan Pantas', d: '', ic: svg(IC.bahagian), f: keBahagian('pautan') },
       { k: 'Bahagian', t: 'Lokasi Sekolah', d: 'Peta 29 sekolah seliaan', ic: svg(IC.bahagian), f: keBahagian('lokasi') },
       { k: 'Bahagian', t: 'Bantuan Teknikal', d: 'Unit ICT PPD Dalat', ic: svg(IC.bahagian), f: keBahagian('hubungi') },
     ];
-    if (activeLevel() !== 'pengguna') out.splice(3, 0,
+    if (activeLevel() !== 'pengguna' && !akaunTerhad()) out.splice(3, 0,
       { k: 'Aplikasi', t: 'Laporan', d: 'SKPM 5.4 dan SPM, sedia cetak dan Excel', ic: svg(KPI_IC.book), f: () => { location.href = '/laporan'; } },
       { k: 'Aplikasi', t: 'Ketepatan Semakan AI', d: 'Sepadan atau tidak dengan keputusan pentadbir', ic: svg(KPI_IC.pen), f: () => { location.href = '/laporan#ai'; } });
     if (bolehUrusPengguna(activeLevel())) out.push({ k: 'Tindakan', t: activeLevel() === 'superadmin' ? 'Urus Pengguna & Peranan' : 'Urus Peranan Pentadbir Sekolah', d: activeLevel() === 'superadmin' ? 'Superadmin' : 'Admin', ic: ICON_USERS, f: openUrusPengguna });

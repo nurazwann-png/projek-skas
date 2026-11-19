@@ -57,6 +57,7 @@ export async function muatData(aktor: PenggunaStor, tahapDiminta?: unknown): Pro
   const tahap = TERTIB_TAHAP.indexOf(minta) <= TERTIB_TAHAP.indexOf(maks) ? minta : maks;
 
   const skopApp = (app: App): Skop => {
+    if (aktor.apps?.length && !aktor.apps.includes(app)) return { jenis: "tiada", sebab: "Akaun ini hanya untuk aplikasi " + aktor.apps.join(", ").toUpperCase().replace("SKAS", "SK@S") + "." };
     if (app === "spm" && tahap !== "superadmin" && !(tahap === "admin" && aktor.roles.includes("admin_spm"))) {
       const menengah = o ? o.jenis === "Pejabat" || SEKOLAH_MENENGAH.test(namaSekolah) : SEKOLAH_MENENGAH.test(namaSekolah) || /^PPD\b/.test(namaSekolah);
       if (!menengah) return { jenis: "tiada", sebab: "Analitik SPM hanya untuk sekolah menengah (SMK). Sekolah pengguna ini tidak menggunakan Analitik SPM." };
@@ -79,12 +80,13 @@ export async function muatData(aktor: PenggunaStor, tahapDiminta?: unknown): Pro
   const semuaTiket = (s.ppd_efasiliti_tiket as Tiket[]) || [];
   const tiket =
     skop.efasiliti.jenis === "daerah" ? semuaTiket
-      : skop.efasiliti.jenis === "sekolah" ? semuaTiket.filter((t) => diSekolah(t.kodSekolah, t.sekolah)) : semuaTiket.filter((t) => t.pelaporId === aktor.id);
+      : skop.efasiliti.jenis === "sekolah" ? semuaTiket.filter((t) => diSekolah(t.kodSekolah, t.sekolah))
+        : skop.efasiliti.jenis === "sendiri" ? semuaTiket.filter((t) => t.pelaporId === aktor.id) : [];
   const semuaRekod = (s.ppd_skas_rekod as Record<string, Rekod[]>) || {};
   const rekod =
     skop.skas.jenis === "daerah" ? semuaRekod
       : skop.skas.jenis === "sekolah" ? Object.fromEntries(Object.entries(semuaRekod).filter(([uid]) => ahli.has(uid)))
-        : semuaRekod[aktor.id] ? { [aktor.id]: semuaRekod[aktor.id] } : {};
+        : skop.skas.jenis === "sendiri" && semuaRekod[aktor.id] ? { [aktor.id]: semuaRekod[aktor.id] } : {};
 
   // Markah hanya bagi murid dalam kelas yang berada dalam skop
   const semuaMarks = (s.skas_marks as Record<string, Markah>) || {};

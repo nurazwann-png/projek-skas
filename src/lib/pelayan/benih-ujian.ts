@@ -101,6 +101,20 @@ const ADUAN = [
 ] as const;
 const PJ: Record<string, string> = { "Zon 1": "En. Haziq (PJ Zon 1)", "Zon 2": "Pn. Farah (PJ Zon 2)", "Zon 3": "En. Rafie (PJ Zon 3)" };
 
+// Akaun demo SK@S (untuk pembentangan kepada nazir): hanya aplikasi SK@S, boleh bertukar antara Pengguna Biasa
+// dan Pentadbir Sekolah SK@S. Sekolah: SK Datu Pengiran Mohamad (rekod SK@S yang banyak dalam data ujian).
+export const AKAUN_DEMO_SKAS = {
+  pengguna: { id: "u_demo_skas", nama: "DEMO SK@S", emel: "demo.skas@moe-dl.edu.my", kodSekolah: "YBE3501", roles: ["sekolah_skas"], apps: ["skas"], utama: true },
+  profil: { jawatan: "Guru", mataPelajaran: "Bahasa Melayu", tahunMula: 2012 },
+  rekod: [
+    { id: "rdemo1", program: "Anugerah Guru Inovatif 2026", level: "NAT", peranan: "Peserta", tarikh: "2026-05-16", tahap: "T1", pengesahan: "Sijil rasmi KPM", draft: "Guru telah menerima Anugerah Guru Inovatif 2026 peringkat Kebangsaan.", tags: ["#Kebangsaan", "#5.4.1"] },
+    { id: "rdemo2", program: "Pertandingan Inovasi PdP Negeri Sarawak 2026", level: "NEG", peranan: "Peserta", tarikh: "2026-07-09", tahap: "T2", pengesahan: "Sijil JPN Sarawak", draft: "Guru telah meraih Tempat Kedua dalam Pertandingan Inovasi PdP peringkat Negeri Sarawak 2026.", tags: ["#Negeri", "#5.4.1"] },
+    { id: "rdemo3", program: "Anugerah Kualiti Guru PPD Dalat 2026", level: "DAE", peranan: "Peserta", tarikh: "2026-08-21", tahap: "T1", pengesahan: "Sijil PPD Dalat", draft: "Guru telah menerima Anugerah Kualiti Guru PPD Dalat 2026.", tags: ["#Daerah", "#5.4.1"] },
+    { id: "rdemo4", program: "Konvensyen Kajian Tindakan Bahagian Mukah 2026", level: "BAH", peranan: "Penyelidik", tarikh: "2026-09-03", tahap: "T3", pengesahan: "Sijil penganjur", draft: "Guru telah membentangkan kajian tindakan dan meraih Tempat Ketiga peringkat Bahagian Mukah 2026.", tags: ["#Bahagian", "#5.4.1"] },
+    { id: "rdemo5", program: "Pertandingan Catur Guru Sekolah 2026", level: "SKL", peranan: "Peserta", tarikh: "2026-04-11", tahap: "T1", pengesahan: "Sijil sekolah", draft: null, tags: ["#Sekolah"] },
+  ],
+};
+
 export function janaDataUjian(): Record<string, unknown> {
   const sekolah = sekolahEmis as Emis[];
   const emelGuna = new Set<string>();
@@ -116,6 +130,10 @@ export function janaDataUjian(): Record<string, unknown> {
     ["u_ppd_efas", "JUGAH ANAK NGUMBANG", "jugah.ngumbang@moe.gov.my", ["admin_efasiliti"]],
     ["u_ppd_biasa", "LING SIEW PING", "ling.siewping@moe.gov.my", []],
   ];
+  const demo = AKAUN_DEMO_SKAS;
+  emelGuna.add(demo.pengguna.emel);
+  pengguna.push(demo.pengguna);
+  profil[demo.pengguna.id] = demo.profil;
   for (const [id, nama, emel, roles] of ppd) {
     emelGuna.add(emel);
     pengguna.push({ id, nama, emel, kodSekolah: "PPDDLT", roles, utama: true });
@@ -233,7 +251,7 @@ export function janaDataUjian(): Record<string, unknown> {
   }
 
   // ── SK@S 5.4.1: ±45% guru ada 1–4 rekod pencapaian ──
-  const rekod: Record<string, unknown[]> = {};
+  const rekod: Record<string, unknown[]> = { [demo.pengguna.id]: demo.rekod };
   let ri = 0;
   for (const [, guru] of guruSekolah) {
     for (const u of guru) {

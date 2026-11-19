@@ -70,6 +70,8 @@
   // Analitik SPM hanya untuk sekolah menengah (SMK dan setaraf) serta pegawai PPD; SK dan SJK tidak menduduki SPM.
   const sekolahMenengah = nama => /^(SMK|SMKA|SMA|SM|SMT|SMS|SBP|KOLEJ|MRSM)\b/.test(besar(nama));
   function aksesApp(u, app) {
+    // Akaun terhad (contohnya akaun demo SK@S untuk nazir): hanya aplikasi yang disenaraikan
+    if (u && Array.isArray(u.apps) && u.apps.length && !u.apps.includes(app)) return false;
     if (!u || app !== 'spm') return true;
     if ((u.roles || []).some(r => r === 'superadmin' || r.startsWith('admin_'))) return true;
     const o = orgByKod(u.kodSekolah);

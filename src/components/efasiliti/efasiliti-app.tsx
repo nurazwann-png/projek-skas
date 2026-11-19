@@ -40,6 +40,7 @@ export function EfasilitiApp() {
         const sesi = auth.session();
         const pengguna = sesi && auth.findById(sesi.uid);
         if (!sesi || !pengguna) return location.replace("/welcome.html");
+        if (!auth.aksesApp(pengguna, "efasiliti")) return location.replace("/ppd-dalat.html");
         const data = stor as unknown as DataEfasiliti;
         const peranan = auth.appRoleFor(pengguna, sesi.level, "efasiliti");
         const sekolahSaya = data.sekolahUser(pengguna)?.nama || pengguna.org;
