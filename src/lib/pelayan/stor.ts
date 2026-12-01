@@ -303,6 +303,8 @@ export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> 
 
       if (koleksi === "ppd_organisasi" && !superadmin) { ditolak.push({ k: op.k, sebab: "Hanya Superadmin boleh mengurus senarai sekolah." }); continue; }
       if (koleksi === "ppd_pengumuman" && !adminApa) { ditolak.push({ k: op.k, sebab: "Hanya Admin PPD boleh mengurus pengumuman." }); continue; }
+      // Tetapan JPN (peraturan, versi, sektor pegawai): Superadmin sahaja
+      if ((koleksi === "ppd_ppk_peraturan" || koleksi === "ppd_ppk_versi" || koleksi === "ppd_ppk_skop") && !superadmin) { ditolak.push({ k: op.k, sebab: "Hanya Superadmin boleh mengubah Tetapan JPN." }); continue; }
       if (koleksi.startsWith("ppd_ppk_") && !superadmin && !aktor.roles.includes("admin_ppk")) { ditolak.push({ k: op.k, sebab: "Hanya Admin Analisis PPK boleh mengubah tetapan Analisis PPK." }); continue; }
       const adminSkas = superadmin || aktor.roles.includes("admin_skas");
       if ((koleksi === "ppd_skas_panduan" || koleksi === "ppd_skas_tetapan") && !adminSkas) { ditolak.push({ k: op.k, sebab: "Hanya Admin SK@S boleh mengurus panduan dan tahun penilaian." }); continue; }

@@ -31,7 +31,7 @@ type TabId = "peraturan" | "data" | "strategik" | "pembelajaran" | "pembangunan"
 // Lawatan berpandu kali pertama (sekali bagi setiap pengguna; butang ? membukanya semula)
 const LAWATAN: LangkahLawatan[] = [
   { tajuk: "Selamat datang ke Analisis PPK", teks: "Aplikasi ini mengenal pasti keperluan latihan guru (TNA) daripada data PPD mengikut peraturan JPN. Semua data guru diproses dalam pelayar anda sahaja." },
-  { sel: '[data-tab="peraturan"]', alt: '[data-tab-m="peraturan"]', tajuk: "Tetapan JPN", teks: "Domain latihan, pemberat dan ambang daripada garis panduan JPN. Admin Analisis PPK menyemak dan mengesahkannya; versi disimpan untuk audit." },
+  { sel: '[data-tab="peraturan"]', alt: '[data-tab-m="peraturan"]', tajuk: "Tetapan JPN", teks: "Domain latihan, pemberat dan ambang daripada garis panduan JPN. Superadmin menyemak dan mengesahkannya, dan menetapkan sektor pegawai; versi disimpan untuk audit." },
   { sel: '[data-tab="data"]', alt: '[data-tab-m="data"]', tajuk: "Muat Naik Data", teks: "Muat naik fail data PPD (CSV atau Excel). Data simulasi dipaparkan sehingga anda memuat naik fail sebenar. Simpan dengan PIN supaya tidak perlu muat naik semula." },
   { sel: '[data-nav-analisis]', alt: '[data-tab-m="strategik"]', tajuk: "Papan pemuka", teks: "Strategik Daerah dan sektor anda: sekolah berkeperluan tinggi, domain utama dan guru sasaran. Klik nama guru atau sekolah untuk profil lengkap." },
   { sel: '[data-tab="pol"]', alt: '[data-tab-m="pol"]', tajuk: "Penjana POL", teks: "Senarai peserta ikut kursus, tarikh dan kos, sedia dieksport untuk surat panggilan." },
@@ -93,7 +93,10 @@ export function PpkApp() {
 
   const sedia = k.status === "sedia";
   const uid = sedia ? k.pengguna.id : "";
-  const adminPpk = sedia && (k.pengguna.roles.includes("superadmin") || k.pengguna.roles.includes("admin_ppk"));
+  const superadmin = sedia && k.pengguna.roles.includes("superadmin");
+  const adminPpk = superadmin || (sedia && k.pengguna.roles.includes("admin_ppk"));
+  // Tetapan JPN (peraturan, versi, sektor pegawai) hanya untuk Superadmin
+  const lawatan = useMemo(() => (superadmin ? LAWATAN : LAWATAN.filter((l) => l.sel !== '[data-tab="peraturan"]')), [superadmin]);
 
   /* ── Tetapan kongsi (disegerak) ── */
   const kongsi = useMemo(() => {
@@ -171,9 +174,9 @@ export function PpkApp() {
 
   useEffect(() => {
     if (!sedia) return;
-    const t = setTimeout(() => mulaLawatan("ppk-utama", LAWATAN), 900);
+    const t = setTimeout(() => mulaLawatan("ppk-utama", lawatan), 900);
     return () => clearTimeout(t);
-  }, [sedia]);
+  }, [sedia, lawatan]);
 
   // Status setiap langkah untuk navigasi
   const isuKualiti = useMemo(() => (sedia ? semakKualiti(dataBerkesan).length : 0), [sedia, dataBerkesan]);
@@ -185,7 +188,7 @@ export function PpkApp() {
     const kritikal = hasil ? hasil.guru.filter((g) => g.kritikal.length).length : 0;
     const muat = !sedia;
     const senarai: ItemNav[] = [
-      { id: "peraturan", kumpulan: "Persediaan", label: "Tetapan JPN", ikon: ScrollText, status: muat ? "…" : kongsi.disahkan ? `Disahkan v${versiSemasa ?? "–"}` : adminPpk ? "Perlu disahkan" : "Menunggu Admin", amaran: !muat && !kongsi.disahkan },
+      { id: "peraturan", kumpulan: "Persediaan", label: "Tetapan JPN", ikon: ScrollText, status: muat ? "…" : kongsi.disahkan ? `Disahkan v${versiSemasa ?? "–"}` : "Perlu disahkan", amaran: !muat && !kongsi.disahkan },
       { id: "data", kumpulan: "Persediaan", label: "Muat Naik Data", ikon: UploadCloud, status: muat ? "…" : isuKualiti ? `${set.length} set · ${isuKualiti} isu` : `${set.length} set${simulasiAda ? " · simulasi" : ""}`, amaran: isuKualiti > 0 },
       { id: "strategik", kumpulan: "Analisis", label: "Papan Pemuka Strategik", ikon: LayoutDashboard, status: hasil ? `${kritikal} guru kritikal` : "–" },
       { id: "pembelajaran", kumpulan: "Analisis", label: "Sektor Pembelajaran", ikon: BookOpenCheck, status: "SISC+ · Pedagogi, PBD, DLP" },
@@ -194,12 +197,12 @@ export function PpkApp() {
       { id: "impak", kumpulan: "Tindakan", label: "Impak & Trend", ikon: TrendingUp, status: `${kongsi.kitaran.length} kitaran` },
     ];
     // Halaman sektor hanya bagi sektor pegawai (Superadmin/Admin: semua)
-    return senarai.filter((x) => !["strategik", "pembelajaran", "pembangunan"].includes(x.id) || sektorSaya.includes(x.id as SektorId));
-  }, [sedia, dataBerkesan, isuKualiti, hasil, peraturanPaparan, kongsi.disahkan, kongsi.kitaran.length, versiSemasa, adminPpk, sektorSaya]);
+    return senarai.filter((x) => (x.id !== "peraturan" || superadmin) && (!["strategik", "pembelajaran", "pembangunan"].includes(x.id) || sektorSaya.includes(x.id as SektorId)));
+  }, [sedia, dataBerkesan, isuKualiti, hasil, peraturanPaparan, kongsi.disahkan, kongsi.kitaran.length, versiSemasa, superadmin, sektorSaya]);
   // Jika halaman semasa bukan sektor pegawai, beralih ke halaman analisis pertama yang dibenarkan
   useEffect(() => {
     if (!sedia || nav.some((x) => x.id === tab)) return;
-    const t = setTimeout(() => setTab(nav.find((x) => x.kumpulan === "Analisis")?.id ?? "peraturan"), 0);
+    const t = setTimeout(() => setTab(nav.find((x) => x.kumpulan === "Analisis")?.id ?? "data"), 0);
     return () => clearTimeout(t);
   }, [sedia, nav, tab]);
   const JUDUL: Record<TabId, { tajuk: string; ket: string }> = {
@@ -324,7 +327,7 @@ export function PpkApp() {
                     </button>
                     {menuBantuan && (
                       <div role="menu" className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-1.5 text-sm shadow-lg" onMouseLeave={() => setMenuBantuan(false)}>
-                        <button type="button" role="menuitem" onClick={() => { setMenuBantuan(false); mulaLawatan("ppk-utama", LAWATAN, true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-50"><Route className="size-4 text-[#1E40AF]" aria-hidden /> Panduan langkah demi langkah</button>
+                        <button type="button" role="menuitem" onClick={() => { setMenuBantuan(false); mulaLawatan("ppk-utama", lawatan, true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-50"><Route className="size-4 text-[#1E40AF]" aria-hidden /> Panduan langkah demi langkah</button>
                         <button type="button" role="menuitem" onClick={() => { setMenuBantuan(false); setGlosari(true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-50"><BookOpen className="size-4 text-[#1E40AF]" aria-hidden /> Glosari istilah</button>
                         <button type="button" role="menuitem" onClick={() => { setMenuBantuan(false); setPrivasi(true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-50"><ShieldCheck className="size-4 text-emerald-700" aria-hidden /> Bagaimana data dilindungi</button>
                       </div>
@@ -374,20 +377,20 @@ export function PpkApp() {
                 <button type="button" onClick={() => setTutupPeti(true)} className="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-white" title="Teruskan dengan data simulasi"><X className="size-4" aria-hidden /><span className="sr-only">Tutup</span></button>
               </form>
             )}
-            {sedia && tab === "peraturan" && (
-              <TabPeraturan disahkan={kongsi.disahkan} lalai={PERATURAN_LALAI} bolehSahkan={adminPpk} sahkan={sahkan} versi={kongsi.versi}
+            {sedia && superadmin && tab === "peraturan" && (
+              <TabPeraturan disahkan={kongsi.disahkan} lalai={PERATURAN_LALAI} bolehSahkan={superadmin} sahkan={sahkan} versi={kongsi.versi}
                 domainSektor={!adminPpk && peraturanPaparan ? new Set(peraturanPaparan.domain.map((d) => d.id)) : tanpaSektor ? new Set<string>() : null}
                 dataUji={dataSkop} namaSekolah={namaSekolah} auth={k.auth} adminPpk={adminPpk} skop={kongsi.skop} ubahSkop={(x) => ubahKongsi(K.skop, x)} />
             )}
             {sedia && tab !== "peraturan" && tab !== "data" && tanpaSektor && (
               <Callout variant="warning" tajuk="Sektor anda belum ditetapkan">
-                Pegawai PPD melihat analisis bagi sektor masing-masing sahaja. Hubungi Admin Analisis PPK untuk menetapkan sektor anda. Anda masih boleh memuat naik dan menyemak data.
+                Pegawai PPD melihat analisis bagi sektor masing-masing sahaja. Hubungi Superadmin untuk menetapkan sektor anda. Anda masih boleh memuat naik dan menyemak data.
               </Callout>
             )}
             {sedia && tab !== "peraturan" && !kongsi.disahkan && (
               <Callout variant="warning" tajuk="Peraturan JPN belum disahkan">
-                Analisis dijalankan hanya selepas peraturan disahkan. {adminPpk ? "Semak jadual pemberat dan tekan Sahkan Peraturan." : "Hubungi Admin Analisis PPK untuk mengesahkan peraturan."}
-                <button type="button" className="ml-2 font-semibold underline" onClick={() => setTab("peraturan")}>Ke Tetapan JPN</button>
+                Analisis dijalankan hanya selepas peraturan disahkan. {superadmin ? "Semak jadual pemberat dan tekan Sahkan Peraturan." : "Hubungi Superadmin untuk mengesahkan peraturan."}
+                {superadmin && <button type="button" className="ml-2 font-semibold underline" onClick={() => setTab("peraturan")}>Ke Tetapan JPN</button>}
               </Callout>
             )}
             {sedia && tab === "data" && <TabData data={dataBerkesan} setData={setData} simulasi={simulasi} hasil={hasil} peraturan={peraturanPaparan} namaSekolah={namaSekolah} peti={petiApi} samar={samar}

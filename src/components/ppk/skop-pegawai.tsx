@@ -7,7 +7,7 @@ import type { PPDAuthApi, Pengguna } from "@/lib/portal/stor";
 import { SEKTOR, type DataSet, type SektorId } from "@/lib/ppk/jenis";
 import type { SkopPegawai } from "@/lib/ppk/stor";
 
-// Admin Analisis PPK menetapkan skop SISC+: pegawai hanya melihat sekolah/panitia yang ditugaskan.
+// Superadmin menetapkan sektor dan skop SISC+: pegawai hanya melihat sekolah/panitia yang ditugaskan.
 // Pegawai tanpa skop (Sektor, Admin) melihat seluruh daerah.
 export function SkopPegawaiKad({ auth, skop, ubahSkop, namaSekolah, dataUji }: { auth: PPDAuthApi; skop: Record<string, SkopPegawai>; ubahSkop: (s: Record<string, SkopPegawai>) => void; namaSekolah: Map<string, string>; dataUji: DataSet }) {
   const pegawai = useMemo(() => auth.users().filter((u) => auth.aksesApp(u, "ppk") && !u.roles.includes("superadmin") && !u.roles.includes("admin_ppk")), [auth]);

@@ -91,7 +91,7 @@ export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, data
   if (!bolehSahkan) {
     return (
       <Card>
-        <TajukBahagian tajuk="Peraturan JPN yang digunakan" sub={disahkan?.disahkan ? <>Versi aktif disahkan oleh {disahkan.disahkan.nama} pada {new Date(disahkan.disahkan.t).toLocaleDateString("ms-MY")} · {disahkan.sumber}</> : "Belum ada peraturan disahkan. Admin Analisis PPK akan menyemak dan mengesahkannya."} />
+        <TajukBahagian tajuk="Peraturan JPN yang digunakan" sub={disahkan?.disahkan ? <>Versi aktif disahkan oleh {disahkan.disahkan.nama} pada {new Date(disahkan.disahkan.t).toLocaleDateString("ms-MY")} · {disahkan.sumber}</> : "Belum ada peraturan disahkan. Superadmin akan menyemak dan mengesahkannya."} />
         {disahkan && (
           <div className="mt-4 rounded-xl bg-[#6941c6]/[0.06] p-4 text-sm leading-relaxed text-gray-700 ring-1 ring-[#6941c6]/15 ring-inset">
             <b className="text-[#13406e]">Cara peraturan ini berfungsi:</b> setiap guru diberi <b>skor keperluan</b> 0–100 bagi setiap domain daripada data (contohnya skor PdPc rendah menaikkan keperluan Pedagogi). Jika skor itu mencapai <b>ambang</b>, domain itu <b>kritikal</b> dan guru dicadangkan untuk kursus berkaitan. <b>Pemberat</b> menentukan kepentingan domain dalam skor keutamaan keseluruhan. Tekan ⓘ di mana-mana bahagian aplikasi untuk penerangan lanjut.
@@ -211,7 +211,7 @@ export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, data
         {berjaya && <Callout variant="success" className="mt-4" tajuk="Peraturan disahkan">Analisis di Tab 2, 3 dan 4 kini menggunakan peraturan ini.</Callout>}
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <Button onClick={() => { sahkan(draf); setBerjaya(true); }} disabled={!bolehSahkan || isu.length > 0}><CheckCircle2 className="size-4" aria-hidden /> Sahkan Peraturan</Button>
-          {!bolehSahkan && <span className="text-xs text-gray-500">Hanya Admin Analisis PPK atau Superadmin boleh mengesahkan peraturan.</span>}
+          {!bolehSahkan && <span className="text-xs text-gray-500">Hanya Superadmin boleh mengesahkan peraturan.</span>}
         </div>
       </Card>
 
