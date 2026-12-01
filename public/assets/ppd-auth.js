@@ -8,6 +8,7 @@
     skas:      { label: 'SK@S',       url: '/skas-preview.html' },
     spm:       { label: 'SPM',        url: '/spm' },
     efasiliti: { label: 'e-Fasiliti', url: '/e-fasiliti' },
+    ppk:       { label: 'Analisis PPK', url: '/ppk' },
   };
 
   const ROLES = {
@@ -15,6 +16,7 @@
     admin_skas:        { label: 'Admin SK@S',                    level: 'admin',   app: 'skas' },
     admin_spm:         { label: 'Admin SPM',                     level: 'admin',   app: 'spm' },
     admin_efasiliti:   { label: 'Admin e-Fasiliti',              level: 'admin',   app: 'efasiliti' },
+    admin_ppk:         { label: 'Admin Analisis PPK',            level: 'admin',   app: 'ppk' },
     sekolah_skas:      { label: 'Pentadbir Sekolah SK@S',        level: 'sekolah', app: 'skas' },
     sekolah_spm:       { label: 'Pentadbir Sekolah SPM',         level: 'sekolah', app: 'spm' },
     sekolah_efasiliti: { label: 'Pentadbir Sekolah e-Fasiliti',  level: 'sekolah', app: 'efasiliti' },
@@ -72,6 +74,12 @@
   function aksesApp(u, app) {
     // Akaun terhad (contohnya akaun demo SK@S untuk nazir): hanya aplikasi yang disenaraikan
     if (u && Array.isArray(u.apps) && u.apps.length && !u.apps.includes(app)) return false;
+    // Analisis PPK: pegawai PPD sahaja (Superadmin, Admin PPD, atau pengguna di pejabat PPD)
+    if (u && app === 'ppk') {
+      if ((u.roles || []).some(r => r === 'superadmin' || r.startsWith('admin_'))) return true;
+      const op = orgByKod(u.kodSekolah);
+      return !!op && op.jenis === 'Pejabat';
+    }
     if (!u || app !== 'spm') return true;
     if ((u.roles || []).some(r => r === 'superadmin' || r.startsWith('admin_'))) return true;
     const o = orgByKod(u.kodSekolah);
@@ -142,9 +150,9 @@
     const has = r => (u.roles || []).includes(r);
     const apps = app ? [app] : Object.keys(APPS);
     if (level === 'superadmin' && has('superadmin')) {
-      return [...apps.map(a => 'admin_' + a), ...apps.map(a => 'sekolah_' + a), ...(app ? [] : ['superadmin'])];
+      return [...apps.map(a => 'admin_' + a), ...apps.map(a => 'sekolah_' + a), ...(app ? [] : ['superadmin'])].filter(r => ROLES[r]);
     }
-    if (level === 'admin') return apps.filter(a => has('admin_' + a)).map(a => 'sekolah_' + a);
+    if (level === 'admin') return apps.filter(a => has('admin_' + a)).map(a => 'sekolah_' + a).filter(r => ROLES[r]);
     return [];
   }
   // Admin PPD dan Superadmin mesti menggunakan emel @moe.gov.my (disemak juga di pelayan)
@@ -185,7 +193,7 @@
     const tempat = (location.pathname.split('/').pop() || '').replace('.html', '');
     write(AUDIT_KEY, [{ t: Date.now(), olehId: me ? me.id : null, olehNama: me ? me.nama : '—', olehTahap: s ? s.level : null, tempat, ...e }, ...auditLog()].slice(0, 500));
   }
-  const TEMPAT = { 'ppd-dalat': 'Portal', 'skas-preview': 'SK@S', 'spm-analytics': 'SPM', 'e-fasiliti': 'e-Fasiliti' };
+  const TEMPAT = { 'ppd-dalat': 'Portal', 'skas-preview': 'SK@S', 'spm-analytics': 'SPM', 'e-fasiliti': 'e-Fasiliti', ppk: 'Analisis PPK' };
   function auditHTML(list) {
     if (!list.length) return '<div class="aud-kosong">Tiada perubahan direkodkan lagi.</div>';
     return list.map(e => {
@@ -199,6 +207,7 @@
         'sekolah-ubah': `mengemas kini maklumat <b>${esc(e.sasaranNama)}</b>`,
         'sekolah-padam': `memadam <b>${esc(e.sasaranNama)}</b> daripada senarai sekolah`,
         padam: `memadam akaun <b>${esc(e.sasaranNama)}</b>`,
+        'ppk-eksport-pol': `mengeksport senarai Pelan Operasi Latihan <b>${esc(e.sasaranNama)}</b>`,
       }[e.tindakan] || esc(e.tindakan);
       const masa = new Date(e.t).toLocaleString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
       return `<div class="aud-row aud-${e.tindakan}"><span class="aud-dot"></span><div><div class="aud-t">${esc(e.olehNama)} ${ayat}</div>

@@ -25,6 +25,11 @@
     ppd_skas_tetapan: { jenis: 'nilai' },
     ppd_profil: { jenis: 'peta' },
     ppd_profil_sekolah: { jenis: 'peta' },
+    ppd_ppk_peraturan: { jenis: 'nilai' }, // Analisis PPK: peraturan JPN yang disahkan
+    ppd_ppk_versi: { jenis: 'senarai', id: ['id'] },
+    ppd_ppk_skop: { jenis: 'peta' },
+    ppd_ppk_pol: { jenis: 'nilai' },
+    ppd_ppk_kitaran: { jenis: 'senarai', id: ['id'] },
   };
   const AWALAN = ['skas_gps_sejarah:', 'skas_gps_sasaran:'];
   const K_BARIS = 'ppd_segerak_baris', K_SESI = 'ppd_sesi';

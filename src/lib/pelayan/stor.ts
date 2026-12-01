@@ -30,7 +30,12 @@ export const KOLEKSI: Record<string, TakrifKoleksi> = {
   ppd_skas_panduan: { jenis: "senarai", id: ["id"] }, // Panduan SKPM yang dimuat naik (peraturan + rujukan)
   ppd_skas_tetapan: { jenis: "nilai" }, // { tahunPenilaian, panduanAktif }
   ppd_profil: { jenis: "peta" }, // profil guru ikut id pengguna: jawatan, mata pelajaran, tahun mula
-  ppd_profil_sekolah: { jenis: "peta" }, // profil sekolah ikut kod: alamat, hubungan, gred, bilangan
+  ppd_profil_sekolah: { jenis: "peta" },
+  ppd_ppk_peraturan: { jenis: "nilai" }, // Analisis PPK: peraturan JPN yang disahkan (tiada data guru)
+  ppd_ppk_versi: { jenis: "senarai", id: ["id"] }, // sejarah versi peraturan yang disahkan
+  ppd_ppk_skop: { jenis: "peta" }, // skop pegawai SISC+ ikut id pengguna: sekolah, panitia, subjek
+  ppd_ppk_pol: { jenis: "nilai" }, // perancangan kursus POL: tarikh, tempat, fasilitator, kos, kapasiti
+  ppd_ppk_kitaran: { jenis: "senarai", id: ["id"] }, // agregat daerah setiap kitaran TNA (tiada data individu) // profil sekolah ikut kod: alamat, hubungan, gred, bilangan
 };
 // Kunci berawalan (satu nilai bagi setiap akhiran)
 export const AWALAN: Record<string, TakrifKoleksi> = {
@@ -298,6 +303,7 @@ export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> 
 
       if (koleksi === "ppd_organisasi" && !superadmin) { ditolak.push({ k: op.k, sebab: "Hanya Superadmin boleh mengurus senarai sekolah." }); continue; }
       if (koleksi === "ppd_pengumuman" && !adminApa) { ditolak.push({ k: op.k, sebab: "Hanya Admin PPD boleh mengurus pengumuman." }); continue; }
+      if (koleksi.startsWith("ppd_ppk_") && !superadmin && !aktor.roles.includes("admin_ppk")) { ditolak.push({ k: op.k, sebab: "Hanya Admin Analisis PPK boleh mengubah tetapan Analisis PPK." }); continue; }
       const adminSkas = superadmin || aktor.roles.includes("admin_skas");
       if ((koleksi === "ppd_skas_panduan" || koleksi === "ppd_skas_tetapan") && !adminSkas) { ditolak.push({ k: op.k, sebab: "Hanya Admin SK@S boleh mengurus panduan dan tahun penilaian." }); continue; }
       // Rekod guru: setiap guru hanya menulis rekod sendiri (kunci = id pengguna)

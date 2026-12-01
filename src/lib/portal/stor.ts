@@ -86,6 +86,9 @@ export interface PPDAuthApi {
   findById(id: string): Pengguna | null;
   appRoleFor(u: Pengguna, level: Tahap, app: string): PerananApp;
   aksesApp(u: Pengguna, app: string): boolean;
+  users(): Pengguna[];
+  organisasi(): { kod: string; nama: string; jenis: string; lokasi: string }[];
+  logAudit(e: Record<string, unknown>): void;
   LEVELS: Record<Tahap, { label: string; color: string }>;
   initials(nama: string): string;
 }

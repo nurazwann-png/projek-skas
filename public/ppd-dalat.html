@@ -276,6 +276,7 @@ img { max-width: 100%; }
 .app-card:hover::after { opacity: 1; }
 .app-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #skpm-card      { --c: #0f9e94; }
+#ppk-card       { --c: #6941c6; }
 #efasiliti-card { --c: #1d6fa5; }
 #spm-card       { --c: #b7791f; }
 #skpm-card::before { background: linear-gradient(90deg, #00c2b8, #f2d64b); }
@@ -678,6 +679,22 @@ img { max-width: 100%; }
           </div>
         </div>
 
+        <div class="app-card" id="ppk-card" tabindex="0" role="link">
+          <div class="app-head">
+            <div class="app-icon"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/><path d="M22 10v6"/></svg></div>
+            <div>
+              <div class="app-name">Analisis PPK</div>
+              <div class="app-full-name">Keperluan Latihan Guru (TNA)</div>
+            </div>
+          </div>
+          <div class="app-desc">Analisis keperluan latihan guru daripada 7 set data PPD mengikut peraturan JPN, dengan pengiraan di pelayar dan Pelan Operasi Latihan.</div>
+          <div id="ppk-role-strip"></div>
+          <div class="app-footer">
+            <span class="app-badge">Aktif</span>
+            <span class="app-open">Buka <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+
         <div class="app-card" id="spm-card" tabindex="0" role="link">
           <div class="app-head">
             <div class="app-icon"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
@@ -758,6 +775,7 @@ img { max-width: 100%; }
         <li data-app="skas"><a href="skas-preview.html">SK@S</a></li>
         <li data-app="spm"><a href="/spm">Analitik SPM</a></li>
         <li data-app="efasiliti"><a href="/e-fasiliti">e-Fasiliti</a></li>
+        <li data-app="ppk"><a href="/ppk">Analisis PPK</a></li>
       </ul>
     </div>
     <div>
@@ -1039,6 +1057,7 @@ const APP_CARDS = [
   ['skpm-card',      'skas',      'skpm-role-strip'],
   ['spm-card',       'spm',       'spm-role-strip'],
   ['efasiliti-card', 'efasiliti', 'efasiliti-role-strip'],
+  ['ppk-card',       'ppk',       'ppk-role-strip'],
 ];
 const ICON_USERS = '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
 
@@ -1055,6 +1074,7 @@ function roleView(u, lv, app) {
   const appLbl = A.APPS[app].label;
   if (role === 'ppd_admin')    return { label: lv === 'superadmin' ? 'Superadmin' : 'Admin ' + appLbl, color: A.LEVELS[lv].color };
   if (role === 'school_admin') return { label: 'Pentadbir Sekolah ' + appLbl, color: A.LEVELS.sekolah.color };
+  if (app === 'ppk') return { label: 'Pegawai PPD', color: A.LEVELS.admin.color };
   return { label: 'Pengguna Biasa', color: A.LEVELS.pengguna.color };
 }
 
@@ -1372,7 +1392,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeProfi
 const bolehUrusPengguna = lv => lv === 'superadmin' || lv === 'admin';
 let upgSuper = false;
 const ROLE_GROUPS = [
-  ['Admin',             ['admin_skas', 'admin_spm', 'admin_efasiliti']],
+  ['Admin',             ['admin_skas', 'admin_spm', 'admin_efasiliti', 'admin_ppk']],
   ['Pentadbir Sekolah', ['sekolah_skas', 'sekolah_spm', 'sekolah_efasiliti']],
   ['Superadmin',        ['superadmin']],
 ];
@@ -1648,6 +1668,7 @@ document.getElementById('hero-tarikh').textContent =
       ...(bolehApp('skas') ? [{ k: 'Aplikasi', t: 'SK@S', d: 'SKPM Kualiti@Sekolah', c: '#0b7f77', ic: svg(KPI_IC.award), f: () => handleAppCardClick('skas') }] : []),
       ...(bolehSpm() ? [{ k: 'Aplikasi', t: 'Analitik SPM', d: 'GPS, trend dan murid berisiko', c: '#9a6f12', ic: svg(KPI_IC.chart), f: () => handleAppCardClick('spm') }] : []),
       ...(bolehApp('efasiliti') ? [{ k: 'Aplikasi', t: 'e-Fasiliti', d: 'Aduan dan pemantauan kerosakan', c: '#1d6fa5', ic: svg(KPI_IC.wrench), f: () => handleAppCardClick('efasiliti') }] : []),
+      ...(bolehApp('ppk') ? [{ k: 'Aplikasi', t: 'Analisis PPK', d: 'Keperluan latihan guru (TNA)', c: '#6941c6', ic: svg(KPI_IC.book), f: () => handleAppCardClick('ppk') }] : []),
       { k: 'Bahagian', t: 'Pengumuman', d: 'Makluman terkini PPD', ic: svg(IC.bahagian), f: keBahagian('pengumuman') },
       { k: 'Bahagian', t: 'Pautan Pantas', d: '', ic: svg(IC.bahagian), f: keBahagian('pautan') },
       { k: 'Bahagian', t: 'Lokasi Sekolah', d: 'Peta 29 sekolah seliaan', ic: svg(IC.bahagian), f: keBahagian('lokasi') },

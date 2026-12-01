@@ -25,7 +25,7 @@ export type Warna = keyof typeof WARNA;
 
 /* ── Kad ── */
 export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("relative w-full rounded-lg border border-gray-200 bg-white p-5 text-left shadow-xs sm:p-6", className)} {...props} />;
+  return <div className={cn("relative w-full rounded-[var(--kad-radius,0.5rem)] border border-[var(--kad-sempadan,#e5e7eb)] bg-white p-5 text-left shadow-xs sm:p-6", className)} {...props} />;
 }
 
 /* ── Lencana ── */
@@ -57,11 +57,11 @@ export function BadgeDeltaGps({ delta, akhiran = "" }: { delta: number | null; a
 }
 
 /* ── Kad metrik (KPI) ── */
-export function Metrik({ label, nilai, nota, lencana, tona }: { label: string; nilai: ReactNode; nota?: ReactNode; lencana?: ReactNode; tona?: "baik" | "sederhana" | "lemah" | null }) {
+export function Metrik({ label, nilai, nota, lencana, tona, info }: { label: string; nilai: ReactNode; nota?: ReactNode; lencana?: ReactNode; tona?: "baik" | "sederhana" | "lemah" | null; info?: ReactNode }) {
   const warna = tona === "baik" ? "text-emerald-700" : tona === "lemah" ? "text-red-700" : tona === "sederhana" ? "text-amber-700" : "text-gray-900";
   return (
     <Card className="p-4 sm:p-5">
-      <dt className="text-sm font-medium text-gray-500">{label}</dt>
+      <dt className="flex items-center gap-1 text-sm font-medium text-gray-500">{label}{info}</dt>
       <dd className="mt-1.5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
         <span className={cn("text-3xl font-semibold tabular-nums", warna)}>{nilai}</span>
         {lencana}
@@ -212,7 +212,7 @@ export function Callout({ tajuk, variant = "default", ikon, children, className 
 /* ── Butang & medan ── */
 export function Button({ variant = "primary", className, ...props }: ComponentProps<"button"> & { variant?: "primary" | "secondary" | "ghost" | "danger" }) {
   const v = {
-    primary: "border-transparent bg-[#13406e] text-white hover:bg-[#0b2a4a]",
+    primary: "border-transparent bg-[var(--aksen,#13406e)] text-white hover:bg-[var(--aksen-gelap,#0b2a4a)]",
     secondary: "border-gray-300 bg-white text-gray-900 hover:bg-gray-50",
     ghost: "border-transparent text-gray-700 hover:bg-gray-100",
     danger: "border-red-200 bg-white text-red-700 hover:bg-red-50",
@@ -266,11 +266,11 @@ export function Modal({ buka, tutup, tajuk, sub, children, lebar = "max-w-3xl" }
 }
 
 /* ── Tajuk bahagian ── */
-export function TajukBahagian({ tajuk, sub, kanan }: { tajuk: string; sub?: ReactNode; kanan?: ReactNode }) {
+export function TajukBahagian({ tajuk, sub, kanan, info }: { tajuk: string; sub?: ReactNode; kanan?: ReactNode; info?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="text-lg font-semibold text-gray-900">{tajuk}</h2>
+        <h2 className="flex items-center gap-1.5 text-lg font-semibold text-gray-900">{tajuk}{info}</h2>
         {sub && <p className="mt-0.5 text-sm text-gray-500">{sub}</p>}
       </div>
       {kanan}

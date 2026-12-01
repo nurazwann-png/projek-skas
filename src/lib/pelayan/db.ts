@@ -57,8 +57,13 @@ async function buka(): Promise<Pangkalan> {
   if (process.env.NODE_ENV === "production") throw new Error("DATABASE_URL (PostgreSQL) belum ditetapkan.");
   const { PGlite } = await import("@electric-sql/pglite");
   const { mkdirSync } = await import("node:fs");
-  mkdirSync(".data", { recursive: true });
-  const pg = new PGlite(".data/pg");
+  const { join } = await import("node:path");
+  // Folder projek dalam OneDrive: penyegerakan OneDrive merosakkan fail PGlite semasa ditulis, jadi simpan di luar
+  // OneDrive (LOCALAPPDATA). PGLITE_DIR boleh menetapkan lokasi lain.
+  const dalamOneDrive = /onedrive/i.test(process.cwd()) && !!process.env.LOCALAPPDATA;
+  const dir = process.env.PGLITE_DIR || (dalamOneDrive ? join(process.env.LOCALAPPDATA!, "portal-ppd-dalat", "pg") : join(".data", "pg"));
+  mkdirSync(join(dir, ".."), { recursive: true });
+  const pg = new PGlite(dir);
   await pg.exec(SKEMA);
   return {
     jenis: "pglite",
