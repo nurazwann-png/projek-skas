@@ -53,7 +53,7 @@ const LAWATAN: LangkahLawatan[] = [
   { sel: '[data-bantuan]', tajuk: "Faham setiap angka", teks: "Tekan ⓘ di sebelah mana-mana angka atau lajur untuk penerangan ringkas. Glosari istilah dan panduan ini ada dalam menu bantuan. Setiap paparan juga ada ringkasan “Apa maksudnya”." },
 ];
 
-type Keadaan = { status: "memuat" } | { status: "ralat"; mesej: string } | { status: "sedia"; auth: PPDAuthApi; data: PPDDataApi; pengguna: Pengguna };
+type Keadaan = { status: "memuat" } | { status: "ralat"; mesej: string } | { status: "sedia"; auth: PPDAuthApi; data: PPDDataApi; pengguna: Pengguna; level: string };
 export interface Peti { ada: { t: number } | null; kunci: KunciPeti | null; simpanDengan(pin: string): Promise<void>; buka(pin: string): Promise<void>; padam(): Promise<void>; disimpan: number | null }
 
 export function PpkApp() {
@@ -97,21 +97,26 @@ export function PpkApp() {
         const ada = await infoPeti(pengguna.id);
         setPeti((p) => ({ ...p, ada }));
         // Halaman utama ikut peranan: Admin ke papan pemuka, pegawai lain terus ke Latihan Saya
-        const admin = pengguna.roles.includes("superadmin") || pengguna.roles.includes("admin_ppk");
+        // Ikut peranan aktif yang dipilih di portal (Guna peranan): Superadmin/Admin yang memilih Pengguna melihat paparan pegawai biasa
+        const admin = auth.appRoleFor(pengguna, sesi.level, "ppk") === "ppd_admin";
         if (!admin) setTab("utama");
         else if (baca<Peraturan | null>(K.peraturan, null)?.disahkan) setTab("strategik");
-        setK({ status: "sedia", auth, data: d, pengguna });
+        setK({ status: "sedia", auth, data: d, pengguna, level: sesi.level });
       })
       .catch((e: Error) => !batal && setK({ status: "ralat", mesej: e.message }));
-    const segar = (e: StorageEvent) => { if (e.key?.startsWith("ppd_ppk_")) setVersiStor((v) => v + 1); };
+    const segar = (e: StorageEvent) => {
+      if (e.key?.startsWith("ppd_ppk_")) setVersiStor((v) => v + 1);
+      if (e.key === "ppd_sesi") location.reload(); // peranan ditukar di tab portal lain
+    };
     addEventListener("storage", segar);
     return () => { batal = true; removeEventListener("storage", segar); };
   }, []);
 
   const sedia = k.status === "sedia";
   const uid = sedia ? k.pengguna.id : "";
-  const superadmin = sedia && k.pengguna.roles.includes("superadmin");
-  const adminPpk = superadmin || (sedia && k.pengguna.roles.includes("admin_ppk"));
+  // Peranan aktif (bukan semua peranan akaun): Superadmin hanya pada tahap Superadmin; Admin PPK pada tahap Admin
+  const superadmin = sedia && k.level === "superadmin" && k.pengguna.roles.includes("superadmin");
+  const adminPpk = sedia && k.auth.appRoleFor(k.pengguna, k.level as Parameters<PPDAuthApi["appRoleFor"]>[1], "ppk") === "ppd_admin";
   // Paparan ringkas: wajib bagi pegawai biasa; pilihan bagi Admin
   const ringkas = sedia && (!adminPpk || ringkasAdmin);
   const tukarRingkas = useCallback(() => setRingkasAdmin((v) => { try { localStorage.setItem(KUNCI_RINGKAS, v ? "0" : "1"); } catch { /* abaikan */ } setTab(v ? "strategik" : "utama"); return !v; }), []);
@@ -318,7 +323,7 @@ export function PpkApp() {
     impak: { tajuk: "Impak & Trend", ket: "Kitaran TNA, trend daerah dan kesan latihan." },
   };
   const kitaranLepas = kongsi.kitaran.length ? kongsi.kitaran[kongsi.kitaran.length - 1] : null;
-  const peranan = sedia ? (adminPpk ? (k.pengguna.roles.includes("superadmin") ? "Superadmin · semua sektor" : "Admin Analisis PPK · semua sektor") : sektorSaya.length ? SEKTOR.filter((s) => sektorSaya.includes(s.id)).map((s) => s.label).join(" · ") : "Pegawai PPD") : "";
+  const peranan = sedia ? (adminPpk ? (superadmin ? "Superadmin · semua sektor" : "Admin Analisis PPK · semua sektor") : sektorSaya.length ? SEKTOR.filter((s) => sektorSaya.includes(s.id)).map((s) => s.label).join(" · ") : "Pegawai PPD") : "";
   const ketSkop = terhad ? ` · skop: ${skopSaya!.sekolah.length ? `${skopSaya!.sekolah.length} sekolah` : "semua sekolah"}${skopSaya!.panitia.length ? `, ${skopSaya!.panitia.join(", ")}` : ""}` : "";
 
   /* ── Peti tempatan bersulit: simpan automatik selepas dibuka atau dicipta ── */
