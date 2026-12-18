@@ -2,7 +2,8 @@
 // dikongsi dengan aplikasi HTML asal sepanjang tempoh penghijrahan ke React.
 import type { Amaran, Pengguna, PerananApp, SekolahInduk } from "@/lib/portal/stor";
 
-export const STATUS = ["Baru", "Disemak PJ", "Lulus Bajet", "Dalam Kerja", "Selesai", "Ditolak"] as const;
+// "Menunggu Pengesahan": kerja siap menurut PPD, menunggu sekolah mengesahkan (atau membuka semula)
+export const STATUS = ["Baru", "Disemak PJ", "Lulus Bajet", "Dalam Kerja", "Menunggu Pengesahan", "Selesai", "Ditolak"] as const;
 export type StatusTiket = (typeof STATUS)[number];
 
 export const KEUTAMAAN = ["Kritikal", "Tinggi", "Sederhana", "Rendah"] as const;
@@ -11,6 +12,8 @@ export type Keutamaan = (typeof KEUTAMAAN)[number];
 export const KATEGORI = ["Elektrik", "Paip & Sanitasi", "Bumbung", "Struktur & Pagar", "Cat & Kemasan", "Tandas", "Lain-lain"] as const;
 
 export const MAKS_GAMBAR = 3;
+// PPD boleh menutup aduan tanpa pengesahan sekolah selepas tempoh ini (hari)
+export const HARI_TUTUP_AUTO = 14;
 
 export interface EntriGarisMasa {
   tarikh: string;
@@ -36,6 +39,23 @@ export interface Tiket {
   notaPJ: string | null;
   notaPPD: string | null;
   timeline: EntriGarisMasa[];
+  // Baharu (aliran kerja bajet & pengesahan). Semua pilihan: tiket lama tidak mempunyainya.
+  anggaranKos?: number | null; // RM, anggaran PJ semasa pengesahan aduan
+  kosLulus?: number | null; // RM, bajet diluluskan PPD
+  kontraktor?: string | null;
+  jangkaSiap?: string | null; // YYYY-MM-DD
+  tarikhSiap?: string | null; // YYYY-MM-DD, kerja ditanda siap oleh PPD
+  gambarSiap?: string[] | null; // gambar selepas pembaikan (dimuat naik sekolah semasa pengesahan)
+  pengesahan?: Pengesahan | null;
+  bukaSemula?: number; // bilangan kali sekolah membuka semula
+}
+
+export interface Pengesahan {
+  oleh: string;
+  tarikh: string; // cap masa garis masa
+  penilaian: number; // 1–5
+  ulasan: string;
+  auto?: boolean; // ditutup PPD tanpa pengesahan sekolah
 }
 
 export interface SekolahPeta extends SekolahInduk {
@@ -68,7 +88,16 @@ export interface BorangAduan {
   gambar: string[];
 }
 
-export type TindakanTiket = "sah" | "tolak" | "lulus" | "selesai";
+// Admin e-Fasiliti: sah, tolak (PJ); lulus, mula, siap, tutup (PPD). Sekolah: sahkan, buka.
+export type TindakanTiket = "sah" | "tolak" | "lulus" | "mula" | "siap" | "tutup" | "sahkan" | "buka";
+export interface InputTindakan {
+  nota?: string;
+  kos?: number;
+  kontraktor?: string;
+  jangkaSiap?: string;
+  penilaian?: number;
+  gambar?: string[];
+}
 export type ModDialog = "lihat" | "semak";
 export type JenisMakluman = "ok" | "ralat";
 
@@ -79,7 +108,7 @@ export interface PropPaparan {
   peranan: PerananApp;
   sekolahSaya: string;
   buka(id: string, mod?: ModDialog): void;
-  laksana(id: string, tindakan: TindakanTiket, nota?: string): boolean;
+  laksana(id: string, tindakan: TindakanTiket, input?: InputTindakan): boolean;
   makluman(mesej: string, jenis?: JenisMakluman): void;
   cetak(senarai: Tiket[], keterangan: string): void;
 }

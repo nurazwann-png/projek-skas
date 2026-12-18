@@ -15,6 +15,7 @@
 <script src="assets/ppd-data.js"></script>
 <script src="assets/ppd-ui.js"></script>
 <script src="assets/ppd-lawatan.js"></script>
+<script src="assets/skas-pps.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="assets/ppd-carta.js" defer></script>
 <script src="assets/ppd-roles.js" data-app="skas" defer></script>
@@ -2833,6 +2834,7 @@ function sidebarAdmin() {
       { pv:'analysis',        label:'Analisis Daerah',   icon:IC.dash },
       { pv:'charts',          label:'Carta & Analitik',  icon:i('<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>') },
       { pv:'schools',         label:'Senarai Sekolah',   icon:i('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>') },
+      { pv:'pps',             label:'Agihan PPS Sekolah', icon:i('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>') },
       { pv:'maklum_balas_ai', label:'Maklum Balas AI',   icon:i('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>') },
       { pv:'panduan',         label:'Panduan & Tahun',   icon:i('<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>') },
     ];
@@ -2859,6 +2861,7 @@ function sidebarAdmin() {
     { sv:'school_achievements',label:'Pencapaian Sekolah',       icon:i('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>') },
     { sv:'school_form',        label:'Tambah Pencapaian Sekolah',icon:IC.plus },
     { sv:'school_semak',       label:'Semak Pencapaian Sekolah', icon:i('<rect x="3" y="3" width="18" height="18" rx="2"/><polyline points="8 12 11 15 16 9"/>') },
+    { sv:'pps',                label:'Agihan PPS',                icon:i('<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><polyline points="16 11 18 13 22 9"/>') },
     { sv:'users',              label:'Pengguna',                  icon:i('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>') },
     { sv:'school_profile',     label:'Profil Sekolah',            icon:i('<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>') },
   ];
@@ -3069,7 +3072,7 @@ function viewSchoolAdmin() {
             }).join('')}
           </div>
           ${tidakIsi.length?`<div style="font-size:12px;color:var(--danger);padding:8px 12px;background:var(--danger-l);border-radius:8px">
-            ! ${tidakIsi.length} guru belum mengisi: ${tidakIsi.map(t=>t.name).join(', ')}
+            ! ${tidakIsi.length} daripada ${S.teachers.length} guru belum mengisi rekod pencapaian.
           </div>`:'<div style="font-size:12px;color:var(--ok);padding:8px 12px;background:var(--ok-l);border-radius:8px">&#10003; Semua guru telah mengisi rekod pencapaian.</div>'}`;
         })()}
       </div>
@@ -4713,6 +4716,7 @@ function buildContent() {
       : S.ppdView==='school_detail'     ? viewPPDSchoolDetail()
       : S.ppdView==='schools'           ? viewPPDSchools()
       : S.ppdView==='charts'            ? viewPPDCharts()
+      : S.ppdView==='pps'               ? viewPPSPantau()
       : S.ppdView==='maklum_balas_ai'   ? viewPPDMaklumBalasAI()
       : S.ppdView==='panduan'           ? viewPPDPanduan()
       : viewPPDAnalysis();
@@ -4725,6 +4729,7 @@ function buildContent() {
       : S.saView==='school_form'                     ? viewSchoolForm()
       : S.saView==='school_profile'                  ? viewSchoolProfile()
       : S.saView==='school_semak'                    ? viewSemak()
+      : S.saView==='pps'                             ? viewPPS()
       : viewSchoolAdmin();
   }
   return S.view==='dashboard'      ? viewDashboard()
@@ -4737,10 +4742,10 @@ function buildContent() {
 
 function buildTopbarTitle() {
   if (S.role === 'ppd_admin') {
-    return { analysis:'Analisis Daerah', charts:'Carta & Analitik', schools:'Senarai Sekolah', school_landing:'Butiran Sekolah', school_users:'Pengguna Sekolah', school_detail:'Analisis Pencapaian', maklum_balas_ai:'Maklum Balas AI', panduan:'Panduan & Tahun Penilaian' }[S.ppdView] || 'SK@S';
+    return { analysis:'Analisis Daerah', charts:'Carta & Analitik', schools:'Senarai Sekolah', school_landing:'Butiran Sekolah', school_users:'Pengguna Sekolah', school_detail:'Analisis Pencapaian', pps:'Agihan PPS Sekolah', maklum_balas_ai:'Maklum Balas AI', panduan:'Panduan & Tahun Penilaian' }[S.ppdView] || 'SK@S';
   }
   if (S.role === 'school_admin') {
-    return { analysis:'Analisis Pencapaian', users:'Senarai Pengguna', teacher_detail:'Rekod Guru', school_achievements:'Pencapaian Sekolah', school_achievement_detail:'Butiran Pencapaian Sekolah', school_form:'Tambah Pencapaian Sekolah', school_semak:'Semak Pencapaian Sekolah', school_profile:'Profil Sekolah' }[S.saView] || 'SK@S';
+    return { analysis:'Analisis Pencapaian', users:'Senarai Pengguna', teacher_detail:'Rekod Guru', school_achievements:'Pencapaian Sekolah', school_achievement_detail:'Butiran Pencapaian Sekolah', school_form:'Tambah Pencapaian Sekolah', school_semak:'Semak Pencapaian Sekolah', school_profile:'Profil Sekolah', pps:'Agihan PPS' }[S.saView] || 'SK@S';
   }
   return { dashboard:'Papan Pemuka Guru', records:'Rekod Pencapaian Saya', form:'Tambah Pencapaian', semak:'Semak Pencapaian', detail:'Butiran Pencapaian', record_detail:'Detail Pencapaian' }[S.view] || 'SK@S';
 }
@@ -4784,6 +4789,8 @@ function buildApp() {
 
 /* -- Event binding --------------------------------------------- */
 function bind() {
+  if (S.role === 'school_admin' && S.saView === 'pps') bindPPS();
+  if (S.role === 'ppd_admin' && S.ppdView === 'pps') bindPPSPantau();
   bindSemak();
   // role switcher
 
@@ -5016,7 +5023,7 @@ function bind() {
   }));
 
   // ppd admin nav
-  document.querySelectorAll('[data-ppdview]').forEach(b=>b.addEventListener('click',()=>{ setState({ppdView:b.dataset.ppdview,selectedSchoolId:null,ppdFilter:null}); }));
+  document.querySelectorAll('[data-ppdview]').forEach(b=>b.addEventListener('click',()=>{ if (b.dataset.ppdview==='pps') window.resetPPSPantau?.(); setState({ppdView:b.dataset.ppdview,selectedSchoolId:null,ppdFilter:null}); }));
 
   // Panduan & tahun penilaian
   document.getElementById('pd-fail')?.addEventListener('change',e=>muatNaikPanduan(e.target.files[0]));
@@ -5513,6 +5520,7 @@ function langkahSkas() {
     { sel: '[data-saview="analysis"]', alt: '.tb-menu', tajuk: 'Analisis Pencapaian', teks: 'Ringkasan pencapaian guru dan sekolah yang layak, mengikut peringkat.' + NOTA_MENU },
     { sel: '[data-saview="school_semak"]', alt: '.tb-menu', tajuk: 'Semak Pencapaian Sekolah', teks: 'Muat naik sijil atau surat penganugerahan (satu atau beberapa sekaligus). AI menyemak kelayakan 5.4.2. Nama sekolah anda <b>mesti tertulis sebagai penerima</b>.' },
     { sel: '[data-saview="school_achievements"]', alt: '.tb-menu', tajuk: 'Pencapaian Sekolah', teks: 'Senarai pencapaian sekolah yang telah disimpan, mengikut peringkat dan slot.' },
+    { sel: '[data-saview="pps"]', alt: '.tb-menu', tajuk: 'Agihan PPS', teks: 'Muat naik senarai staf (guru dan anggota pentadbiran) dengan jawatan dan tugas, atau guna senarai guru dalam sistem. Sistem mengisi Pasukan Pelaksana Standard bagi setiap aspek Standard 1 hingga 3.3 mengikut Jadual 1 Panduan Pelaksanaan SKPM 2026. Semak, ubah dan simpan.' },
     { sel: '[data-saview="users"]', alt: '.tb-menu', tajuk: 'Guru dan rekod mereka', teks: 'Guru yang berdaftar di sekolah anda dan rekod 5.4.1 masing-masing. Akaun guru diurus oleh Superadmin PPD.' },
     evidens, bantuan,
   ];
@@ -5521,6 +5529,7 @@ function langkahSkas() {
     { sel: '[data-ppdview="analysis"]', alt: '.tb-menu', tajuk: 'Analisis Daerah', teks: 'Bilangan pencapaian layak setiap sekolah dan sekolah yang memerlukan perhatian.' + NOTA_MENU },
     { sel: '[data-ppdview="schools"]', alt: '.tb-menu', tajuk: 'Senarai Sekolah', teks: 'Masuk ke setiap sekolah untuk melihat rekod guru dan pencapaian sekolah.' },
     { sel: '[data-ppdview="maklum_balas_ai"]', alt: '.tb-menu', tajuk: 'Maklum Balas AI', teks: 'Laporan pengguna apabila keputusan Semak Pencapaian AI salah, untuk menambah baik peraturan semakan.' },
+    { sel: '[data-ppdview="pps"]', alt: '.tb-menu', tajuk: 'Agihan PPS Sekolah', teks: 'Pantau agihan Pasukan Pelaksana Standard setiap sekolah: status simpanan, semakan pematuhan panduan dan aspek yang kurang 3 PPS. Paparan ini baca sahaja; agihan ditetapkan oleh sekolah.' },
     { sel: '[data-ppdview="panduan"]', alt: '.tb-menu', tajuk: 'Panduan & Tahun Penilaian', teks: 'Tetapkan tahun penilaian dan muat naik Panduan SKPM baharu. AI mengekstrak peraturan 5.4.1/5.4.2 dan petikan rujukan; semak, kemudian <b>Aktifkan</b>.' },
     bantuan,
   ];

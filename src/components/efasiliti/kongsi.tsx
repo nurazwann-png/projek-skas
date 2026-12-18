@@ -14,6 +14,7 @@ const KELAS_STATUS: Record<string, string> = {
   "Disemak PJ": "bg-amber-50 text-amber-800 ring-amber-600/30",
   "Lulus Bajet": "bg-violet-50 text-violet-800 ring-violet-600/30",
   "Dalam Kerja": "bg-orange-50 text-orange-800 ring-orange-600/30",
+  "Menunggu Pengesahan": "bg-sky-50 text-sky-800 ring-sky-600/30",
   Selesai: "bg-emerald-50 text-emerald-800 ring-emerald-600/30",
   Ditolak: "bg-red-50 text-red-800 ring-red-600/20",
 };
@@ -52,14 +53,15 @@ export function LencanaKeutamaan({ keutamaan }: { keutamaan: string }) {
 /* ── Aliran kerja aduan ── */
 const LANGKAH = [
   { id: "sekolah", tajuk: "Sekolah", sub: "Hantar aduan kerosakan" },
-  { id: "pj", tajuk: "Penolong Jurutera", sub: "Lawat tapak & sahkan" },
+  { id: "pj", tajuk: "Penolong Jurutera", sub: "Lawat tapak, sahkan & anggar kos" },
   { id: "ppd", tajuk: "Pengurusan PPD", sub: "Luluskan bajet" },
-  { id: "selesai", tajuk: "Selesai", sub: "Kerja pembaikan siap" },
+  { id: "kerja", tajuk: "Kerja pembaikan", sub: "Kontraktor & jangka siap" },
+  { id: "sah", tajuk: "Pengesahan sekolah", sub: "Sahkan atau buka semula" },
 ] as const;
 
 export function AliranKerja({ aktif }: { aktif: "sekolah" | "pj" | "ppd" }) {
   return (
-    <ol aria-label="Aliran kerja aduan" className="grid grid-cols-2 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs lg:grid-cols-4">
+    <ol aria-label="Aliran kerja aduan" className="grid grid-cols-2 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-xs sm:grid-cols-3 lg:grid-cols-5 [&>li]:border-t [&>li]:border-l [&>li]:-mt-px [&>li]:-ml-px">
       {LANGKAH.map((l, i) => {
         const saya = l.id === aktif;
         return (
@@ -68,10 +70,7 @@ export function AliranKerja({ aktif }: { aktif: "sekolah" | "pj" | "ppd" }) {
             aria-current={saya ? "step" : undefined}
             className={cn(
               "flex min-w-0 items-center gap-2.5 border-gray-200 px-3 py-3 sm:px-4",
-              i % 2 === 1 && "border-l",
-              i >= 2 && "border-t lg:border-t-0",
-              i === 2 && "lg:border-l",
-              saya && "bg-[#c8962a]/10 shadow-[inset_0_-3px_0_#c8962a]",
+              (saya || (aktif === "sekolah" && l.id === "sah")) && "bg-[#c8962a]/10 shadow-[inset_0_-3px_0_#c8962a]",
             )}
           >
             <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border text-xs font-bold", saya ? "border-[#13406e] bg-[#13406e] text-white" : "border-gray-300 bg-gray-50 text-gray-500")}>{i + 1}</span>

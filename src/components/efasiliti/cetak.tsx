@@ -49,6 +49,7 @@ export function RingkasanCetak({ cetakan }: { cetakan: Cetakan | null }) {
               <td>{b.status}</td>
               <td style={{ whiteSpace: "nowrap" }}>{b.tarikhPapar}</td>
               <td style={{ textAlign: "right" }}>{b.hari ?? "—"}</td>
+              <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{b.kos == null ? "—" : b.kos.toLocaleString("ms-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
             </tr>
           ))}
         </tbody>

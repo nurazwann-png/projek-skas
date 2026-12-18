@@ -1,6 +1,6 @@
 // Fungsi tulen e-Fasiliti: skop peranan, tapisan, peralihan status, ringkasan peta.
 import type { PerananApp } from "@/lib/portal/stor";
-import type { BorangAduan, SekolahPeta, StatusTiket, Tiket, TindakanTiket } from "./jenis";
+import { HARI_TUTUP_AUTO, type BorangAduan, type InputTindakan, type SekolahPeta, type StatusTiket, type Tiket, type TindakanTiket } from "./jenis";
 
 const HARI_MS = 86400000;
 
@@ -109,11 +109,81 @@ export function binaTiket(tiket: Tiket[], b: BorangAduan, pelapor: { id: string;
   };
 }
 
-/* ── Peralihan status (Admin PPD sahaja) ── */
+/* ── Peralihan status ── */
 // Status yang mesti dimiliki tiket sebelum tindakan dibenarkan
-export const STATUS_PRASYARAT: Record<TindakanTiket, StatusTiket> = { sah: "Baru", tolak: "Baru", lulus: "Disemak PJ", selesai: "Lulus Bajet" };
+export const STATUS_PRASYARAT: Record<TindakanTiket, StatusTiket> = {
+  sah: "Baru",
+  tolak: "Baru",
+  lulus: "Disemak PJ",
+  mula: "Lulus Bajet",
+  siap: "Dalam Kerja",
+  tutup: "Menunggu Pengesahan",
+  sahkan: "Menunggu Pengesahan",
+  buka: "Menunggu Pengesahan",
+};
+export const TINDAKAN_SEKOLAH: TindakanTiket[] = ["sahkan", "buka"];
 
-export function kenaTindakan(t: Tiket, tindakan: TindakanTiket, nota = ""): Tiket {
+export const fmtRM = (n: number | null | undefined) => (n == null || !Number.isFinite(n) ? "—" : `RM ${n.toLocaleString("ms-MY", { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`);
+
+// Anggaran kos PJ: medan baharu, atau dibaca daripada nota PJ lama ("Anggaran kos RM 1,200")
+export function anggaranKos(t: Tiket): number | null {
+  if (typeof t.anggaranKos === "number") return t.anggaranKos;
+  const m = /RM\s*([\d,]+(?:\.\d+)?)/i.exec(t.notaPJ || "");
+  const n = m ? Number(m[1].replace(/,/g, "")) : NaN;
+  return Number.isFinite(n) ? n : null;
+}
+
+// Kerja melepasi tarikh jangka siap
+export function lewatSiap(t: Tiket, kini: Date = new Date()): number | null {
+  if (t.status !== "Dalam Kerja" || !t.jangkaSiap) return null;
+  const h = hariSejak(t.jangkaSiap, kini);
+  return h != null && h > 0 ? h : null;
+}
+
+// Hari sejak kerja ditanda siap (menunggu pengesahan sekolah)
+export function hariMenunggu(t: Tiket, kini: Date = new Date()): number | null {
+  if (t.status !== "Menunggu Pengesahan") return null;
+  if (t.tarikhSiap) return hariSejak(t.tarikhSiap, kini);
+  const e = [...(t.timeline || [])].reverse().find((x) => x.status === "Menunggu Pengesahan");
+  const d = e && tarikhGarisMasa(e.tarikh);
+  return d ? Math.floor((kini.getTime() - d.getTime()) / HARI_MS) : null;
+}
+export const bolehTutup = (t: Tiket, kini: Date = new Date()) => (hariMenunggu(t, kini) ?? 0) >= HARI_TUTUP_AUTO;
+
+// Siapa boleh mengesahkan kerja siap: Pentadbir Sekolah bagi sekolahnya, atau guru yang melaporkan aduan
+export function bolehSahkan(t: Tiket, peranan: PerananApp, sekolahSaya: string, uid: string): boolean {
+  if (t.status !== "Menunggu Pengesahan" || t.sekolah !== sekolahSaya) return false;
+  return peranan === "school_admin" || (peranan === "teacher" && t.pelaporId === uid);
+}
+
+// Semakan input sebelum peralihan; pulangkan mesej ralat atau null
+export function semakInput(t: Tiket, tindakan: TindakanTiket, i: InputTindakan = {}, kini: Date = new Date()): string | null {
+  const kosSah = (n?: number) => typeof n === "number" && Number.isFinite(n) && n > 0 && n < 10_000_000;
+  switch (tindakan) {
+    case "sah":
+      if (!i.nota?.trim()) return "Masukkan nota siasatan teknikal.";
+      if (!kosSah(i.kos)) return "Masukkan anggaran kos yang sah (RM).";
+      return null;
+    case "lulus":
+      return kosSah(i.kos) ? null : "Masukkan jumlah bajet yang diluluskan (RM).";
+    case "mula":
+      if (!i.kontraktor?.trim()) return "Masukkan nama kontraktor atau pelaksana kerja.";
+      if (!i.jangkaSiap || !/^\d{4}-\d{2}-\d{2}$/.test(i.jangkaSiap)) return "Pilih tarikh jangka siap.";
+      if ((hariSejak(i.jangkaSiap, kini) ?? 0) > 0) return "Tarikh jangka siap tidak boleh sebelum hari ini.";
+      return null;
+    case "tutup":
+      return bolehTutup(t, kini) ? null : `Aduan hanya boleh ditutup tanpa pengesahan selepas ${HARI_TUTUP_AUTO} hari menunggu.`;
+    case "sahkan":
+      return i.penilaian && i.penilaian >= 1 && i.penilaian <= 5 ? null : "Pilih penilaian kerja pembaikan (1 hingga 5).";
+    case "buka":
+      return i.nota?.trim() ? null : "Nyatakan sebab aduan dibuka semula.";
+    default:
+      return null;
+  }
+}
+
+export function kenaTindakan(t: Tiket, tindakan: TindakanTiket, i: InputTindakan = {}, olehNama = ""): Tiket {
+  const nota = i.nota?.trim() || "";
   const tambah = (status: StatusTiket, teks: string, oleh: string, lain: Partial<Tiket> = {}): Tiket => ({
     ...t,
     ...lain,
@@ -121,10 +191,25 @@ export function kenaTindakan(t: Tiket, tindakan: TindakanTiket, nota = ""): Tike
     timeline: [...(t.timeline || []), { tarikh: sekarang(), tindakan: teks, oleh, status }],
   });
   switch (tindakan) {
-    case "sah": return tambah("Disemak PJ", `Aduan disahkan oleh PJ. ${nota}`, "Penolong Jurutera", { notaPJ: nota });
-    case "tolak": return tambah("Ditolak", `Aduan ditolak oleh PJ.${nota ? ` Sebab: ${nota}` : ""}`, "Penolong Jurutera");
-    case "lulus": return tambah("Lulus Bajet", "Bajet diluluskan oleh PPD Dalat.", "PPD Dalat");
-    case "selesai": return tambah("Selesai", "Kerja pembaikan disahkan selesai oleh PPD.", "PPD Dalat");
+    case "sah":
+      return tambah("Disemak PJ", `Aduan disahkan oleh PJ. Anggaran kos ${fmtRM(i.kos)}. ${nota}`, "Penolong Jurutera", { notaPJ: nota, anggaranKos: i.kos ?? null });
+    case "tolak":
+      return tambah("Ditolak", `Aduan ditolak oleh PJ.${nota ? ` Sebab: ${nota}` : ""}`, "Penolong Jurutera");
+    case "lulus":
+      return tambah("Lulus Bajet", `Bajet ${fmtRM(i.kos)} diluluskan oleh PPD Dalat.${nota ? ` ${nota}` : ""}`, "PPD Dalat", { kosLulus: i.kos ?? null, notaPPD: nota || t.notaPPD });
+    case "mula":
+      return tambah("Dalam Kerja", `Kerja pembaikan dimulakan oleh ${i.kontraktor!.trim()}. Jangka siap ${fmtTarikh(i.jangkaSiap!)}.`, "PPD Dalat", { kontraktor: i.kontraktor!.trim(), jangkaSiap: i.jangkaSiap });
+    case "siap":
+      return tambah("Menunggu Pengesahan", `Kerja pembaikan siap menurut PPD. Menunggu pengesahan sekolah.${nota ? ` ${nota}` : ""}`, "PPD Dalat", { tarikhSiap: tarikhHariIni() });
+    case "tutup":
+      return tambah("Selesai", `Aduan ditutup oleh PPD tanpa pengesahan sekolah selepas ${HARI_TUTUP_AUTO} hari.`, "PPD Dalat", { pengesahan: { oleh: "PPD Dalat", tarikh: sekarang(), penilaian: 0, ulasan: "", auto: true } });
+    case "sahkan":
+      return tambah("Selesai", `Kerja pembaikan disahkan selesai oleh sekolah. Penilaian ${i.penilaian}/5.${nota ? ` "${nota}"` : ""}`, t.sekolah, {
+        pengesahan: { oleh: olehNama, tarikh: sekarang(), penilaian: i.penilaian!, ulasan: nota },
+        gambarSiap: i.gambar?.length ? i.gambar : null,
+      });
+    case "buka":
+      return tambah("Dalam Kerja", `Sekolah membuka semula aduan. Sebab: ${nota}`, t.sekolah, { tarikhSiap: null, bukaSemula: (t.bukaSemula || 0) + 1 });
   }
 }
 
@@ -133,8 +218,21 @@ export function mesejTindakan(id: string, tindakan: TindakanTiket): string {
     sah: `Aduan ${id} disahkan dan dihantar ke PPD.`,
     tolak: `Aduan ${id} ditolak.`,
     lulus: `Bajet untuk ${id} diluluskan.`,
-    selesai: `Aduan ${id} ditandakan Selesai.`,
+    mula: `Kerja pembaikan ${id} direkodkan sebagai Dalam Kerja.`,
+    siap: `${id} ditanda siap. Sekolah akan diminta mengesahkan.`,
+    tutup: `Aduan ${id} ditutup tanpa pengesahan sekolah.`,
+    sahkan: `Terima kasih. Aduan ${id} disahkan selesai.`,
+    buka: `Aduan ${id} dibuka semula dan dikembalikan kepada PPD.`,
   }[tindakan];
+}
+
+// Tindakan seterusnya bagi Admin e-Fasiliti (label butang dalam senarai)
+export function tindakanAdmin(t: Tiket, kini: Date = new Date()): string | null {
+  if (t.status === "Disemak PJ") return "Luluskan bajet";
+  if (t.status === "Lulus Bajet") return "Mula kerja";
+  if (t.status === "Dalam Kerja") return "Kerja siap";
+  if (t.status === "Menunggu Pengesahan" && bolehTutup(t, kini)) return "Tutup aduan";
+  return null;
 }
 
 /* ── Peta aduan aktif ── */
@@ -172,6 +270,7 @@ export function titikPeta(sekolah: SekolahPeta[], tiket: Tiket[], kini: Date = n
 }
 
 // Hanya data URL imej dibenarkan dipaparkan (stor boleh diubah oleh aplikasi lain)
-export function gambarTiket(t: Tiket): string[] {
-  return Array.isArray(t.gambar) ? t.gambar.filter((g) => typeof g === "string" && g.startsWith("data:image/")) : [];
+export function gambarTiket(t: Tiket, medan: "gambar" | "gambarSiap" = "gambar"): string[] {
+  const g = t[medan];
+  return Array.isArray(g) ? g.filter((x) => typeof x === "string" && x.startsWith("data:image/")) : [];
 }

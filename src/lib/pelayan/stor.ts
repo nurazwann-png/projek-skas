@@ -7,6 +7,7 @@ import benihOrganisasi from "./benih-organisasi.json";
 import { AKAUN_DEMO_SKAS, janaDataUjian } from "./benih-ujian";
 import { bersihNama } from "./nama";
 import { bolehPadam, bolehPeralihan, capLatihan, kanon, type Aliran } from "@/lib/ppk/aliran";
+import { semakTiket, type TiketStor } from "./efasiliti-hak";
 
 export type JenisKoleksi = "senarai" | "peta" | "nilai";
 export interface TakrifKoleksi {
@@ -361,6 +362,13 @@ export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> 
         if (sebab) { ditolak.push({ k: op.k, sebab }); continue; }
       }
       if (koleksi.startsWith("ppd_ppk_") && koleksi !== "ppd_ppk_latihan" && !superadmin && !aktor.roles.includes("admin_ppk")) { ditolak.push({ k: op.k, sebab: "Hanya Admin Analisis PPK boleh mengubah tetapan Analisis PPK." }); continue; }
+      // Aduan e-Fasiliti: aliran kerja PJ/PPD untuk Admin e-Fasiliti; sekolah menghantar dan mengesahkan sahaja
+      if (koleksi === "ppd_efasiliti_tiket") {
+        const ids = [...set.map(([id]) => id), ...del];
+        const r = ids.length ? await q.query<{ id: string; nilai: TiketStor }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'ppd_efasiliti_tiket' AND id = ANY($1::text[])`, [ids]) : { rows: [] };
+        const sebab = semakTiket(aktor, new Map(r.rows.map((x) => [x.id, x.nilai])), set, del);
+        if (sebab) { ditolak.push({ k: op.k, sebab }); continue; }
+      }
       const adminSkas = superadmin || aktor.roles.includes("admin_skas");
       if ((koleksi === "ppd_skas_panduan" || koleksi === "ppd_skas_tetapan") && !adminSkas) { ditolak.push({ k: op.k, sebab: "Hanya Admin SK@S boleh mengurus panduan dan tahun penilaian." }); continue; }
       // Rekod guru: setiap guru hanya menulis rekod sendiri (kunci = id pengguna)
@@ -507,4 +515,27 @@ export async function padamGambar(latihan: string, id?: string) {
   const p = await db();
   if (id) await p.query(`DELETE FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_GAMBAR, `${latihan}/${id}`]);
   else await p.query(`DELETE FROM stor_item WHERE koleksi = $1 AND id LIKE $2`, [K_GAMBAR, `${latihan}/%`]);
+}
+
+/* ── Agihan PPS SK@S (nama dan jawatan guru sekolah) ─────────────────────
+   Koleksi "skas_pps" TIDAK tersenarai dalam KOLEKSI, jadi tidak dimuat turun bersama data kongsi.
+   Hanya /api/skas/pps membacanya: Pentadbir SK@S sekolah itu (baca/tulis), atau Admin SK@S/Superadmin (baca sahaja). id = kod sekolah. */
+const K_PPS = "skas_pps";
+export async function simpanPps(kod: string, v: unknown, oleh: string) {
+  const p = await db();
+  await upsert(p, K_PPS, kod, v, oleh);
+}
+export async function bacaPps<T>(kod: string): Promise<T | undefined> {
+  const p = await db();
+  const r = await p.query<{ nilai: T }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_PPS, kod]);
+  return r.rows[0]?.nilai;
+}
+export async function semuaPps<T>(): Promise<Record<string, T>> {
+  const p = await db();
+  const r = await p.query<{ id: string; nilai: T }>(`SELECT id, nilai FROM stor_item WHERE koleksi = $1`, [K_PPS]);
+  return Object.fromEntries(r.rows.map((x) => [x.id, x.nilai]));
+}
+export async function padamPps(kod: string) {
+  const p = await db();
+  await p.query(`DELETE FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_PPS, kod]);
 }

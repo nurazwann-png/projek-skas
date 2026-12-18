@@ -6,8 +6,8 @@ import { CheckCircle2, CircleAlert, School, Wrench } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { TabNavigation } from "@/components/tremor/ui";
-import { STATUS_PRASYARAT, binaTiket, bolehLihat, kenaTindakan, mesejTindakan, skopTiket } from "@/lib/efasiliti/bantu";
-import type { BorangAduan, DataEfasiliti, JenisMakluman, ModDialog, PropPaparan, TindakanTiket } from "@/lib/efasiliti/jenis";
+import { STATUS_PRASYARAT, TINDAKAN_SEKOLAH, binaTiket, bolehLihat, bolehSahkan, kenaTindakan, mesejTindakan, semakInput, skopTiket } from "@/lib/efasiliti/bantu";
+import type { BorangAduan, DataEfasiliti, InputTindakan, JenisMakluman, ModDialog, PropPaparan, TindakanTiket } from "@/lib/efasiliti/jenis";
 import { muatSkrip, muatStorPortal, type PPDAuthApi, type Pengguna, type PerananApp, type Sesi } from "@/lib/portal/stor";
 import { CSS_CETAK, RingkasanCetak, type Cetakan } from "./cetak";
 import { DialogTiket } from "./dialog-tiket";
@@ -121,23 +121,30 @@ export function EfasilitiApp() {
   );
 
   const laksana = useCallback(
-    (id: string, tindakan: TindakanTiket, nota = ""): boolean => {
-      if (!data || !admin) return false;
+    (id: string, tindakan: TindakanTiket, input: InputTindakan = {}): boolean => {
+      if (!data || !pengguna || !peranan) return false;
+      const sekolah = TINDAKAN_SEKOLAH.includes(tindakan);
+      if (sekolah ? admin : !admin) return false; // tindakan PJ/PPD untuk Admin e-Fasiliti; pengesahan untuk sekolah
       const kini = data.efasiliti.tiket();
       const t = kini.find((x) => x.id === id);
       setVersi((v) => v + 1);
-      if (!t || t.status !== STATUS_PRASYARAT[tindakan]) {
+      if (!t || t.status !== STATUS_PRASYARAT[tindakan] || (sekolah && !bolehSahkan(t, peranan, sekolahSaya, pengguna.id))) {
         makluman(`Status ${id} telah berubah. Senarai dikemas kini; sila semak semula.`, "ralat");
         return false;
       }
-      if (!data.efasiliti.save(kini.map((x) => (x.id === id ? kenaTindakan(x, tindakan, nota) : x)))) {
-        makluman("Perubahan tidak disimpan: storan pelayar penuh.", "ralat");
+      const ralat = semakInput(t, tindakan, input);
+      if (ralat) {
+        makluman(ralat, "ralat");
         return false;
       }
-      makluman(mesejTindakan(id, tindakan), tindakan === "tolak" ? "ralat" : "ok");
+      if (!data.efasiliti.save(kini.map((x) => (x.id === id ? kenaTindakan(x, tindakan, input, pengguna.nama) : x)))) {
+        makluman(input.gambar?.length ? "Perubahan tidak disimpan: storan pelayar penuh. Kurangkan gambar dan cuba lagi." : "Perubahan tidak disimpan: storan pelayar penuh.", "ralat");
+        return false;
+      }
+      makluman(mesejTindakan(id, tindakan), tindakan === "tolak" || tindakan === "buka" ? "ralat" : "ok");
       return true;
     },
-    [data, admin, makluman],
+    [data, admin, pengguna, peranan, sekolahSaya, makluman],
   );
 
   const cetak = useCallback(
@@ -229,7 +236,7 @@ export function EfasilitiApp() {
         </div>
       </div>
 
-      <DialogTiket tiket={tiketDialog} mod={dialog?.mod ?? "lihat"} bolehSemak={admin} tutup={() => setDialog(null)} laksana={laksana} />
+      <DialogTiket tiket={tiketDialog} mod={dialog?.mod ?? "lihat"} admin={admin} bolehSah={!!(tiketDialog && pengguna && peranan && bolehSahkan(tiketDialog, peranan, sekolahSaya, pengguna.id))} tutup={() => setDialog(null)} laksana={laksana} makluman={makluman} />
       <RingkasanCetak cetakan={cetakan} />
     </div>
   );

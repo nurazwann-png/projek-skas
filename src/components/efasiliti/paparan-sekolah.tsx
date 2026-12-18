@@ -1,10 +1,10 @@
 "use client";
 
 // Paparan Guru (aduan sendiri) dan Pentadbir Sekolah (semua aduan sekolah): borang aduan baharu + rekod aduan.
-import { Camera, Eye, ImagePlus, Send, Trash2 } from "lucide-react";
+import { Camera, Eye, Hourglass, ImagePlus, Send, Trash2 } from "lucide-react";
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Button, Card, Input, Label, Select, Table, TableRoot, Td, Textarea, Th } from "@/components/tremor/ui";
-import { fmtTarikh } from "@/lib/efasiliti/bantu";
+import { bolehSahkan, fmtTarikh, hariMenunggu } from "@/lib/efasiliti/bantu";
 import { kecilkanGambar } from "@/lib/efasiliti/gambar";
 import { KATEGORI, KEUTAMAAN, MAKS_GAMBAR, type BorangAduan, type Keutamaan, type PropPaparan } from "@/lib/efasiliti/jenis";
 import { cn } from "@/lib/utils";
@@ -15,11 +15,37 @@ export function PaparanSekolah(p: PropPaparan & { tab: "baru" | "saya"; hantar: 
     <div className="space-y-5">
       <div>
         <h2 className="text-lg font-semibold text-gray-900">Aduan kerosakan sekolah</h2>
-        <p className="mt-0.5 max-w-[62ch] text-sm text-gray-500">Laporkan kerosakan infrastruktur dan jejak status tindakan dari semakan Penolong Jurutera hingga pembaikan selesai.</p>
+        <p className="mt-0.5 max-w-[62ch] text-sm text-gray-500">Laporkan kerosakan infrastruktur, jejak status tindakan dari semakan Penolong Jurutera hingga kerja pembaikan, kemudian sahkan apabila kerja siap.</p>
       </div>
       <AliranKerja aktif="sekolah" />
+      <MenungguPengesahan {...p} />
       {p.tab === "baru" ? <BorangAduanBaharu sekolahSaya={p.sekolahSaya} hantar={p.hantar} makluman={p.makluman} /> : <RekodAduan {...p} />}
     </div>
+  );
+}
+
+/* ── Kerja siap yang menunggu pengesahan pengguna ini ── */
+function MenungguPengesahan({ tiket, peranan, sekolahSaya, pengguna, buka }: PropPaparan) {
+  const senarai = tiket.filter((t) => bolehSahkan(t, peranan, sekolahSaya, pengguna.id));
+  if (!senarai.length) return null;
+  return (
+    <section className="rounded-lg border border-sky-600/30 bg-sky-50 p-4" aria-labelledby="ef-menunggu">
+      <h3 id="ef-menunggu" className="flex items-center gap-2 text-sm font-semibold text-sky-950">
+        <Hourglass className="size-4" aria-hidden /> {senarai.length} kerja pembaikan menunggu pengesahan anda
+      </h3>
+      <p className="mt-0.5 text-sm text-sky-900">PPD melaporkan kerja telah siap. Semak di tapak, kemudian sahkan atau buka semula aduan.</p>
+      <ul className="mt-3 space-y-2">
+        {senarai.map((t) => (
+          <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-white px-3 py-2 ring-1 ring-sky-600/15">
+            <span className="min-w-0">
+              <span className="block text-sm font-medium text-gray-900">{t.tajuk}</span>
+              <span className="text-xs text-gray-500">{t.id}{t.kontraktor ? ` · ${t.kontraktor}` : ""} · ditanda siap {hariMenunggu(t) ?? 0} hari lalu</span>
+            </span>
+            <Button onClick={() => buka(t.id)} className="bg-emerald-700 hover:bg-emerald-800">Semak &amp; sahkan</Button>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -189,7 +215,7 @@ function BorangAduanBaharu({ sekolahSaya, hantar, makluman }: Pick<PropPaparan, 
 }
 
 /* ── Rekod aduan ── */
-function RekodAduan({ tiket, peranan, sekolahSaya, buka, cetak, makluman }: PropPaparan) {
+function RekodAduan({ tiket, peranan, sekolahSaya, pengguna, buka, cetak, makluman }: PropPaparan) {
   const guru = peranan === "teacher";
   const { tapisan, setTapisan, ditapis, adaTapisan, keterangan } = useTapis(tiket);
   return (
@@ -228,7 +254,13 @@ function RekodAduan({ tiket, peranan, sekolahSaya, buka, cetak, makluman }: Prop
                   <Td className="whitespace-nowrap">{fmtTarikh(t.tarikh)}</Td>
                   <Td><LencanaKeutamaan keutamaan={t.keutamaan} /></Td>
                   <Td><LencanaStatus status={t.status} /></Td>
-                  <Td><Button variant="secondary" onClick={() => buka(t.id)} aria-label={`Butiran ${t.id}`}><Eye className="size-4" aria-hidden /> Butiran</Button></Td>
+                  <Td>
+                    {bolehSahkan(t, peranan, sekolahSaya, pengguna.id) ? (
+                      <Button onClick={() => buka(t.id)} className="bg-emerald-700 whitespace-nowrap hover:bg-emerald-800" aria-label={`Sahkan ${t.id}`}>Sahkan</Button>
+                    ) : (
+                      <Button variant="secondary" onClick={() => buka(t.id)} aria-label={`Butiran ${t.id}`}><Eye className="size-4" aria-hidden /> Butiran</Button>
+                    )}
+                  </Td>
                 </tr>
               ))}
             </tbody>

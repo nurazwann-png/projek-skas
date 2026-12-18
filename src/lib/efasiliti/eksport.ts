@@ -1,9 +1,9 @@
 // Ringkasan aduan untuk eksport Excel dan cetakan (lajur yang sama bagi kedua-duanya).
-import { fmtTarikh, hariTerbuka, tarikhHariIni } from "./bantu";
+import { anggaranKos, fmtTarikh, hariTerbuka, tarikhHariIni } from "./bantu";
 import type { Tiket } from "./jenis";
 
 export const TAJUK_RINGKASAN = "Ringkasan Aduan Fasiliti — PPD Dalat";
-export const LAJUR_RINGKASAN = ["ID Tiket", "Sekolah", "Tajuk", "Kategori", "Keutamaan", "Status", "Tarikh aduan", "Hari terbuka"] as const;
+export const LAJUR_RINGKASAN = ["ID Tiket", "Sekolah", "Tajuk", "Kategori", "Keutamaan", "Status", "Tarikh aduan", "Hari terbuka", "Kos (RM)"] as const;
 
 export interface BarisRingkasan {
   id: string;
@@ -15,6 +15,7 @@ export interface BarisRingkasan {
   tarikh: string; // YYYY-MM-DD
   tarikhPapar: string;
   hari: number | null;
+  kos: number | null; // bajet diluluskan, atau anggaran PJ jika belum diluluskan
 }
 
 export function barisRingkasan(tiket: Tiket[], kini: Date = new Date()): BarisRingkasan[] {
@@ -28,6 +29,7 @@ export function barisRingkasan(tiket: Tiket[], kini: Date = new Date()): BarisRi
     tarikh: t.tarikh,
     tarikhPapar: fmtTarikh(t.tarikh),
     hari: hariTerbuka(t, kini),
+    kos: t.kosLulus ?? anggaranKos(t),
   }));
 }
 
@@ -46,11 +48,12 @@ export async function muatTurunExcel(tiket: Tiket[]): Promise<void> {
       teks(b.status),
       Number.isFinite(d.getTime()) ? { type: Date, value: d, format: "dd/mm/yyyy" } : teks(b.tarikh),
       b.hari == null ? null : { type: Number, value: b.hari },
+      b.kos == null ? null : { type: Number, value: b.kos, format: "#,##0.00" },
     ];
   });
   await tulisXlsx([kepala, ...baris], {
     sheet: "Aduan Fasiliti",
-    columns: [{ width: 15 }, { width: 24 }, { width: 46 }, { width: 18 }, { width: 13 }, { width: 14 }, { width: 14 }, { width: 13 }],
+    columns: [{ width: 15 }, { width: 24 }, { width: 46 }, { width: 18 }, { width: 13 }, { width: 14 }, { width: 14 }, { width: 13 }, { width: 12 }],
     stickyRowsCount: 1,
   }).toFile(`aduan-fasiliti-ppd-dalat-${tarikhHariIni()}.xlsx`);
 }

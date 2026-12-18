@@ -260,7 +260,8 @@
         tarikh: pe.tarikhAkhir, baki, url: `/spm?kelas=${encodeURIComponent(k.id)}&ujian=${pe.key}` });
     });
     efasiliti.tiket().filter(t => t.pelaporId === u.id && efasiliti.aktif(t)).forEach(t => {
-      out.push({ app: 'efasiliti', tahap: 'abu', tajuk: `Aduan anda: ${t.tajuk}`, butiran: `${t.id} · status ${t.status} · ${efasiliti.bukaHari(t)} hari lalu`, url: `/e-fasiliti?tiket=${encodeURIComponent(t.id)}` });
+      const sah = t.status === 'Menunggu Pengesahan'; // kerja siap: pelapor diminta mengesahkan
+      out.push({ app: 'efasiliti', tahap: sah ? 'kuning' : 'abu', tajuk: sah ? `Sahkan kerja pembaikan: ${t.tajuk}` : `Aduan anda: ${t.tajuk}`, butiran: `${t.id} · status ${t.status} · ${efasiliti.bukaHari(t)} hari lalu`, url: `/e-fasiliti?tiket=${encodeURIComponent(t.id)}` });
     });
     return out;
   }

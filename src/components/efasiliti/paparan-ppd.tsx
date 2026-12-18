@@ -1,18 +1,26 @@
 "use client";
 
-// Pengurusan Fasiliti Daerah (Admin PPD): peta aduan aktif, amaran awal, kelulusan bajet, semua aduan + eksport.
-import { AlertTriangle, Check, CheckCircle2, CircleAlert, Eye } from "lucide-react";
+// Pengurusan Fasiliti Daerah (Admin PPD): peta aduan aktif, amaran awal, kelulusan bajet, kerja berjalan,
+// menunggu pengesahan sekolah, semua aduan + eksport.
+import { AlertTriangle, ArrowRight, CheckCircle2, CircleAlert, Eye } from "lucide-react";
 import { useMemo } from "react";
 import { Badge, Button, Callout, Card, Metrik, Table, TableRoot, Td, Th } from "@/components/tremor/ui";
-import { aktif, fmtTarikh, titikPeta, type TitikPeta } from "@/lib/efasiliti/bantu";
+import { aktif, anggaranKos, fmtRM, fmtTarikh, hariMenunggu, lewatSiap, tindakanAdmin, titikPeta, type TitikPeta } from "@/lib/efasiliti/bantu";
 import { STATUS, type PropPaparan } from "@/lib/efasiliti/jenis";
 import { AliranKerja, BarEksport, Kosong, LencanaKeutamaan, LencanaStatus, Penapis, useTapis, zonTersedia } from "./kongsi";
 
-export function PaparanPPD({ tiket, data, buka, laksana, cetak, makluman }: PropPaparan) {
+export function PaparanPPD({ tiket, data, buka, cetak, makluman }: PropPaparan) {
   const tunggu = tiket.filter((t) => t.status === "Disemak PJ");
   const bilAktif = tiket.filter(aktif).length;
   const kritikal = tiket.filter((t) => t.keutamaan === "Kritikal" && aktif(t)).length;
-  const selesai = tiket.filter((t) => t.status === "Selesai").length;
+  const berjalan = tiket.filter((t) => t.status === "Lulus Bajet" || t.status === "Dalam Kerja" || t.status === "Menunggu Pengesahan");
+  const lewat = berjalan.filter((t) => lewatSiap(t)).length;
+  const menungguSah = berjalan.filter((t) => t.status === "Menunggu Pengesahan").length;
+  // Bajet diluluskan tahun semasa (tiket lama tanpa kosLulus: guna anggaran PJ)
+  const tahun = new Date().getFullYear().toString();
+  const lulusTahun = tiket.filter((t) => ["Lulus Bajet", "Dalam Kerja", "Menunggu Pengesahan", "Selesai"].includes(t.status) && t.tarikh.startsWith(tahun));
+  const jumlahBajet = lulusTahun.reduce((j, t) => j + (t.kosLulus ?? anggaranKos(t) ?? 0), 0);
+  const nilaiTunggu = tunggu.reduce((j, t) => j + (anggaranKos(t) ?? 0), 0);
   const amaran = useMemo(() => {
     void tiket; // kira semula apabila tiket berubah
     return data.amaranEfasiliti();
@@ -25,7 +33,7 @@ export function PaparanPPD({ tiket, data, buka, laksana, cetak, makluman }: Prop
     <div className="space-y-5">
       <div>
         <h2 className="text-lg font-semibold text-gray-900">Pengurusan fasiliti daerah</h2>
-        <p className="mt-0.5 max-w-[62ch] text-sm text-gray-500">Luluskan bajet bagi aduan yang telah disahkan Penolong Jurutera dan tandakan selesai apabila kerja pembaikan siap.</p>
+        <p className="mt-0.5 max-w-[62ch] text-sm text-gray-500">Luluskan bajet bagi aduan yang disahkan Penolong Jurutera, rekod kontraktor dan tarikh jangka siap, kemudian tanda siap untuk pengesahan sekolah.</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
@@ -56,11 +64,12 @@ export function PaparanPPD({ tiket, data, buka, laksana, cetak, makluman }: Prop
 
       <AliranKerja aktif="ppd" />
 
-      <dl className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <Metrik label="Aduan aktif" nilai={bilAktif} nota="Belum selesai" />
-        <Metrik label="Menunggu kelulusan" nilai={tunggu.length} tona={tunggu.length ? "sederhana" : null} nota="Disahkan PJ" />
-        <Metrik label="Selesai" nilai={selesai} tona={selesai ? "baik" : null} nota="Kerja siap" />
-        <Metrik label="Kritikal aktif" nilai={kritikal} tona={kritikal ? "lemah" : null} nota="Perlu perhatian segera" />
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-5">
+        <Metrik label="Aduan aktif" nilai={bilAktif} nota={kritikal ? `${kritikal} kritikal` : "Belum selesai"} tona={kritikal ? "lemah" : null} />
+        <Metrik label="Menunggu kelulusan" nilai={tunggu.length} tona={tunggu.length ? "sederhana" : null} nota={`Anggaran ${fmtRM(nilaiTunggu)}`} />
+        <Metrik label="Dalam kerja" nilai={berjalan.length - menungguSah} tona={lewat ? "lemah" : null} nota={lewat ? `${lewat} lewat jangka siap` : "Bajet lulus & sedang dibaiki"} />
+        <Metrik label="Menunggu pengesahan" nilai={menungguSah} nota="Kerja siap, sekolah belum sahkan" />
+        <Metrik label={`Bajet diluluskan ${tahun}`} nilai={<span className="text-2xl">{fmtRM(jumlahBajet)}</span>} nota={`${lulusTahun.length} aduan`} />
       </dl>
 
       <Card className="p-0 sm:p-0">
@@ -79,7 +88,8 @@ export function PaparanPPD({ tiket, data, buka, laksana, cetak, makluman }: Prop
                   <Th>Sekolah</Th>
                   <Th>Tajuk</Th>
                   <Th>Keutamaan</Th>
-                  <Th>Nota PJ &amp; anggaran</Th>
+                  <Th>Nota PJ</Th>
+                  <Th className="text-right">Anggaran</Th>
                   <Th>Tindakan</Th>
                 </tr>
               </thead>
@@ -91,11 +101,9 @@ export function PaparanPPD({ tiket, data, buka, laksana, cetak, makluman }: Prop
                     <Td className="min-w-44 font-medium text-gray-900">{t.tajuk}</Td>
                     <Td><LencanaKeutamaan keutamaan={t.keutamaan} /></Td>
                     <Td className="max-w-72 min-w-44 text-[13px]">{t.notaPJ || "—"}</Td>
+                    <Td className="text-right font-medium whitespace-nowrap tabular-nums">{fmtRM(anggaranKos(t))}</Td>
                     <Td>
-                      <div className="flex flex-wrap gap-1.5">
-                        <Button onClick={() => laksana(t.id, "lulus")} className="bg-violet-700 hover:bg-violet-800" aria-label={`Luluskan bajet ${t.id}`}><Check className="size-4" aria-hidden /> Luluskan bajet</Button>
-                        <Button variant="secondary" onClick={() => buka(t.id)} aria-label={`Lihat ${t.id}`}><Eye className="size-4" aria-hidden /> Lihat</Button>
-                      </div>
+                      <Button onClick={() => buka(t.id)} className="bg-violet-700 whitespace-nowrap hover:bg-violet-800" aria-label={`Semak dan luluskan bajet ${t.id}`}>Semak &amp; luluskan <ArrowRight className="size-4" aria-hidden /></Button>
                     </Td>
                   </tr>
                 ))}
@@ -104,6 +112,8 @@ export function PaparanPPD({ tiket, data, buka, laksana, cetak, makluman }: Prop
           </TableRoot>
         )}
       </Card>
+
+      <KerjaBerjalan tiket={berjalan} buka={buka} />
 
       <Card className="p-0 sm:p-0">
         <div className="space-y-3 border-b border-gray-200 px-4 py-3.5 sm:px-5">
@@ -148,8 +158,8 @@ export function PaparanPPD({ tiket, data, buka, laksana, cetak, makluman }: Prop
                     <Td>
                       <div className="flex flex-wrap gap-1.5">
                         <Button variant="secondary" onClick={() => buka(t.id)} aria-label={`Lihat ${t.id}`}><Eye className="size-4" aria-hidden /> Lihat</Button>
-                        {t.status === "Lulus Bajet" && (
-                          <Button onClick={() => laksana(t.id, "selesai")} className="bg-emerald-700 hover:bg-emerald-800" aria-label={`Tandakan ${t.id} selesai`}><Check className="size-4" aria-hidden /> Tandakan selesai</Button>
+                        {tindakanAdmin(t) && t.status !== "Disemak PJ" && (
+                          <Button onClick={() => buka(t.id)} className="whitespace-nowrap" aria-label={`${tindakanAdmin(t)} ${t.id}`}>{tindakanAdmin(t)} <ArrowRight className="size-4" aria-hidden /></Button>
                         )}
                       </div>
                     </Td>
@@ -162,6 +172,71 @@ export function PaparanPPD({ tiket, data, buka, laksana, cetak, makluman }: Prop
         {adaTapisan && ditapis.length > 0 && <p className="border-t border-gray-100 px-4 py-2.5 text-xs text-gray-500 sm:px-5">Memaparkan {ditapis.length} daripada {tiket.length} aduan.</p>}
       </Card>
     </div>
+  );
+}
+
+/* ── Kerja berjalan: bajet lulus, dalam kerja, menunggu pengesahan ── */
+function KerjaBerjalan({ tiket, buka }: { tiket: PropPaparan["tiket"]; buka: PropPaparan["buka"] }) {
+  const susun = [...tiket].sort((a, b) => (lewatSiap(b) ?? -1) - (lewatSiap(a) ?? -1) || a.tarikh.localeCompare(b.tarikh));
+  return (
+    <Card className="p-0 sm:p-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 px-4 py-3.5 sm:px-5">
+        <div>
+          <h3 className="text-base font-semibold text-gray-900">Kerja pembaikan berjalan</h3>
+          <p className="text-xs text-gray-500">Bajet lulus → kerja dimulakan → kerja siap → pengesahan sekolah</p>
+        </div>
+        <Badge variant="neutral">{tiket.length} tiket</Badge>
+      </div>
+      {tiket.length === 0 ? (
+        <Kosong tajuk="Tiada kerja pembaikan berjalan" />
+      ) : (
+        <TableRoot>
+          <Table className="border-b-0">
+            <thead>
+              <tr>
+                <Th>ID</Th>
+                <Th>Sekolah</Th>
+                <Th>Tajuk</Th>
+                <Th>Status</Th>
+                <Th className="text-right">Bajet</Th>
+                <Th>Kontraktor</Th>
+                <Th>Jangka siap</Th>
+                <Th>Tindakan</Th>
+              </tr>
+            </thead>
+            <tbody>
+              {susun.map((t) => {
+                const l = lewatSiap(t);
+                const m = hariMenunggu(t);
+                const label = tindakanAdmin(t);
+                return (
+                  <tr key={t.id} className="hover:bg-gray-50">
+                    <Td className="font-mono text-xs whitespace-nowrap">{t.id}</Td>
+                    <Td className="whitespace-nowrap">{t.sekolah}</Td>
+                    <Td className="min-w-44 font-medium text-gray-900">{t.tajuk}{t.bukaSemula ? <span className="ml-1.5 rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold text-red-800 ring-1 ring-red-600/20">dibuka semula</span> : null}</Td>
+                    <Td><LencanaStatus status={t.status} /></Td>
+                    <Td className="text-right whitespace-nowrap tabular-nums">{fmtRM(t.kosLulus ?? anggaranKos(t))}</Td>
+                    <Td className="min-w-32 text-[13px]">{t.kontraktor || "—"}</Td>
+                    <Td className="whitespace-nowrap">
+                      {t.jangkaSiap ? fmtTarikh(t.jangkaSiap) : "—"}
+                      {l ? <span className="ml-1.5 rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold text-red-800 ring-1 ring-red-600/20">lewat {l} hari</span> : null}
+                      {m != null ? <span className="block text-xs text-gray-500">menunggu {m} hari</span> : null}
+                    </Td>
+                    <Td>
+                      {label ? (
+                        <Button onClick={() => buka(t.id)} className="whitespace-nowrap" aria-label={`${label} ${t.id}`}>{label} <ArrowRight className="size-4" aria-hidden /></Button>
+                      ) : (
+                        <Button variant="secondary" onClick={() => buka(t.id)} aria-label={`Lihat ${t.id}`}><Eye className="size-4" aria-hidden /> Lihat</Button>
+                      )}
+                    </Td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </Table>
+        </TableRoot>
+      )}
+    </Card>
   );
 }
 

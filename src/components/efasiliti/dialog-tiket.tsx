@@ -1,27 +1,40 @@
 "use client";
 
-// Butiran tiket: fakta, gambar, nota PJ, garis masa. Mod "semak" (Admin PPD, papan PJ) menambah borang sah/tolak.
-import { Banknote, Check, ChevronLeft, ChevronRight, Clock, Plus, Search, TriangleAlert, Wrench, X } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
-import { Button, Label, Modal, Textarea } from "@/components/tremor/ui";
-import { fmtTarikh, gambarTiket } from "@/lib/efasiliti/bantu";
-import type { EntriGarisMasa, ModDialog, Tiket, TindakanTiket } from "@/lib/efasiliti/jenis";
+// Butiran tiket: fakta, gambar, kerja & bajet, pengesahan sekolah, garis masa, dan panel tindakan ikut status.
+// Mod "semak" (papan PJ) memaparkan borang sah/tolak bagi aduan Baru.
+import { Banknote, Check, ChevronLeft, ChevronRight, Clock, Hourglass, Plus, Search, Star, Wrench, X } from "lucide-react";
+import { useState } from "react";
+import { Button, Modal } from "@/components/tremor/ui";
+import { anggaranKos, fmtRM, fmtTarikh, gambarTiket, lewatSiap } from "@/lib/efasiliti/bantu";
+import type { EntriGarisMasa, InputTindakan, JenisMakluman, ModDialog, Tiket, TindakanTiket } from "@/lib/efasiliti/jenis";
 import { cn } from "@/lib/utils";
 import { LencanaKeutamaan, LencanaStatus } from "./kongsi";
+import { BorangLulus, BorangMula, BorangPengesahan, BorangSemak, BorangSiap, PanelMenunggu } from "./tindakan-tiket";
 
-const IKON_STATUS: Record<string, typeof Clock> = { Baru: Plus, "Disemak PJ": Search, "Lulus Bajet": Banknote, "Dalam Kerja": Wrench, Selesai: Check, Ditolak: X };
+const IKON_STATUS: Record<string, typeof Clock> = { Baru: Plus, "Disemak PJ": Search, "Lulus Bajet": Banknote, "Dalam Kerja": Wrench, "Menunggu Pengesahan": Hourglass, Selesai: Check, Ditolak: X };
 const TITIK_STATUS: Record<string, string> = {
   Baru: "border-blue-600 bg-blue-50 text-blue-700",
   "Disemak PJ": "border-amber-600 bg-amber-50 text-amber-700",
   "Lulus Bajet": "border-violet-600 bg-violet-50 text-violet-700",
   "Dalam Kerja": "border-orange-600 bg-orange-50 text-orange-700",
+  "Menunggu Pengesahan": "border-sky-600 bg-sky-50 text-sky-700",
   Selesai: "border-emerald-600 bg-emerald-50 text-emerald-700",
   Ditolak: "border-red-600 bg-red-50 text-red-700",
 };
 
-export function DialogTiket({ tiket: t, mod, bolehSemak, tutup, laksana }: { tiket: Tiket | null; mod: ModDialog; bolehSemak: boolean; tutup: () => void; laksana: (id: string, tindakan: TindakanTiket, nota?: string) => boolean }) {
+type Laksana = (id: string, tindakan: TindakanTiket, input?: InputTindakan) => boolean;
+
+export function DialogTiket({ tiket: t, mod, admin, bolehSah, tutup, laksana, makluman }: { tiket: Tiket | null; mod: ModDialog; admin: boolean; bolehSah: boolean; tutup: () => void; laksana: Laksana; makluman: (m: string, j?: JenisMakluman) => void }) {
   if (!t) return null;
-  const semak = mod === "semak" && bolehSemak && t.status === "Baru";
+  const semak = mod === "semak" && admin && t.status === "Baru";
+  const p = { tiket: t, laksana, tutup };
+  const panel = semak ? <BorangSemak key={t.id} {...p} />
+    : admin && t.status === "Disemak PJ" ? <BorangLulus key={t.id} {...p} />
+      : admin && t.status === "Lulus Bajet" ? <BorangMula key={t.id} {...p} />
+        : admin && t.status === "Dalam Kerja" ? <BorangSiap key={t.id} {...p} />
+          : admin && t.status === "Menunggu Pengesahan" ? <PanelMenunggu key={t.id} {...p} />
+            : bolehSah ? <BorangPengesahan key={t.id} {...p} makluman={makluman} />
+              : null;
   return (
     <Modal buka tutup={tutup} tajuk={t.tajuk} sub={`${t.id} · ${t.sekolah}`} lebar="max-w-2xl">
       <div className="space-y-4">
@@ -46,13 +59,19 @@ export function DialogTiket({ tiket: t, mod, bolehSemak, tutup, laksana }: { tik
 
         <Kotak tajuk="Butiran kerosakan">{t.butiran}</Kotak>
 
-        <Gambar senarai={gambarTiket(t)} tajuk={t.tajuk} />
+        <Gambar senarai={gambarTiket(t)} tajuk={t.tajuk} label="Gambar kerosakan" />
 
-        {semak ? (
-          <BorangSemak key={t.id} tiket={t} laksana={laksana} tutup={tutup} />
-        ) : (
-          t.notaPJ && <Kotak tajuk="Nota siasatan Penolong Jurutera" amaran>{t.notaPJ}</Kotak>
+        {!semak && t.notaPJ && <Kotak tajuk="Nota siasatan Penolong Jurutera" amaran>{t.notaPJ}</Kotak>}
+
+        <KerjaBajet t={t} />
+
+        {!admin && !bolehSah && t.status === "Menunggu Pengesahan" && (
+          <p className="rounded-md bg-sky-50 px-3.5 py-2.5 text-sm text-sky-900 ring-1 ring-sky-600/20 ring-inset">Kerja ditanda siap oleh PPD. Menunggu pengesahan Pentadbir Sekolah atau guru yang melaporkan aduan.</p>
         )}
+
+        <Pengesahan t={t} />
+
+        {panel}
 
         <section>
           <h3 className="mb-3 text-sm font-semibold text-gray-900">Garis masa tiket</h3>
@@ -73,14 +92,14 @@ function Kotak({ tajuk, amaran, children }: { tajuk: string; amaran?: boolean; c
 }
 
 /* ── Gambar: lakaran kecil, klik untuk paparan besar ── */
-function Gambar({ senarai, tajuk }: { senarai: string[]; tajuk: string }) {
+function Gambar({ senarai, tajuk, label }: { senarai: string[]; tajuk: string; label: string }) {
   const [pilih, setPilih] = useState<number | null>(null);
   if (!senarai.length) return null;
   const n = senarai.length;
   const i = pilih == null ? null : Math.min(pilih, n - 1);
   return (
     <section>
-      <h3 className="mb-2 text-sm font-semibold text-gray-900">Gambar kerosakan <span className="font-normal text-gray-500">({n})</span></h3>
+      <h3 className="mb-2 text-sm font-semibold text-gray-900">{label} <span className="font-normal text-gray-500">({n})</span></h3>
       <ul className="grid grid-cols-3 gap-2 sm:max-w-md">
         {senarai.map((src, k) => (
           <li key={k}>
@@ -107,71 +126,55 @@ function Gambar({ senarai, tajuk }: { senarai: string[]; tajuk: string }) {
   );
 }
 
-/* ── Semakan Penolong Jurutera ── */
-function BorangSemak({ tiket: t, laksana, tutup }: { tiket: Tiket; laksana: (id: string, tindakan: TindakanTiket, nota?: string) => boolean; tutup: () => void }) {
-  const id = useId();
-  const [nota, setNota] = useState(t.notaPJ || "");
-  const [ralat, setRalat] = useState(false);
-  const [sahkanTolak, setSahkanTolak] = useState(false);
-  const medan = useRef<HTMLTextAreaElement>(null);
-  const batal = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (sahkanTolak) batal.current?.focus();
-  }, [sahkanTolak]);
-
-  const sah = () => {
-    if (!nota.trim()) {
-      setRalat(true);
-      medan.current?.focus();
-      return;
-    }
-    if (laksana(t.id, "sah", nota.trim())) tutup();
-  };
-  const tolak = () => {
-    if (laksana(t.id, "tolak", nota.trim())) tutup();
-  };
-
+/* ── Kerja & bajet ── */
+function KerjaBajet({ t }: { t: Tiket }) {
+  const anggaran = anggaranKos(t);
+  const lewat = lewatSiap(t);
+  const isi: [string, React.ReactNode][] = [];
+  if (anggaran != null) isi.push(["Anggaran PJ", fmtRM(anggaran)]);
+  if (t.kosLulus != null) isi.push(["Bajet diluluskan", fmtRM(t.kosLulus)]);
+  if (t.kontraktor) isi.push(["Kontraktor", t.kontraktor]);
+  if (t.jangkaSiap) isi.push(["Jangka siap", <span key="j">{fmtTarikh(t.jangkaSiap)}{lewat ? <span className="ml-1.5 rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold text-red-800 ring-1 ring-red-600/20">lewat {lewat} hari</span> : null}</span>]);
+  if (t.tarikhSiap) isi.push(["Ditanda siap", fmtTarikh(t.tarikhSiap)]);
+  if (t.bukaSemula) isi.push(["Dibuka semula", `${t.bukaSemula} kali`]);
+  if (!isi.length) return null;
   return (
-    <section className="space-y-3 rounded-lg border border-[#13406e]/25 bg-[#13406e]/5 p-3.5" aria-label="Semakan Penolong Jurutera">
-      <div>
-        <Label htmlFor={`${id}-nota`}>Nota siasatan teknikal &amp; anggaran kos <span className="text-red-700" aria-hidden>*</span></Label>
-        <Textarea
-          ref={medan}
-          id={`${id}-nota`}
-          rows={3}
-          value={nota}
-          onChange={(e) => {
-            setNota(e.target.value);
-            setRalat(false);
-          }}
-          placeholder="Contoh: Paip PVC 4 inci perlu diganti. Anggaran kos RM 850. Kerja boleh siap dalam 2 hari."
-          aria-invalid={ralat}
-          aria-describedby={`${id}-bantu`}
-          className={cn(ralat && "border-red-600 focus:border-red-600 focus:ring-red-600/20")}
-        />
-        <p id={`${id}-bantu`} className={cn("mt-1 text-xs", ralat ? "font-medium text-red-700" : "text-gray-500")}>
-          {ralat ? "Sila masukkan nota siasatan teknikal sebelum mengesahkan aduan." : "Wajib untuk pengesahan. Untuk penolakan, nyatakan sebab di sini."}
-        </p>
-      </div>
-
-      {sahkanTolak ? (
-        <div role="alertdialog" aria-labelledby={`${id}-st`} aria-describedby={`${id}-sd`} className="rounded-md bg-red-50 p-3 ring-1 ring-red-600/20 ring-inset">
-          <p id={`${id}-st`} className="flex items-center gap-2 text-sm font-semibold text-red-900"><TriangleAlert className="size-4 shrink-0" aria-hidden /> Tolak aduan {t.id}?</p>
-          <p id={`${id}-sd`} className="mt-1 text-sm text-red-900">
-            Aduan akan ditutup dengan status Ditolak dan tidak boleh dibuka semula. {nota.trim() ? "Sebab di atas akan direkodkan dalam garis masa." : "Tiada sebab dinyatakan; sekolah tidak akan tahu mengapa aduan ditolak."}
-          </p>
-          <div className="mt-3 flex flex-wrap justify-end gap-2">
-            <Button ref={batal} variant="secondary" onClick={() => setSahkanTolak(false)}>Batal</Button>
-            <Button onClick={tolak} className="bg-red-700 hover:bg-red-800"><X className="size-4" aria-hidden /> Ya, tolak aduan</Button>
+    <section>
+      <h3 className="mb-2 text-sm font-semibold text-gray-900">Kerja &amp; bajet</h3>
+      <dl className="flex flex-wrap gap-px overflow-hidden rounded-md border border-gray-200 bg-gray-200">
+        {isi.map(([k, v]) => (
+          <div key={k} className="min-w-0 flex-1 basis-40 bg-white px-3 py-2.5">
+            <dt className="text-[11px] font-semibold tracking-wide text-gray-500 uppercase">{k}</dt>
+            <dd className="text-sm font-medium break-words text-gray-900 tabular-nums">{v}</dd>
           </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+/* ── Pengesahan sekolah (selepas Selesai) ── */
+function Pengesahan({ t }: { t: Tiket }) {
+  const p = t.pengesahan;
+  const gambar = gambarTiket(t, "gambarSiap");
+  if (!p && !gambar.length) return null;
+  return (
+    <section className="space-y-3 rounded-md border border-emerald-600/25 bg-emerald-50/60 px-3.5 py-3">
+      <h3 className="text-[11px] font-semibold tracking-wide text-emerald-800 uppercase">Pengesahan sekolah</h3>
+      {p?.auto ? (
+        <p className="text-sm text-gray-800">Ditutup oleh PPD tanpa pengesahan sekolah ({p.tarikh}).</p>
+      ) : p ? (
+        <div className="space-y-1">
+          <p className="flex flex-wrap items-center gap-1 text-sm text-gray-800">
+            <span className="flex" aria-label={`Penilaian ${p.penilaian} daripada 5`}>
+              {[1, 2, 3, 4, 5].map((n) => <Star key={n} className={cn("size-4", n <= p.penilaian ? "fill-amber-400 text-amber-500" : "text-gray-300")} aria-hidden />)}
+            </span>
+            <span className="ml-1">disahkan oleh <b>{p.oleh}</b> · {p.tarikh}</span>
+          </p>
+          {p.ulasan && <p className="text-sm break-words whitespace-pre-line text-gray-900">{p.ulasan}</p>}
         </div>
-      ) : (
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Button onClick={sah} className="min-h-11 bg-emerald-700 hover:bg-emerald-800"><Check className="size-4" aria-hidden /> Sah &amp; sokong pembaikan</Button>
-          <Button variant="danger" onClick={() => setSahkanTolak(true)} className="min-h-11"><X className="size-4" aria-hidden /> Tolak aduan</Button>
-        </div>
-      )}
+      ) : null}
+      <Gambar senarai={gambar} tajuk={t.tajuk} label="Gambar selepas pembaikan" />
     </section>
   );
 }

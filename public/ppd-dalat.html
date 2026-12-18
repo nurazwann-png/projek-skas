@@ -296,11 +296,28 @@ img { max-width: 100%; }
 .app-full-name { font-size: 12.5px; font-weight: 600; color: var(--c); margin-top: 1px; }
 .app-desc { font-size: 13.5px; color: var(--t2); line-height: 1.6; flex: 1; }
 
-.app-role-strip { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; display: flex; align-items: center; gap: 10px; }
-.app-role-av { width: 28px; height: 28px; border-radius: 6px; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; flex-shrink: 0; }
-.app-role-label { font-size: 12px; font-weight: 700; color: var(--t1); }
-.app-role-sub   { font-size: 11px; color: var(--t3); }
-.app-role-multi { margin-left: auto; font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap; }
+/* Kad peranan dalam setiap aplikasi: warna ikut tahap aktif (--lv); nama organisasi panjang disingkatkan (SK, SMK, SJK) dan dibalut hingga 3 baris */
+.rs { --lv: var(--accent); position: relative; display: flex; flex-direction: column; gap: 10px; padding: 12px 12px 12px 15px; border-radius: 12px; overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--lv) 7%, #fff) 0%, #fff 70%); border: 1px solid color-mix(in srgb, var(--lv) 20%, var(--border)); }
+.rs::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; background: var(--lv); }
+.rs-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rs-av { position: relative; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; flex-shrink: 0; font-size: 12px; font-weight: 700; letter-spacing: .03em; color: #fff;
+  background: linear-gradient(140deg, color-mix(in srgb, var(--lv) 78%, #fff), var(--lv)); box-shadow: 0 2px 6px color-mix(in srgb, var(--lv) 30%, transparent); }
+.rs-av::after { content: ""; position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: #12b76a; border: 2px solid #fff; }
+.rs-who { min-width: 0; flex: 1; line-height: 1.25; }
+.rs-eye { font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t3); }
+.rs-role { font-size: 13.5px; font-weight: 700; color: color-mix(in srgb, var(--lv) 70%, var(--t1)); overflow-wrap: anywhere; }
+.rs-org { display: flex; align-items: flex-start; gap: 7px; padding-top: 9px; border-top: 1px dashed color-mix(in srgb, var(--lv) 22%, var(--border)); font-size: 11.5px; font-weight: 600; line-height: 1.35; color: var(--t2); letter-spacing: .01em; }
+.rs-org svg { width: 14px; height: 14px; flex-shrink: 0; margin-top: 1px; color: var(--t3); }
+.rs-org span { min-width: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.rs-pilih { display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-pilih:has(.rs-tukar + .rs-tukar)::before { content: "Tukar ke"; flex-basis: 100%; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t3); }
+.rs-pilih .rs-tukar { flex: 1 1 0; }
+.rs-tukar { --lv2: var(--accent); display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 32px; padding: 5px 10px; border-radius: 8px; cursor: pointer;
+  border: 1px dashed color-mix(in srgb, var(--lv2) 45%, transparent); background: color-mix(in srgb, var(--lv2) 5%, #fff); color: var(--lv2); font: inherit; font-size: 12px; font-weight: 600; transition: background .15s, border-color .15s; }
+.rs-tukar:hover { background: color-mix(in srgb, var(--lv2) 12%, #fff); border-style: solid; }
+.rs-tukar:focus-visible { outline: 2px solid var(--lv2); outline-offset: 2px; }
+.rs-tukar svg { width: 14px; height: 14px; }
 
 .app-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); }
 .app-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; color: var(--ok); }
@@ -566,7 +583,7 @@ img { max-width: 100%; }
 <!-- Jalur identiti rasmi -->
 <div class="gov-strip">
   <div class="container">
-    <div class="gov-strip-l"><span class="flag" aria-hidden="true"></span><span>Portal rasmi <b>Kementerian Pendidikan</b> · PPD Dalat, Sarawak</span></div>
+    <div class="gov-strip-l"><span>PPD Dalat · <b style="letter-spacing:.08em;color:#fcd34d">SIRE-EURO</b></span></div>
     <div class="gov-date" id="gov-date"></div>
   </div>
 </div>
@@ -1078,20 +1095,39 @@ function roleView(u, lv, app) {
   return { label: 'Pengguna Biasa', color: A.LEVELS.pengguna.color };
 }
 
+// Singkatan rasmi jenis sekolah supaya nama panjang muat dalam kad (nama penuh kekal dalam tooltip)
+function pendekOrg(n) {
+  return String(n || '')
+    .replace(/^SEKOLAH MENENGAH KEBANGSAAN AGAMA\b/i, 'SMKA')
+    .replace(/^SEKOLAH MENENGAH KEBANGSAAN\b/i, 'SMK')
+    .replace(/^SEKOLAH JENIS KEBANGSAAN \(CINA\)/i, 'SJK(C)')
+    .replace(/^SEKOLAH JENIS KEBANGSAAN \(TAMIL\)/i, 'SJK(T)')
+    .replace(/^SEKOLAH KEBANGSAAN\b/i, 'SK')
+    .replace(/^SEKOLAH MENENGAH\b/i, 'SM');
+}
+
 function buildRoleStrip(app, stripId) {
   const u = getUser(), lv = activeLevel();
   const el = document.getElementById(stripId);
   if (!el || !u) return;
   const v = roleView(u, lv, app);
-  const lain = A.levelsFor(u).filter(l => l !== lv && A.appRoleFor(u, l, app) !== 'teacher' && A.appRoleFor(u, lv, app) === 'teacher');
-  el.innerHTML = `<div class="app-role-strip">
-    <div class="app-role-av" style="background:${v.color}">${A.esc(A.initials(u.nama))}</div>
-    <div style="flex:1;min-width:0">
-      <div class="app-role-label">${v.label}</div>
-      <div class="app-role-sub">${A.esc(u.org)}</div>
+  // Peranan lain yang memberi paparan berbeza dalam aplikasi ini (boleh tukar ke atas atau kembali ke bawah)
+  const lain = A.levelsFor(u).filter(l => l !== lv && roleView(u, l, app).label !== v.label).reverse();
+  const ppd = u.kodSekolah === 'PPDDLT' || /^PPD\b/i.test(u.org || '');
+  const ikonOrg = ppd
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 10h.01M15 10h.01"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg>';
+  el.innerHTML = `<div class="rs" style="--lv:${v.color}">
+    <div class="rs-top">
+      <div class="rs-av" aria-hidden="true">${A.esc(A.initials(u.nama))}</div>
+      <div class="rs-who"><div class="rs-eye">Peranan anda</div><div class="rs-role">${A.esc(v.label)}</div></div>
     </div>
-    ${lain.length ? `<div class="app-role-multi">${A.LEVELS[lain[lain.length - 1]].label} tersedia</div>` : ''}
+    <div class="rs-org" title="${A.esc(u.org)}">${ikonOrg}<span>${A.esc(pendekOrg(u.org))}</span></div>
+    ${lain.length ? `<div class="rs-pilih">${lain.map(ke => `<button type="button" class="rs-tukar" data-lv="${ke}" style="--lv2:${A.LEVELS[ke].color}" aria-label="Tukar ke peranan ${A.LEVELS[ke].label}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4M20 7H4M8 21l-4-4 4-4M4 17h16"/></svg>
+      ${lain.length > 1 ? A.LEVELS[ke].label : 'Tukar ke ' + A.LEVELS[ke].label}</button>`).join('')}</div>` : ''}
   </div>`;
+  el.querySelectorAll('.rs-tukar').forEach(b => b.addEventListener('click', () => { const p = document.querySelector(`.lv-pill[data-lv="${b.dataset.lv}"]`); if (p) p.click(); }));
 }
 
 function renderLevelPills() {
@@ -1637,8 +1673,9 @@ document.getElementById('modal-pengumuman').addEventListener('click', function(e
 });
 APP_CARDS.forEach(([id, app]) => {
   const el = document.getElementById(id);
-  el.addEventListener('click', () => handleAppCardClick(app));
-  el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleAppCardClick(app); } });
+  // Butang dalam kad (contohnya Tukar peranan) tidak membuka aplikasi
+  el.addEventListener('click', e => { if (!e.target.closest('.rs-tukar')) handleAppCardClick(app); });
+  el.addEventListener('keydown', e => { if (e.target.closest('.rs-tukar')) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleAppCardClick(app); } });
   // Sorotan mengikut kursor
   el.addEventListener('pointermove', e => {
     const r = el.getBoundingClientRect();
