@@ -2,6 +2,7 @@
 
 // Panel Ejen PPK (Fasa 1, baca sahaja). Gelung agen dijalankan di pelayar: Claude memilih alat, pelayar menjalankan
 // alat pada data tempatan dan menghantar HANYA hasil agregat. Pegawai boleh melihat setiap data yang dihantar.
+import { jadual } from "@/lib/ppk/kpm";
 import { Bot, ChevronDown, RotateCcw, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button, Callout, Textarea } from "@/components/tremor/ui";
@@ -12,12 +13,13 @@ type Mesej = { role: "user" | "assistant"; content: string | Blok[] };
 type Jejak = { alat: string; input: Record<string, unknown>; hasil: string };
 type Giliran = { soalan: string; jawapan?: string; jejak: Jejak[]; ralat?: string };
 
-const LABEL_ALAT: Record<string, string> = { ringkasan_sektor: "Ringkasan sektor", cari_sekolah: "Cari sekolah/panitia", simulasi_ambang: "Simulasi ambang", semak_kualiti: "Semakan kualiti data" };
+const LABEL_ALAT: Record<string, string> = { ringkasan_sektor: "Ringkasan sektor", cari_sekolah: "Cari sekolah/panitia", simulasi_ambang: "Simulasi ambang", semak_kualiti: "Semakan kualiti data", senarai_latihan: "Senarai latihan", isi_draf_latihan: "Isi draf latihan" };
 const CADANGAN = [
   "Ringkaskan keperluan latihan utama dalam sektor saya.",
   "Sekolah mana paling memerlukan latihan, dan dalam domain apa?",
   "Kami hanya mampu melatih 150 guru tahun ini. Ambang apa yang sesuai?",
   "Adakah data saya cukup baik untuk dianalisis?",
+  "Rancang draf bengkel untuk domain paling kritikal dalam sektor saya pada bulan Mei 2027.",
 ];
 const MAKS_PUSINGAN = 8;
 
@@ -36,7 +38,7 @@ function Teks({ teks }: { teks: string }) {
   );
 }
 
-export function EjenPpk({ konteks, tutup, soalanAwal }: { konteks: KonteksEjen | null; tutup: () => void; soalanAwal?: { teks: string; n: number } | null }) {
+export function EjenPpk({ konteks, tutup, soalanAwal, bukaLatihan }: { konteks: KonteksEjen | null; tutup: () => void; soalanAwal?: { teks: string; n: number } | null; bukaLatihan?: (id: string) => void }) {
   const [sejarah, setSejarah] = useState<Mesej[]>([]);
   const [giliran, setGiliran] = useState<Giliran[]>([]);
   const [soalan, setSoalan] = useState("");
@@ -58,7 +60,7 @@ export function EjenPpk({ konteks, tutup, soalanAwal }: { konteks: KonteksEjen |
       for (let p = 0; p < MAKS_PUSINGAN; p++) {
         const r = await fetch("/api/ai/ppk-ejen", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ mesej: hist, konteks: { sektor: konteks.sektor, versi: konteks.versi, domain: konteks.peraturan.domain.map((d) => d.nama) } }),
+          body: JSON.stringify({ mesej: hist, konteks: { sektor: konteks.sektor, versi: konteks.versi, domain: konteks.peraturan.domain.map((d) => d.nama), jadual: jadual() } }),
         });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.ralat || "Ejen tidak dapat dihubungi.");
@@ -105,7 +107,7 @@ export function EjenPpk({ konteks, tutup, soalanAwal }: { konteks: KonteksEjen |
       <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-4 py-3">
         <div className="flex items-center gap-2">
           <span className="grid size-8 place-items-center rounded-lg bg-[#6941c6]/10 text-[#6941c6]"><Bot className="size-4" aria-hidden /></span>
-          <div><h2 className="text-sm font-semibold text-gray-900">Ejen PPK</h2><p className="text-[11px] text-gray-500">Baca sahaja · agregat sektor anda</p></div>
+          <div><h2 className="text-sm font-semibold text-gray-900">Ejen PPK</h2><p className="text-[11px] text-gray-500">Agregat sektor anda · boleh isi draf latihan</p></div>
         </div>
         <div className="flex items-center gap-1">
           <Button variant="ghost" aria-label="Perbualan baharu" onClick={() => { setSejarah([]); setGiliran([]); }} disabled={sibuk}><RotateCcw className="size-4" aria-hidden /></Button>
@@ -138,6 +140,11 @@ export function EjenPpk({ konteks, tutup, soalanAwal }: { konteks: KonteksEjen |
               </details>
             )}
             {g.jawapan && <div className="mr-4 text-gray-800"><Teks teks={g.jawapan} /></div>}
+            {bukaLatihan && g.jejak.filter((j) => j.alat === "isi_draf_latihan").map((j, k) => {
+              let id = "", tajuk = "";
+              try { const h = JSON.parse(j.hasil); id = h.id || ""; tajuk = h.tajuk || ""; } catch {}
+              return id ? <Button key={k} variant="secondary" className="w-full justify-start" onClick={() => bukaLatihan(id)}>Buka draf: {tajuk}</Button> : null;
+            })}
             {g.ralat && <Callout variant="error">{g.ralat}</Callout>}
             {!g.jawapan && !g.ralat && sibuk && i === giliran.length - 1 && <p className="animate-pulse text-gray-500" aria-live="polite">Ejen sedang menganalisis…</p>}
           </div>

@@ -1,6 +1,7 @@
 // Analisis PPK (Keperluan Latihan Guru / TNA): jenis data, peraturan lalai dan takrif 7 set data PPD.
 // Seni bina hibrid: AI hanya membaca garis panduan JPN dan ulasan pencerap tanpa nama; SEMUA rekod guru/sekolah
 // diproses di pelayar dengan formula deterministik di bawah (lib/ppk/enjin.ts).
+import type { KodKpm } from "./kpm";
 
 /* ── Petunjuk keperluan (0–100, lebih tinggi = lebih perlu latihan) yang dikira enjin tempatan ── */
 export const PETUNJUK = {
@@ -36,6 +37,7 @@ export interface Domain {
   ambang: number; // skor keperluan ≥ ambang = keperluan kritikal
   klausa: string; // petikan/klausa garis panduan JPN untuk nota justifikasi
   kursus: string; // cadangan tajuk kursus/bengkel daerah
+  kpm?: KodKpm; // Kluster/Fokus PPK KPM 2027–2035, elemen kemampanan dan Teras RPM (lalai ikut kategori)
 }
 export interface Peraturan {
   sumber: string;
@@ -54,13 +56,13 @@ export const PERATURAN_LALAI: Peraturan = {
   ambangInflasiPBD: 25,
   disahkan: null,
   domain: [
-    { id: "d1", nama: "Pedagogi & Strategi PdPc", kategori: "pedagogi", pemberat: 25, ambang: 40, klausa: "[Klausa JPN: pedagogi]", kursus: "Bengkel Pedagogi Abad ke-21 & Strategi PdPc Berkesan" },
-    { id: "d2", nama: "Pentaksiran Bilik Darjah", kategori: "pentaksiran", pemberat: 20, ambang: 40, klausa: "[Klausa JPN: pentaksiran]", kursus: "Bengkel Kalibrasi Pentaksiran Bilik Darjah (PBD)" },
-    { id: "d3", nama: "Pengajaran DLP", kategori: "dlp", pemberat: 15, ambang: 45, klausa: "[Klausa JPN: DLP]", kursus: "Bengkel Pedagogi Dual Language Programme" },
-    { id: "d4", nama: "Pengurusan Murid & Disiplin", kategori: "pengurusanMurid", pemberat: 15, ambang: 40, klausa: "[Klausa JPN: sahsiah/disiplin]", kursus: "Kursus Pengurusan Bilik Darjah & Disiplin Murid" },
-    { id: "d5", nama: "Kepimpinan Kokurikulum", kategori: "kokurikulum", pemberat: 10, ambang: 40, klausa: "[Klausa JPN: kokurikulum]", kursus: "Kursus Guru Penasihat Kokurikulum" },
-    { id: "d6", nama: "Penghayatan Nilai & Perpaduan", kategori: "nilai", pemberat: 5, ambang: 40, klausa: "[Klausa JPN: nilai & perpaduan]", kursus: "Bengkel Penerapan Nilai & Perpaduan dalam PdPc" },
-    { id: "d7", nama: "Pembangunan Profesionalisme & Inovasi", kategori: "profesionalisme", pemberat: 10, ambang: 60, klausa: "[Klausa JPN: pembangunan profesionalisme]", kursus: "Bengkel Inovasi & Penyediaan Evidens Pencapaian Guru (SKPM 5.4)" },
+    { id: "d1", nama: "Pedagogi & Strategi PdPc", kategori: "pedagogi", pemberat: 25, ambang: 40, klausa: "[Klausa JPN: pedagogi]", kursus: "Bengkel Pedagogi Abad ke-21 & Strategi PdPc Berkesan", kpm: { fokus: "K2-F03", km: ["KM02"], teras: ["T2", "T3"] } },
+    { id: "d2", nama: "Pentaksiran Bilik Darjah", kategori: "pentaksiran", pemberat: 20, ambang: 40, klausa: "[Klausa JPN: pentaksiran]", kursus: "Bengkel Kalibrasi Pentaksiran Bilik Darjah (PBD)", kpm: { fokus: "K2-F03", km: ["KM02"], teras: ["T2", "T3"] } },
+    { id: "d3", nama: "Pengajaran DLP", kategori: "dlp", pemberat: 15, ambang: 45, klausa: "[Klausa JPN: DLP]", kursus: "Bengkel Pedagogi Dual Language Programme", kpm: { fokus: "K2-F02", km: ["KM02"], teras: ["T2", "T3"] } },
+    { id: "d4", nama: "Pengurusan Murid & Disiplin", kategori: "pengurusanMurid", pemberat: 15, ambang: 40, klausa: "[Klausa JPN: sahsiah/disiplin]", kursus: "Kursus Pengurusan Bilik Darjah & Disiplin Murid", kpm: { fokus: "K4-F01", km: ["KM02"], teras: ["T3", "T7"] } },
+    { id: "d5", nama: "Kepimpinan Kokurikulum", kategori: "kokurikulum", pemberat: 10, ambang: 40, klausa: "[Klausa JPN: kokurikulum]", kursus: "Kursus Guru Penasihat Kokurikulum", kpm: { fokus: "K3-F03", km: ["KM02"], teras: ["T2", "T5"] } },
+    { id: "d6", nama: "Penghayatan Nilai & Perpaduan", kategori: "nilai", pemberat: 5, ambang: 40, klausa: "[Klausa JPN: nilai & perpaduan]", kursus: "Bengkel Penerapan Nilai & Perpaduan dalam PdPc", kpm: { fokus: "K4-F01", km: ["KM02"], teras: ["T3", "T7"] } },
+    { id: "d7", nama: "Pembangunan Profesionalisme & Inovasi", kategori: "profesionalisme", pemberat: 10, ambang: 60, klausa: "[Klausa JPN: pembangunan profesionalisme]", kursus: "Bengkel Inovasi & Penyediaan Evidens Pencapaian Guru (SKPM 5.4)", kpm: { fokus: "K4-F03", km: ["KM02"], teras: ["T3", "T7"] } },
   ],
 };
 

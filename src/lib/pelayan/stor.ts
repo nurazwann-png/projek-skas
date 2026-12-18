@@ -6,6 +6,7 @@ import { db, type Pertanyaan } from "./db";
 import benihOrganisasi from "./benih-organisasi.json";
 import { AKAUN_DEMO_SKAS, janaDataUjian } from "./benih-ujian";
 import { bersihNama } from "./nama";
+import { bolehPadam, bolehPeralihan, capLatihan, kanon, type Aliran } from "@/lib/ppk/aliran";
 
 export type JenisKoleksi = "senarai" | "peta" | "nilai";
 export interface TakrifKoleksi {
@@ -35,6 +36,10 @@ export const KOLEKSI: Record<string, TakrifKoleksi> = {
   ppd_ppk_versi: { jenis: "senarai", id: ["id"] }, // sejarah versi peraturan yang disahkan
   ppd_ppk_skop: { jenis: "peta" }, // skop pegawai SISC+ ikut id pengguna: sekolah, panitia, subjek
   ppd_ppk_pol: { jenis: "nilai" }, // perancangan kursus POL: tarikh, tempat, fasilitator, kos, kapasiti
+  ppd_ppk_layak: { jenis: "nilai" }, // senarai PPK PPP layak dibida (muat naik Superadmin; tiada data guru)
+  ppd_ppk_sejarah: { jenis: "nilai" }, // POL tahun lepas format JPN (peringkat kursus; tanpa nama PIC)
+  ppd_ppk_latihan: { jenis: "peta" }, // Latihan Saya: satu latihan setiap baris (pemilik menulis sendiri; Admin PPK meluluskan)
+  ppd_ppk_jadual: { jenis: "nilai" }, // jadual kitaran: tarikh akhir JPN dan tempoh pelaksanaan (Admin PPK)
   ppd_ppk_kitaran: { jenis: "senarai", id: ["id"] }, // agregat daerah setiap kitaran TNA (tiada data individu) // profil sekolah ikut kod: alamat, hubungan, gred, bilangan
 };
 // Kunci berawalan (satu nilai bagi setiap akhiran)
@@ -282,6 +287,51 @@ function semakPengguna(aktor: PenggunaStor, lama: PenggunaStor | undefined, baru
   return null;
 }
 
+type LatihanStor = { pemilik?: string; aliran?: Aliran; kuota?: unknown; pesertaDilepas?: unknown; log?: unknown[]; semakanAi?: { cap?: string }; laporan?: { hadir?: number; aktiviti?: string; refleksi?: string; opr?: { ringkasan?: string }; gambar?: unknown[] } };
+async function semakLatihan(q: Pertanyaan, aktor: PenggunaStor, set: [string, unknown][], del: string[]): Promise<string | null> {
+  if (aktor.apps?.length && !aktor.apps.includes("ppk")) return "Akaun ini tiada akses Analisis PPK.";
+  const admin = aktor.roles.includes("superadmin") || aktor.roles.includes("admin_ppk");
+  if (!admin) {
+    // Pegawai PPD sahaja (pejabat, bukan sekolah)
+    const o = await q.query<{ nilai: { jenis?: string } }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_organisasi' AND id = $1`, [aktor.kodSekolah]);
+    if (o.rows[0]?.nilai?.jenis !== "Pejabat" && !aktor.roles.some(perananTinggi)) return "Latihan hanya boleh dirancang oleh pegawai PPD.";
+  }
+  const ids = [...set.map(([id]) => id), ...del];
+  if (!ids.length) return null;
+  const r = await q.query<{ id: string; nilai: LatihanStor }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'ppd_ppk_latihan' AND id = ANY($1::text[])`, [ids]);
+  const lama = new Map(r.rows.map((x) => [x.id, x.nilai]));
+  for (const [id, v] of set) {
+    const baru = (v || {}) as LatihanStor;
+    const l = lama.get(id);
+    if (!baru.aliran || !bolehPeralihan(l?.aliran, baru.aliran, admin)) return "Status latihan ini hanya boleh diubah oleh Admin Analisis PPK.";
+    if (admin) continue;
+    if ((l && l.pemilik !== aktor.id) || baru.pemilik !== aktor.id) return "Anda hanya boleh mengubah latihan yang anda rancang sendiri.";
+    // Sejarah status hanya boleh ditambah, tidak diubah
+    // (JSONB menyusun semula kunci objek, jadi banding setiap entri dalam bentuk kanonik)
+    const logLama = (l?.log || []).map(kanon), logBaru = (baru.log || []).map(kanon);
+    if (logBaru.length < logLama.length || logLama.some((x, i) => x !== logBaru[i])) return "Sejarah status latihan tidak boleh diubah.";
+    // Kuota sekolah dan status senarai peserta hanya diurus oleh Admin
+    if (kanon(baru.kuota ?? null) !== kanon(l?.kuota ?? null) || kanon(baru.pesertaDilepas ?? null) !== kanon(l?.pesertaDilepas ?? null)) return "Kuota dan senarai peserta hanya diurus oleh Admin Analisis PPK.";
+    // Selesai hanya selepas laporan pelaksanaan lengkap
+    if (baru.aliran === "selesai" && l?.aliran !== "selesai") {
+      const r = baru.laporan;
+      if (!r || !(Number(r.hadir) > 0) || !r.aktiviti?.trim() || !r.refleksi?.trim() || !r.opr?.ringkasan?.trim()) return "Lengkapkan laporan pelaksanaan dan jana laporan OPR sebelum menandakan latihan selesai.";
+      if (!Array.isArray(r.gambar) || !r.gambar.length) return "Muat naik sekurang-kurangnya satu gambar aktiviti untuk laporan OPR sebelum menandakan latihan selesai.";
+    }
+    // Semakan AI wajib dan mesti sepadan dengan kandungan yang dihantar
+    if (baru.aliran === "dihantar" && l?.aliran !== "dihantar") {
+      const sa = baru.semakanAi;
+      if (!sa || typeof sa !== "object" || sa.cap !== capLatihan(baru as Parameters<typeof capLatihan>[0])) return "Jalankan Semakan AI pada versi terkini latihan ini sebelum dihantar.";
+    }
+  }
+  for (const id of del) {
+    const l = lama.get(id);
+    if (!l) continue;
+    if (!admin && (l.pemilik !== aktor.id || !bolehPadam({ aliran: l.aliran || "draf" }, false))) return "Latihan yang telah diluluskan hanya boleh dipadam oleh Admin Analisis PPK.";
+  }
+  return null;
+}
+
 export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> {
   await pastikanBenih();
   const p = await db();
@@ -304,8 +354,13 @@ export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> 
       if (koleksi === "ppd_organisasi" && !superadmin) { ditolak.push({ k: op.k, sebab: "Hanya Superadmin boleh mengurus senarai sekolah." }); continue; }
       if (koleksi === "ppd_pengumuman" && !adminApa) { ditolak.push({ k: op.k, sebab: "Hanya Admin PPD boleh mengurus pengumuman." }); continue; }
       // Tetapan JPN (peraturan, versi, sektor pegawai): Superadmin sahaja
-      if ((koleksi === "ppd_ppk_peraturan" || koleksi === "ppd_ppk_versi" || koleksi === "ppd_ppk_skop") && !superadmin) { ditolak.push({ k: op.k, sebab: "Hanya Superadmin boleh mengubah Tetapan JPN." }); continue; }
-      if (koleksi.startsWith("ppd_ppk_") && !superadmin && !aktor.roles.includes("admin_ppk")) { ditolak.push({ k: op.k, sebab: "Hanya Admin Analisis PPK boleh mengubah tetapan Analisis PPK." }); continue; }
+      if ((koleksi === "ppd_ppk_peraturan" || koleksi === "ppd_ppk_versi" || koleksi === "ppd_ppk_skop" || koleksi === "ppd_ppk_layak") && !superadmin) { ditolak.push({ k: op.k, sebab: "Hanya Superadmin boleh mengubah Tetapan JPN." }); continue; }
+      // Latihan Saya: setiap pegawai PPD menulis latihan sendiri; hanya Admin Analisis PPK boleh meluluskan/memulangkan
+      if (koleksi === "ppd_ppk_latihan") {
+        const sebab = await semakLatihan(q, aktor, set, del);
+        if (sebab) { ditolak.push({ k: op.k, sebab }); continue; }
+      }
+      if (koleksi.startsWith("ppd_ppk_") && koleksi !== "ppd_ppk_latihan" && !superadmin && !aktor.roles.includes("admin_ppk")) { ditolak.push({ k: op.k, sebab: "Hanya Admin Analisis PPK boleh mengubah tetapan Analisis PPK." }); continue; }
       const adminSkas = superadmin || aktor.roles.includes("admin_skas");
       if ((koleksi === "ppd_skas_panduan" || koleksi === "ppd_skas_tetapan") && !adminSkas) { ditolak.push({ k: op.k, sebab: "Hanya Admin SK@S boleh mengurus panduan dan tahun penilaian." }); continue; }
       // Rekod guru: setiap guru hanya menulis rekod sendiri (kunci = id pengguna)
@@ -383,8 +438,73 @@ export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> 
 
       for (const [id, v] of set) await upsert(q, koleksi, String(id), v, aktor.id);
       if (del.length) await q.query(`DELETE FROM stor_item WHERE koleksi = $1 AND id = ANY($2::text[])`, [koleksi, del]);
+      if (del.length && koleksi === "ppd_ppk_latihan") {
+        // senarai peserta dan gambar laporan ikut dipadam
+        await q.query(`DELETE FROM stor_item WHERE koleksi = 'ppk_peserta' AND id = ANY($1::text[])`, [del]);
+        await q.query(`DELETE FROM stor_item WHERE koleksi = 'ppk_gambar' AND split_part(id, '/', 1) = ANY($1::text[])`, [del]);
+      }
       if (op.tertib && tk.t.jenis === "senarai") await upsert(q, TERTIB, koleksi, op.tertib.map(String), aktor.id);
     }
   });
   return ditolak;
+}
+
+/* ── Senarai peserta latihan (PDPA: nama + sekolah sahaja, akses terhad) ───────────────
+   Disimpan dalam koleksi "ppk_peserta" yang TIDAK tersenarai dalam KOLEKSI, jadi tidak pernah
+   dipulangkan oleh GET /api/stor. Hanya laluan /api/ppk/peserta membacanya dengan semakan akses. */
+const K_PESERTA = "ppk_peserta";
+export const HARI_SIMPAN_PESERTA = 30; // selepas latihan Selesai
+export interface PesertaLatihan { nama: string; sekolah: string }
+export interface SenaraiPesertaStor { senarai: PesertaLatihan[]; oleh: string; namaOleh: string; t: number }
+type LatihanAkses = { pemilik?: string; aliran?: Aliran; log?: { t: number; aliran?: string }[] };
+
+export async function bacaLatihanStor(id: string) {
+  const p = await db();
+  const r = await p.query<{ nilai: LatihanAkses }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_ppk_latihan' AND id = $1`, [id]);
+  return r.rows[0]?.nilai;
+}
+// Tarikh tamat akses senarai: 30 hari selepas Selesai (null = masih aktif tanpa had)
+export function tamatAksesPeserta(l: LatihanAkses): number | null {
+  if (l.aliran !== "selesai") return null;
+  const t = [...(l.log || [])].reverse().find((x) => x.aliran === "selesai")?.t ?? Date.now();
+  return t + HARI_SIMPAN_PESERTA * 86_400_000;
+}
+export async function simpanPeserta(id: string, v: SenaraiPesertaStor) {
+  const p = await db();
+  await upsert(p, K_PESERTA, id, v, v.oleh);
+}
+export async function bacaPeserta(id: string): Promise<SenaraiPesertaStor | undefined> {
+  const p = await db();
+  const r = await p.query<{ nilai: SenaraiPesertaStor }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_PESERTA, id]);
+  return r.rows[0]?.nilai;
+}
+export async function padamPeserta(id: string) {
+  const p = await db();
+  await p.query(`DELETE FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_PESERTA, id]);
+}
+
+/* ── Gambar laporan latihan ──────────────────────────────────────────────
+   Disimpan dalam koleksi "ppk_gambar" (TIDAK dalam KOLEKSI, jadi tidak dimuat turun bersama data kongsi).
+   id baris = `${idLatihan}/${idGambar}`; nilai = { data (base64), jenis, saiz, oleh, t }. */
+const K_GAMBAR = "ppk_gambar";
+export const HAD_GAMBAR = 6;
+export interface GambarStor { data: string; jenis: string; saiz: number; oleh: string; t: number }
+export async function simpanGambar(latihan: string, id: string, v: GambarStor) {
+  const p = await db();
+  await upsert(p, K_GAMBAR, `${latihan}/${id}`, v, v.oleh);
+}
+export async function bacaGambar(latihan: string, id: string): Promise<GambarStor | undefined> {
+  const p = await db();
+  const r = await p.query<{ nilai: GambarStor }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_GAMBAR, `${latihan}/${id}`]);
+  return r.rows[0]?.nilai;
+}
+export async function kiraGambar(latihan: string) {
+  const p = await db();
+  const r = await p.query<{ n: string | number }>(`SELECT count(*) AS n FROM stor_item WHERE koleksi = $1 AND id LIKE $2`, [K_GAMBAR, `${latihan}/%`]);
+  return Number(r.rows[0]?.n || 0);
+}
+export async function padamGambar(latihan: string, id?: string) {
+  const p = await db();
+  if (id) await p.query(`DELETE FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_GAMBAR, `${latihan}/${id}`]);
+  else await p.query(`DELETE FROM stor_item WHERE koleksi = $1 AND id LIKE $2`, [K_GAMBAR, `${latihan}/%`]);
 }

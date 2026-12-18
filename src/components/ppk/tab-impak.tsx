@@ -7,13 +7,15 @@ import { Badge, Button, Callout, Card, Input, Label, Select, Table, TableRoot, T
 import type { Hasil } from "@/lib/ppk/enjin";
 import { bacaMentah } from "@/lib/ppk/fail";
 import { janaKitaran, janaSnapshot, kiraImpak } from "@/lib/ppk/impak";
-import type { Kehadiran, Kitaran, Snapshot } from "@/lib/ppk/stor";
+import type { Kehadiran, Kitaran, RancanganPol, Snapshot } from "@/lib/ppk/stor";
 import { Info, RingkasanMudah } from "./fahami";
+import { JamLatihan } from "./jam-sejarah";
 
 const WARNA: Warna[] = ["violet", "blue", "amber", "emerald", "rose", "cyan", "pink", "teal"];
 const tanda = (v: number | null, songsang = false) => (v == null ? "–" : `${v > 0 ? "+" : ""}${v}${songsang ? "" : ""}`);
 
-export function TabImpak({ hasil, versi, adminPpk, kitaran, simpanKitaran, snapshot, setSnapshot, kehadiran, setKehadiran, petiDibuka, keData, samar, tanya }: {
+export function TabImpak({ hasil, versi, adminPpk, kitaran, simpanKitaran, snapshot, setSnapshot, kehadiran, setKehadiran, petiDibuka, keData, samar, tanya, rancangan }: {
+  rancangan: RancanganPol;
   tanya: (q: string) => void;
   hasil: Hasil; versi: number | null; adminPpk: boolean; kitaran: Kitaran[]; simpanKitaran: (k: Kitaran) => void;
   snapshot: Snapshot[]; setSnapshot: (f: (s: Snapshot[]) => Snapshot[]) => void; kehadiran: Kehadiran; setKehadiran: (f: (k: Kehadiran) => Kehadiran) => void;
@@ -137,6 +139,8 @@ export function TabImpak({ hasil, versi, adminPpk, kitaran, simpanKitaran, snaps
           </>
         ) : <p className="mt-3 text-sm text-gray-500">Simpan kitaran dahulu untuk dijadikan asas perbandingan.</p>}
       </Card>
+
+      <JamLatihan hasil={hasil} kehadiran={kehadiran} rancangan={rancangan} />
     </div>
   );
 }

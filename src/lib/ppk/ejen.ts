@@ -4,6 +4,8 @@ import { analisis, hadkanSektor, type Hasil } from "./enjin";
 import { MIN_KUMPULAN, type NamaAlat } from "./ejen-alat";
 import { SET_DATA, type DataSet, type Peraturan } from "./jenis";
 import { semakKualiti } from "./kualiti";
+import { ALIRAN, kosLatihan, tajukLatihan, type Latihan } from "./latihan";
+import { dalamTetingkap, tetingkap } from "./kpm";
 
 export interface KonteksEjen {
   hasil: Hasil; // sudah dihadkan ikut sektor
@@ -15,6 +17,12 @@ export interface KonteksEjen {
   isyaratDibenar: { pembelajaran: boolean; pembangunan: boolean };
   versi: number | null;
   sektor: string[];
+  latihan?: {
+    senarai: () => Latihan[]; // latihan sendiri + latihan dihantar dalam sektor yang sama
+    ciptaDraf: (x: Partial<Latihan>) => Latihan;
+    semak: (l: Latihan) => string[];
+    uid: string;
+  };
 }
 
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
@@ -88,6 +96,37 @@ export function jalankanAlat(nama: NamaAlat | string, input: Record<string, unkn
         isu: semakKualiti(k.data).map((x) => ({ set: SET_DATA.find((s) => s.id === x.set)?.tajuk, tahap: x.tahap, perkara: x.teks })),
         pemautan: h.padanan.map((x) => ({ set: SET_DATA.find((s) => s.id === x.set)?.tajuk, baris: x.baris, dipadankan: x.padan })),
       };
+    case "senarai_latihan": {
+      if (!k.latihan) return { ralat: "Latihan Saya tidak tersedia." };
+      return {
+        latihan: k.latihan.senarai().map((l) => ({
+          milikSaya: l.pemilik === k.latihan!.uid, tajuk: tajukLatihan(l), domain: l.domainNama || "luar analisis", status: ALIRAN[l.aliran].label,
+          tarikh: l.tarikh ? `${l.tarikh}${l.tarikhTamat && l.tarikhTamat !== l.tarikh ? ` hingga ${l.tarikhTamat}` : ""}` : null, peserta: l.peserta ?? null, kosRM: kosLatihan(l).jumlah,
+        })),
+      };
+    }
+    case "isi_draf_latihan": {
+      if (!k.latihan) return { ralat: "Latihan Saya tidak tersedia." };
+      const teks = (v: unknown, n = 300) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : undefined);
+      const tarikh = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+      const dm = teks(input.domain) ? p.domain.find((d) => d.nama.toLowerCase() === teks(input.domain)!.toLowerCase()) : undefined;
+      if (teks(input.domain) && !dm) return { ralat: `Domain "${input.domain}" tiada dalam sektor anda.`, domainSah: p.domain.map((d) => d.nama) };
+      const mula = tarikh(input.tarikhMula), tamat = tarikh(input.tarikhTamat);
+      const x: Partial<Latihan> = { sumber: "ejen", ...(dm ? { domainId: dm.id } : {}) };
+      const isi: Partial<Latihan> = {
+        tajukPpk: teks(input.tajuk, 200), kaedah: input.kaedah as Latihan["kaedah"], peringkat: input.peringkat as Latihan["peringkat"], jenisPk: teks(input.jenisPk, 30),
+        tarikh: mula, tarikhTamat: tamat, tempat: teks(input.tempat, 120), fasilitator: teks(input.fasilitator, 120),
+        peserta: Number.isInteger(input.peserta) ? Math.max(1, Math.min(2000, input.peserta as number)) : undefined, justifikasi: teks(input.justifikasi, 600), sasaran: teks(input.sasaran, 400),
+      };
+      for (const [kk, v] of Object.entries(isi)) if (v !== undefined) (x as Record<string, unknown>)[kk] = v;
+      const l = k.latihan.ciptaDraf(x);
+      return {
+        id: l.id, status: "Draf (belum dihantar)", tajuk: tajukLatihan(l), domain: l.domainNama || "luar analisis", kaedah: l.kaedah, peringkat: l.peringkat, jenisPk: l.jenisPk, peserta: l.peserta ?? null,
+        tarikh: l.tarikh || null, amaranTarikh: (mula && !dalamTetingkap(mula)) || (tamat && !dalamTetingkap(tamat)) ? `Tarikh di luar tempoh pelaksanaan ${tetingkap().label}.` : undefined,
+        perluDilengkapkan: k.latihan.semak(l),
+        nota: "Draf disimpan dalam Latihan Saya. Pegawai perlu menyemak, melengkapkan kos dan menghantarnya sendiri kepada Admin.",
+      };
+    }
     default:
       return { ralat: "Alat tidak dikenali." };
   }

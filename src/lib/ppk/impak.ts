@@ -19,6 +19,11 @@ export function janaKitaran(h: Hasil, s: Snapshot): Kitaran {
     id: s.id, label: s.label, t: s.t, versi: s.versi, bilGuru: h.guru.length,
     bilKritikal: h.guru.filter((g) => g.kritikal.length).length, sekolahTinggi: h.sekolah.filter((x) => x.tinggi).length,
     domain: Object.fromEntries(h.domain.map((d) => [d.nama, h.guru.filter((g) => g.domain[d.id]?.kritikal).length])),
+    // Median skor guru kritikal: untuk cadangan 3P/peringkat dalam paparan pegawai (tanpa data individu)
+    median: Object.fromEntries(h.domain.map((d) => {
+      const s = h.guru.map((g) => g.domain[d.id]).filter((x) => x?.kritikal && typeof x.skor === "number").map((x) => x!.skor as number).sort((a, b) => a - b);
+      return [d.nama, s.length ? (s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2) : null];
+    })),
   };
 }
 

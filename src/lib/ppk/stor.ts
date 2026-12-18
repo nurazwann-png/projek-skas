@@ -4,9 +4,10 @@
 // (b) Peti tempatan: data 7 set, kehadiran kursus dan snapshot kitaran individu, DISULITKAN dengan PIN
 //     (PBKDF2 + AES-GCM) dan disimpan dalam IndexedDB pelayar ini sahaja. Tidak pernah dihantar ke pelayan.
 import type { DataSet, Peraturan, SektorId } from "./jenis";
+import type { Kaedah3P, Peringkat } from "./kpm";
 
 /* ── (a) Tetapan kongsi ── */
-export const K = { peraturan: "ppd_ppk_peraturan", versi: "ppd_ppk_versi", skop: "ppd_ppk_skop", pol: "ppd_ppk_pol", kitaran: "ppd_ppk_kitaran" } as const;
+export const K = { peraturan: "ppd_ppk_peraturan", versi: "ppd_ppk_versi", skop: "ppd_ppk_skop", pol: "ppd_ppk_pol", kitaran: "ppd_ppk_kitaran", layak: "ppd_ppk_layak", latihan: "ppd_ppk_latihan", jadual: "ppd_ppk_jadual" } as const;
 export function baca<T>(k: string, lalai: T): T {
   try {
     const v = JSON.parse(localStorage.getItem(k) || "null");
@@ -19,9 +20,17 @@ export const tulis = (k: string, v: unknown) => localStorage.setItem(k, JSON.str
 
 export interface VersiPeraturan { id: string; versi: number; peraturan: Peraturan; oleh: string; nama: string; t: number }
 export interface SkopPegawai { sekolah: string[]; panitia: string[]; sektor?: SektorId[] }
-export interface RancanganKursus { tarikh?: string; tempat?: string; fasilitator?: string; kos?: number; kapasiti?: number }
+export interface RancanganKursus {
+  tarikh?: string; tarikhTamat?: string; tempat?: string; fasilitator?: string; kapasiti?: number; jam?: number;
+  kos?: number; // lama: kos seorang (dianggap OS21 seunit)
+  // Templet PPK PPP JPN
+  tajukPpk?: string; status?: "Dibida" | "Baharu"; jenisPk?: string; kaedah?: Kaedah3P; peringkat?: Peringkat;
+  os21?: number; os29Makan?: number; os29Pakej?: number; os29Lain?: number; perkhidmatanLain?: string;
+  // 5 langkah perancangan: sasaran dan pengukuran impak
+  sasaran?: string; output?: string; outcome?: string; impak?: string;
+}
 export type RancanganPol = Record<string, RancanganKursus>; // ikut nama domain
-export interface Kitaran { id: string; label: string; t: number; versi: number | null; bilGuru: number; bilKritikal: number; sekolahTinggi: number; domain: Record<string, number> }
+export interface Kitaran { id: string; label: string; t: number; versi: number | null; bilGuru: number; bilKritikal: number; sekolahTinggi: number; domain: Record<string, number>; median?: Record<string, number | null> }
 
 /* ── (b) Peti tempatan bersulit ── */
 export interface SnapshotGuru { id: string; pdpc: number | null; sgm: number | null; keutamaan: number | null; domain: Record<string, number | null>; kritikal: string[] }

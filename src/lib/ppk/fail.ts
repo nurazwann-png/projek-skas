@@ -107,3 +107,33 @@ export async function muatTurunXlsx(nama: string, tajuk: string[], baris: (strin
   const data = [tajuk.map((value) => ({ value, fontWeight: "bold" as const })), ...baris.map((r) => r.map((v) => (typeof v === "number" ? { value: v, type: Number } : v ? { value: v, type: String } : null)))];
   await tulisXlsx(data, { columns: tajuk.map((t) => ({ width: Math.min(60, Math.max(12, t.length + 4)) })), stickyRowsCount: 1 }).toFile(`${namaSelamat(nama)}.xlsx`);
 }
+
+/* ── Fail berbilang helaian (format JPN) ── */
+export interface Helaian { nama: string; t: string[][] }
+export async function bacaSemuaHelaian(fail: File): Promise<Helaian[]> {
+  if (!/\.xlsx$/i.test(fail.name)) throw new Error("Hanya fail Excel (.xlsx) format JPN dibenarkan.");
+  const { default: bacaXlsx } = await import("read-excel-file/browser");
+  try {
+    return (await bacaXlsx(fail)).map((h) => ({ nama: h.sheet, t: h.data.map((r) => r.map(selKeTeks)).filter((r) => r.some((v) => v)) }));
+  } catch {
+    throw new Error("Fail Excel tidak dapat dibaca. Pastikan ia .xlsx yang sah dan tidak dilindungi kata laluan.");
+  }
+}
+
+// Eksport berbilang helaian dengan baris tajuk (contoh Templet PPK PPP JPN)
+export interface HelaianEksport { nama: string; atas?: string[]; tajuk: string[]; baris: (string | number)[][]; lebar?: number[] }
+export async function muatTurunTemplet(namaFail: string, helaian: HelaianEksport[]) {
+  const { default: tulisXlsx } = await import("write-excel-file/browser");
+  const sel = (v: string | number) => (typeof v === "number" ? { value: v, type: Number, format: Number.isInteger(v) ? "#,##0" : "#,##0.00" } : v ? { value: v, type: String, wrap: true } : null);
+  const sheets = helaian.map((h) => ({
+    sheet: h.nama.slice(0, 31),
+    data: [
+      ...(h.atas || []).map((t) => [{ value: t, fontWeight: "bold" as const, columnSpan: h.tajuk.length }]),
+      h.tajuk.map((value) => ({ value, fontWeight: "bold" as const, wrap: true, backgroundColor: "#DCE6F1", alignVertical: "center" as const })),
+      ...h.baris.map((r) => r.map(sel)),
+    ],
+    columns: h.tajuk.map((t, i) => ({ width: h.lebar?.[i] ?? Math.min(40, Math.max(10, t.length / 2 + 4)) })),
+    stickyRowsCount: (h.atas?.length || 0) + 1,
+  }));
+  await tulisXlsx(sheets).toFile(`${namaSelamat(namaFail)}.xlsx`);
+}

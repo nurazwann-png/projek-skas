@@ -8,6 +8,8 @@ import { analisis, type Hasil } from "@/lib/ppk/enjin";
 import { jumlahPemberat, KATEGORI, PETUNJUK, semakPeraturan, type DataSet, type Domain, type KategoriId, type Peraturan, type PetunjukId } from "@/lib/ppk/jenis";
 import type { SkopPegawai, VersiPeraturan } from "@/lib/ppk/stor";
 import { SkopPegawaiKad } from "./skop-pegawai";
+import { PilihKod, RujukanKpm } from "./rujukan-kpm";
+import type { SenaraiLayak } from "@/lib/ppk/kpm";
 import { Info } from "./fahami";
 
 const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
@@ -35,7 +37,8 @@ function ringkas(h: Hasil | null) {
 }
 const beza = (a: number, b?: number) => (b == null ? "" : a === b ? " (tiada perubahan)" : ` (${a > b ? "+" : ""}${a - b} berbanding semasa)`);
 
-export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, dataUji, namaSekolah, auth, adminPpk, skop, ubahSkop, domainSektor }: {
+export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, dataUji, namaSekolah, auth, adminPpk, skop, ubahSkop, domainSektor, layak, ubahLayak }: {
+  layak: SenaraiLayak | null; ubahLayak: (l: SenaraiLayak | null) => void;
   domainSektor?: Set<string> | null; // pegawai: domain dalam sektornya sahaja
   disahkan: Peraturan | null; lalai: Peraturan; bolehSahkan: boolean; sahkan: (p: Peraturan) => void; versi: VersiPeraturan[];
   dataUji: DataSet; namaSekolah: Map<string, string>; auth: PPDAuthApi; adminPpk: boolean; skop: Record<string, SkopPegawai>; ubahSkop: (s: Record<string, SkopPegawai>) => void;
@@ -47,7 +50,7 @@ export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, data
   const [ralat, setRalat] = useState("");
   const [catatan, setCatatan] = useState<string[]>([]);
   const [berjaya, setBerjaya] = useState(false);
-  const [bahagian, setBahagian] = useState<"peraturan" | "versi" | "pegawai">("peraturan");
+  const [bahagian, setBahagian] = useState<"peraturan" | "rujukan" | "versi" | "pegawai">("peraturan");
   const failRef = useRef<HTMLInputElement>(null);
 
   const isu = semakPeraturan(draf);
@@ -115,7 +118,7 @@ export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, data
 
   return (
     <div className="space-y-5">
-      <TabPil tab={[{ id: "peraturan", label: "Peraturan" }, { id: "versi", label: `Sejarah versi (${versi.length})` }, { id: "pegawai", label: "Sektor & pegawai" }]} aktif={bahagian} pilih={setBahagian} label="Bahagian peraturan" />
+      <TabPil tab={[{ id: "peraturan", label: "Peraturan" }, { id: "rujukan", label: "Rujukan KPM & layak dibida" }, { id: "versi", label: `Sejarah versi (${versi.length})` }, { id: "pegawai", label: "Sektor & pegawai" }]} aktif={bahagian} pilih={setBahagian} label="Bahagian peraturan" />
       {bahagian === "peraturan" && <>
       <details className="group rounded-xl border border-gray-200 bg-white shadow-xs" open={!disahkan}>
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5">
@@ -158,7 +161,7 @@ export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, data
         <TableRoot className="mt-4">
           <Table>
             <thead>
-              <tr><Th>Domain latihan <Info k="domain" /></Th><Th>Kategori data <Info k="kategori" /></Th><Th className="w-24">Pemberat % <Info k="pemberat" /></Th><Th className="w-24">Ambang <Info k="ambang" /></Th><Th>Klausa JPN <Info k="klausa" /></Th><Th>Cadangan kursus</Th><Th className="w-10"><span className="sr-only">Buang</span></Th></tr>
+              <tr><Th>Domain latihan <Info k="domain" /></Th><Th>Kategori data <Info k="kategori" /></Th><Th>Kod KPM <Info teks="Kluster dan fokus PPK KPM 2027–2035, elemen kemampanan (KM01–KM04) dan Teras RPM (T1–T7). Lalai ikut kategori data; laraskan ikut kandungan sebenar kursus. Lihat tab Rujukan KPM." label="kod KPM" /></Th><Th className="w-24">Pemberat % <Info k="pemberat" /></Th><Th className="w-24">Ambang <Info k="ambang" /></Th><Th>Klausa JPN <Info k="klausa" /></Th><Th>Cadangan kursus</Th><Th className="w-10"><span className="sr-only">Buang</span></Th></tr>
             </thead>
             <tbody>
               {draf.domain.map((d, i) => (
@@ -170,6 +173,7 @@ export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, data
                     </Select>
                     <p className="mt-1 text-[11px] leading-snug text-gray-500">{Object.entries(KATEGORI[d.kategori]?.petunjuk || {}).map(([pid, w]) => `${PETUNJUK[pid as PetunjukId].label} ${w}%`).join(" + ")}</p>
                   </Td>
+                  <Td><PilihKod d={d} ubah={(kpm) => ubahDomain(i, { kpm })} /></Td>
                   <Td><Input aria-label="Pemberat" type="number" min={0} max={100} value={d.pemberat} onChange={(e) => ubahDomain(i, { pemberat: Number(e.target.value) })} /></Td>
                   <Td><Input aria-label="Ambang kritikal" type="number" min={0} max={100} value={d.ambang} onChange={(e) => ubahDomain(i, { ambang: Number(e.target.value) })} /></Td>
                   <Td><Textarea aria-label="Klausa JPN" rows={2} value={d.klausa} onChange={(e) => ubahDomain(i, { klausa: e.target.value })} className="min-w-52" /></Td>
@@ -240,6 +244,7 @@ export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, data
         ) : <p className="mt-3 text-sm text-gray-500">Belum ada versi disahkan.</p>}
       </Card>}
 
+      {bahagian === "rujukan" && <RujukanKpm domain={draf.domain} layak={layak} ubahLayak={ubahLayak} boleh={bolehSahkan} />}
       {bahagian === "pegawai" && adminPpk && <SkopPegawaiKad auth={auth} skop={skop} ubahSkop={ubahSkop} namaSekolah={namaSekolah} dataUji={dataUji} />}
     </div>
   );

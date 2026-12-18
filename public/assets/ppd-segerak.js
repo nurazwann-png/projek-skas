@@ -29,6 +29,10 @@
     ppd_ppk_versi: { jenis: 'senarai', id: ['id'] },
     ppd_ppk_skop: { jenis: 'peta' },
     ppd_ppk_pol: { jenis: 'nilai' },
+    ppd_ppk_layak: { jenis: 'nilai' },
+    ppd_ppk_sejarah: { jenis: 'nilai' },
+    ppd_ppk_latihan: { jenis: 'peta' },
+    ppd_ppk_jadual: { jenis: 'nilai' },
     ppd_ppk_kitaran: { jenis: 'senarai', id: ['id'] },
   };
   const AWALAN = ['skas_gps_sejarah:', 'skas_gps_sasaran:'];
