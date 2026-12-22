@@ -1,7 +1,7 @@
 "use client";
 
 // Bantuan memahami Analisis PPK: glosari istilah, butang ⓘ pada setiap angka/carta/lajur,
-// ringkasan bahasa mudah (dikira terus daripada data, bukan AI) dan pintasan bertanya kepada Ejen.
+// ringkasan bahasa mudah (dikira terus daripada data, bukan AI) dan pintasan bertanya kepada Pembantu Portal.
 import { Bot, BookOpen, Info as IkonInfo, Search, Sparkles } from "lucide-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Input, Modal } from "@/components/tremor/ui";
@@ -100,7 +100,7 @@ export function RingkasanMudah({ ayat, tanya, soalan }: { ayat: ReactNode[]; tan
         <h2 className="flex items-center gap-2 text-sm font-semibold text-[#13406e]"><Sparkles className="size-4 text-[#6941c6]" aria-hidden /> Apa maksudnya</h2>
         {tanya && soalan && (
           <button type="button" onClick={() => tanya(soalan)} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#6941c6] ring-1 ring-[#6941c6]/30 ring-inset hover:bg-[#6941c6]/5">
-            <Bot className="size-3.5" aria-hidden /> Tanya Ejen tentang ini
+            <Bot className="size-3.5" aria-hidden /> Tanya Pembantu tentang ini
           </button>
         )}
       </div>

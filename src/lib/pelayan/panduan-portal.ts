@@ -324,14 +324,14 @@ const TOPIK: Topik[] = [
   },
 
   {
-    id: "ppk_ejen", tajuk: "Ejen PPK tidak berfungsi atau memaparkan amaran", kata: "ejen ppk tanya ejen amaran peraturan jpn belum disahkan sektor belum ditetapkan tidak berfungsi",
+    id: "ppk_ejen", tajuk: "Analisis keperluan latihan oleh Pembantu tidak berfungsi", kata: "ejen ppk tanya ejen analisis pembantu amaran peraturan jpn belum disahkan sektor belum ditetapkan tidak berfungsi",
     boleh: ppk, siapa: "Pegawai PPD, Admin Analisis PPK dan Superadmin", halaman: "ppk",
     langkah: [
       "Jika amaran \"Peraturan JPN belum disahkan\": Superadmin perlu membuka \"Tetapan JPN\" di bahagian Persediaan, menyemak domain, pemberat dan ambang, kemudian mengesahkannya.",
       "Jika amaran \"Sektor anda belum ditetapkan\": Superadmin menetapkan sektor pegawai (Pembelajaran, Pembangunan Murid atau Strategik) dalam \"Tetapan JPN\".",
-      "Selepas itu, buka semula \"Tanya Ejen PPK\".",
+      "Selepas itu, buka Analisis PPK dan tanya semula melalui butang \"Tanya Pembantu\" di penjuru kanan bawah.",
     ],
-    nota: "Admin Analisis PPK dan Superadmin TIDAK memerlukan sektor; bagi mereka hanya peraturan JPN yang perlu disahkan. Amaran lama \"Ejen memerlukan peraturan yang disahkan dan sektor yang ditetapkan\" bermaksud salah satu syarat belum dipenuhi, tidak semestinya kedua-duanya. Ejen PPK hanya menerima agregat (bilangan dan peratus); tiada nama atau ID guru dihantar.",
+    nota: "Admin Analisis PPK dan Superadmin TIDAK memerlukan sektor; bagi mereka hanya peraturan JPN yang perlu disahkan. Ejen PPK yang berasingan sudah digabungkan ke dalam Tanya Pembantu. Analisis dijalankan di pelayar pegawai dan AI hanya menerima agregat (bilangan dan peratus); tiada nama atau ID guru dihantar.",
   },
 
   // ---------- PBPPP ----------

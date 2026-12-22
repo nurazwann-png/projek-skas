@@ -1471,12 +1471,12 @@ function senaraiPersediaan(u, lv) {
   if (sa || urus('ppk')) {
     const sah = (bacaLS('ppd_ppk_peraturan') || {}).disahkan;
     item.push(sah
-      ? { app: 'Analisis PPK', ok: true, t: 'Peraturan JPN disahkan', d: 'Analisis keperluan latihan dan Ejen PPK berfungsi.' }
-      : { app: 'Analisis PPK', ok: false, t: 'Peraturan JPN belum disahkan', d: sa ? 'Analisis keperluan latihan dan Ejen PPK belum berfungsi. Sahkan dalam "Tetapan JPN".' : 'Analisis keperluan latihan dan Ejen PPK belum berfungsi. Superadmin perlu mengesahkannya dalam "Tetapan JPN".', aksi: sa ? 'Sahkan' : '', url: A.APPS.ppk.url });
+      ? { app: 'Analisis PPK', ok: true, t: 'Peraturan JPN disahkan', d: 'Analisis keperluan latihan dan analisis oleh Pembantu berfungsi.' }
+      : { app: 'Analisis PPK', ok: false, t: 'Peraturan JPN belum disahkan', d: sa ? 'Analisis keperluan latihan belum berfungsi. Sahkan dalam "Tetapan JPN".' : 'Analisis keperluan latihan (termasuk melalui Pembantu) belum berfungsi. Superadmin perlu mengesahkannya dalam "Tetapan JPN".', aksi: sa ? 'Sahkan' : '', url: A.APPS.ppk.url });
     const skop = bacaLS('ppd_ppk_skop') || {};
     const tanpa = A.users().filter(x => pegawaiPejabat(x) && A.aksesApp(x, 'ppk') && !(x.roles || []).some(r => r === 'superadmin' || r.startsWith('admin_')) && !((skop[x.id] || {}).sektor || []).length);
     item.push(tanpa.length
-      ? { app: 'Analisis PPK', ok: false, t: `${tanpa.length} pegawai PPD belum ditetapkan sektor`, d: sa ? 'Pegawai tanpa sektor tidak dapat melihat analisis atau menggunakan Ejen PPK. Tetapkan dalam "Tetapan JPN".' : 'Pegawai tanpa sektor tidak dapat melihat analisis. Superadmin menetapkannya dalam "Tetapan JPN".', aksi: sa ? 'Tetapkan' : '', url: A.APPS.ppk.url }
+      ? { app: 'Analisis PPK', ok: false, t: `${tanpa.length} pegawai PPD belum ditetapkan sektor`, d: sa ? 'Pegawai tanpa sektor tidak dapat melihat analisis atau menggunakan analisis oleh Pembantu. Tetapkan dalam "Tetapan JPN".' : 'Pegawai tanpa sektor tidak dapat melihat analisis. Superadmin menetapkannya dalam "Tetapan JPN".', aksi: sa ? 'Tetapkan' : '', url: A.APPS.ppk.url }
       : { app: 'Analisis PPK', ok: true, t: 'Sektor pegawai ditetapkan', d: 'Semua pegawai PPD mempunyai sektor.' });
   }
   if (urus('pbppp')) {
@@ -1597,7 +1597,7 @@ function langkahPortal(lv) {
       { sel: '#skpm-card', tajuk: 'SK@S: Admin', teks: 'Analisis pencapaian seluruh daerah. Di menu <b>Panduan & Tahun</b>, tetapkan tahun penilaian dan muat naik Panduan SKPM baharu supaya AI mengikut peraturan terkini.' },
       { sel: '#pautan', tajuk: 'Laporan sedia cetak', teks: 'Pautan pantas, termasuk <b>Laporan</b>: SKPM 5.4.1, prestasi SPM dan ketepatan AI, sedia dicetak atau dimuat turun ke Excel.' },
       { sel: '#pengumuman', tajuk: 'Pengumuman', teks: 'Terbitkan pengumuman kepada semua pengguna portal.' },
-      { sel: '#user-banner .ub-admin', alt: '#profile-chip', tajuk: 'Urus Peranan Pentadbir Sekolah', teks: 'Pilih sekolah, kemudian beri atau tarik peranan <b>Pentadbir Sekolah</b> bagi aplikasi yang anda admin sahaja. Contohnya, Admin SK@S hanya boleh melantik Pentadbir Sekolah SK@S.' },
+      { sel: '#user-banner .ub-admin', alt: '#profile-chip', tajuk: 'Urus Peranan', teks: 'Tekan <b>Urus Peranan</b>, pilih sekolah, kemudian beri atau tarik peranan <b>Pentadbir Sekolah</b> bagi aplikasi yang anda admin sahaja. Contohnya, Admin SK@S hanya boleh melantik Pentadbir Sekolah SK@S.' },
     ],
     superadmin: [
       { sel: '#user-banner .ub-admin', alt: '#profile-chip', tajuk: 'Urus Pengguna', teks: 'Tab <b>Pengguna PPD</b> untuk pegawai PPD, tab <b>Pengguna Sekolah</b> untuk memilih sekolah dan mengurus penggunanya, serta senarai sekolah dan Log Audit. Admin dan Superadmin hanya untuk emel @moe.gov.my.' },

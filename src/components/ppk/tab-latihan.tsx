@@ -242,7 +242,7 @@ export function TabLatihan({
         <>Semua latihan anda telah dihantar. Tiada tindakan diperlukan buat masa ini.</>
       ) : (
         <>
-          Belum ada latihan. Mulakan dengan <b>Latihan baharu</b>, atau minta Ejen mengisi draf untuk anda.
+          Belum ada latihan. Mulakan dengan <b>Latihan baharu</b>, atau minta Pembantu mengisi draf untuk anda.
         </>
       ),
     });
@@ -295,7 +295,7 @@ export function TabLatihan({
             );
           })}
         </ul>
-        {/* Ejen mengisi draf */}
+        {/* Pembantu mengisi draf */}
         <form
           className="mt-4 rounded-lg bg-[#1E40AF]/[0.04] p-3 ring-1 ring-[#1E40AF]/15 ring-inset"
           onSubmit={(e) => {
@@ -307,7 +307,7 @@ export function TabLatihan({
           }}
         >
           <Label htmlFor="minta-ejen" className="flex items-center gap-1.5">
-            <Bot className="size-4 text-[#1E40AF]" aria-hidden /> Minta Ejen isi draf
+            <Bot className="size-4 text-[#1E40AF]" aria-hidden /> Minta Pembantu isi draf
           </Label>
           <div className="flex flex-wrap gap-2">
             <Textarea id="minta-ejen" rows={1} value={mintaEjen} onChange={(e) => setMintaEjen(e.target.value)} placeholder="Contoh: Bengkel DLP untuk 20 guru Sains pada bulan Mei di SMK Dalat" className="min-w-0 flex-1" />
@@ -316,7 +316,7 @@ export function TabLatihan({
             </Button>
           </div>
           <p className="mt-1 text-[11px] text-slate-500">
-            Ejen mencipta <b>draf</b> berdasarkan analisis sektor anda. Anda menyemak dan menghantarnya sendiri.
+            Pembantu mencipta <b>draf</b> berdasarkan analisis sektor anda. Anda menyemak dan menghantarnya sendiri.
           </p>
         </form>
       </section>

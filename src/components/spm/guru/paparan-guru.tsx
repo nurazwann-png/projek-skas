@@ -16,8 +16,8 @@ import { useLawatan, type Langkah } from "@/lib/portal/lawatan";
 
 const LAWATAN: Langkah[] = [
   { tajuk: "Analitik SPM: paparan guru", teks: "Di sini anda mengisi markah murid dan memantau prestasi kelas yang anda ajar. Markah disimpan secara automatik, termasuk semasa luar talian." },
-  { sel: '[data-tab="kelas"]', tajuk: "Kelas Saya", teks: "Senarai kelas dan subjek yang anda ajar. Klik kelas untuk mula mengisi markah." },
-  { sel: '[data-tab="rekod"]', tajuk: "Rekod Markah", teks: "Pilih peperiksaan, kemudian isi markah terus dalam jadual. Untuk ramai murid, muat turun <b>templat Excel</b>, isi, dan <b>muat naik Excel</b>; pratonton dipaparkan sebelum disimpan. Lajur <b>Sasaran</b> ialah sasaran SPM setiap murid." },
+  { sel: '[data-tab="kelas"]', tajuk: "Kelas Saya", teks: "Senarai kelas dan subjek yang anda ajar. Tekan <b>Rekod Markah</b> pada kelas untuk mula mengisi markah." },
+  { sel: '[data-tab="rekod"]', tajuk: "Rekod Markah", teks: "Pilih peperiksaan, kemudian isi markah terus dalam jadual. Untuk ramai murid, tekan <b>Muat turun templat</b>, isi, dan <b>Muat naik Excel</b>; pratonton dipaparkan sebelum disimpan. Lajur <b>Sasaran SPM</b> ialah sasaran SPM setiap murid." },
   { sel: '[data-tab="analisis"]', tajuk: "Analisis Kelas", teks: "GPS kelas, taburan gred dan murid berisiko. Klik nama murid untuk melihat prestasinya merentas peperiksaan." },
   { sel: '[data-tab="status"]', tajuk: "Status Pengisian", teks: "Berapa markah yang belum diisi bagi setiap kelas sebelum tarikh akhir. Peringatan daripada pentadbir sekolah juga dipaparkan di sini." },
 ];

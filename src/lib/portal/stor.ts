@@ -120,6 +120,14 @@ declare global {
   interface Window {
     PPDAuth?: PPDAuthApi;
     PPDData?: PPDDataApi;
+    /** Pembantu Portal (public/assets/ppd-pembantu.js). buka(soalan) menghantar soalan terus. */
+    PPDPembantu?: { buka(soalan?: string): void; tutup(senyap?: boolean): void };
+    /** Jambatan Analisis PPK untuk Pembantu: alat analisis dijalankan di pelayar, hanya agregat dihantar ke AI. */
+    PPDEjenPpk?: {
+      ringkas(): { sedia: boolean; sebab: string; sektor: string[]; versi: number | null; domain: string[]; jadual: unknown };
+      jalankan(nama: string, input: Record<string, unknown>): string;
+      bukaLatihan(id: string): void;
+    };
   }
 }
 

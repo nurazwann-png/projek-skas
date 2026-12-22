@@ -20,7 +20,7 @@ const LAWATAN: Langkah[] = [
   { sel: '[data-tab="semak"]', tajuk: "Semak Pengisian", teks: "Kelas yang markahnya belum lengkap. Hantar <b>peringatan</b> kepada guru terus dari sini." },
   { sel: '[data-tab="berisiko"]', tajuk: "Pelajar Berisiko", teks: "Murid yang berisiko gagal untuk tindakan intervensi." },
   { sel: '[data-tab="headcount"]', tajuk: "Headcount", teks: "Perbandingan markah terkini dengan sasaran SPM setiap murid yang ditetapkan oleh guru." },
-  { sel: '[data-tab="laporan"]', tajuk: "Laporan", teks: "Laporan sekolah sedia cetak dan muat turun Excel." },
+  { sel: '[data-tab="laporan"]', tajuk: "Laporan", teks: "Laporan sekolah sedia cetak (atau simpan PDF) dan muat turun CSV." },
 ];
 
 export type { PropPentadbir } from "./kongsi";

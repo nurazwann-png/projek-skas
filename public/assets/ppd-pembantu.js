@@ -51,8 +51,13 @@
 .pb-panel.seret{outline:3px dashed #c8962a;outline-offset:-6px}
 .pb-nota{font-size:11px;color:#6b7686;padding:0 14px 10px;background:#fff}
 @media (max-width:560px){.pb-btn span{display:none}.pb-btn{width:50px;padding:0;justify-content:center}}
-/* Modal aplikasi berada di atas butang; panel Ejen PPK mempunyai pembantunya sendiri */
-body:has(aside[aria-label="Ejen PPK"]) .pb-btn{display:none}
+/* Analisis PPK: data yang dihantar oleh alat yang dijalankan di pelayar */
+.pb-jejak{align-self:stretch;font-size:12px;background:#f7f9fc;border:1px solid #dde3eb;border-radius:10px;padding:7px 10px}
+.pb-jejak summary{cursor:pointer;font-weight:600;color:#344054}
+.pb-jejak ol{margin:6px 0 0;padding-left:18px}
+.pb-jejak pre{margin:3px 0 6px;max-height:150px;overflow:auto;background:#fff;border:1px solid #e4e7ec;border-radius:6px;padding:6px;font:10.5px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.pb-draf{align-self:flex-start;border:1px solid #1e40af;background:#fff;color:#1e40af;border-radius:10px;padding:8px 12px;font:600 13px/1.2 inherit;cursor:pointer}
+.pb-draf:hover{background:#eef2ff}.pb-draf:focus-visible{outline:3px solid #c8962a;outline-offset:2px}
 @media print{.pb-btn,.pb-panel{display:none!important}}
 @media (prefers-reduced-motion:reduce){.pb-btn{transition:none}.pb-btn:hover{transform:none}}`;
   document.head.appendChild(css);
@@ -62,6 +67,7 @@ body:has(aside[aria-label="Ejen PPK"]) .pb-btn{display:none}
   btn.type = 'button'; btn.className = 'pb-btn'; btn.setAttribute('aria-haspopup', 'dialog');
   btn.innerHTML = IKON + '<span>Tanya Pembantu</span>';
   btn.setAttribute('aria-label', 'Buka Pembantu AI');
+  btn.title = 'Bimbingan cara menggunakan portal';
   document.body.appendChild(btn);
 
   let panel = null, sibuk = false, gambar = null; // gambar: { media_type, data, url }
@@ -102,11 +108,15 @@ body:has(aside[aria-label="Ejen PPK"]) .pb-btn{display:none}
     [/^\/skas/, ['Cara rekod pencapaian dengan Semak Pencapaian', 'Apa beza 5.4.1 dan 5.4.2?']],
     [/^\/spm/, ['Bagaimana nak isi markah murid?', 'Cara muat naik markah guna Excel']],
     [/^\/e-fasiliti/, ['Bagaimana nak lapor kerosakan fasiliti?', 'Cara sahkan kerja pembaikan siap']],
-    [/^\/ppk/, ['Cara rancang latihan dalam Latihan Saya', 'Kenapa latihan saya dipulangkan?']],
+    // Dinilai semasa panel dibuka: jambatan Analisis PPK hanya wujud selepas aplikasi dimuatkan
+    [/^\/ppk/, () => window.PPDEjenPpk?.ringkas?.().sedia
+      ? ['Sekolah mana paling memerlukan latihan, dan dalam domain apa?', 'Kami hanya mampu melatih 150 guru tahun ini. Ambang apa yang sesuai?', 'Cara rancang latihan dalam Latihan Saya']
+      : ['Cara rancang latihan dalam Latihan Saya', 'Kenapa latihan saya dipulangkan?']],
     [/^\/laporan/, ['Cara cetak atau simpan laporan PDF']],
   ];
   function contoh() {
-    const app = (CONTOH_APP.find(([re]) => re.test(location.pathname)) || [, []])[1];
+    let app = (CONTOH_APP.find(([re]) => re.test(location.pathname)) || [, []])[1];
+    if (typeof app === 'function') app = app();
     return [...new Set([...app, ...contohPeranan()])].slice(0, 5);
   }
   function contohPeranan() {
@@ -123,6 +133,12 @@ body:has(aside[aria-label="Ejen PPK"]) .pb-btn{display:none}
     d.className = kelas; d.innerHTML = html;
     log.appendChild(d); log.scrollTop = log.scrollHeight;
     return d;
+  }
+  const LABEL_ALAT = { ringkasan_sektor: 'Ringkasan sektor', cari_sekolah: 'Cari sekolah/panitia', simulasi_ambang: 'Simulasi ambang', semak_kualiti: 'Semakan kualiti data', senarai_latihan: 'Senarai latihan', isi_draf_latihan: 'Isi draf latihan' };
+  function paparJejak(jejak) {
+    const cantik = t => { try { return JSON.stringify(JSON.parse(t), null, 1); } catch { return t; } };
+    tambah(`<details><summary>${jejak.length} analisis dijalankan di pelayar · lihat data yang dihantar</summary><ol>${jejak.map(x =>
+      `<li><b>${esc(LABEL_ALAT[x.alat] || x.alat)}</b> ${Object.keys(x.input).length ? esc(JSON.stringify(x.input)) : ''}<pre>${esc(cantik(x.hasil))}</pre></li>`).join('')}</ol></details>`, 'pb-jejak');
   }
   function paparCadangan(senarai) {
     const d = tambah(`<b>Cadangan: hantar peringatan pengisian markah kepada ${senarai.length} kelas</b>
@@ -167,14 +183,39 @@ body:has(aside[aria-label="Ejen PPK"]) .pb-btn{display:none}
     tambah((g ? `<img src="${g.url}" alt="Tangkapan skrin">` : '') + esc(teks), 'pb-m saya');
     gambar = null; paparPratonton();
     const f = tambah(g ? 'Pembantu sedang membaca tangkapan skrin…' : 'Pembantu sedang menyemak data…', 'pb-fikir');
+    // Analisis PPK (jika sedang dibuka): alat analisis dijalankan di pelayar ini; hanya agregat dihantar
+    const E = window.PPDEjenPpk;
+    const asas = { tahap: tahapAktif(), halaman: location.pathname + location.hash, ppk: E ? E.ringkas() : undefined };
+    const jejak = [];
     try {
-      const res = await fetch('/api/ai/pembantu', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mesej: perbualan, tahap: tahapAktif(), halaman: location.pathname + location.hash, gambar: g ? { media_type: g.media_type, data: g.data } : undefined }) });
-      const j = await res.json().catch(() => ({}));
+      let j, cad = [], badan = { ...asas, mesej: perbualan, gambar: g ? { media_type: g.media_type, data: g.data } : undefined };
+      for (let p = 0; ; p++) {
+        const res = await fetch('/api/ai/pembantu', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(badan) });
+        j = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(j.ralat || 'Pembantu tidak dapat dihubungi.');
+        cad = cad.concat(j.cadangan || []);
+        if (!j.tunggu) break;
+        if (!E || p >= 7) throw new Error('Soalan ini memerlukan terlalu banyak langkah. Cuba soalan yang lebih khusus.');
+        f.textContent = 'Pembantu sedang menganalisis data latihan di pelayar ini…';
+        const hasil = j.tunggu.alat.map(t => {
+          let isi;
+          try { isi = E.jalankan(t.name, t.input || {}); } catch (e) { isi = JSON.stringify({ ralat: e.message }); }
+          jejak.push({ alat: t.name, input: t.input || {}, hasil: isi });
+          return { type: 'tool_result', tool_use_id: t.id, content: isi };
+        });
+        badan = { ...asas, teksAwal: j.tunggu.teksAwal || '', sambung: [...j.tunggu.mesej, { role: 'user', content: [...j.tunggu.hasil, ...hasil] }] };
+      }
       f.remove();
-      if (!res.ok) throw new Error(j.ralat || 'Pembantu tidak dapat dihubungi.');
       perbualan.push({ role: 'assistant', content: j.jawapan });
-      tambah(esc(j.jawapan), 'pb-m ai');
-      const cad = j.cadangan || [];
+      if (jejak.length) paparJejak(jejak);
+      tambah(esc(String(j.jawapan).replace(/\*\*|__/g, '').replace(/^#+\s*/gm, '')), 'pb-m ai');
+      for (const x of jejak.filter(x => x.alat === 'isi_draf_latihan')) {
+        let h = {}; try { h = JSON.parse(x.hasil); } catch {}
+        if (!h.id || !E?.bukaLatihan) continue;
+        const b = tambah(`Buka draf: ${esc(h.tajuk || 'latihan')}`, 'pb-draf');
+        b.setAttribute('role', 'button'); b.tabIndex = 0;
+        b.onclick = b.onkeydown = e => { if (e.type === 'keydown' && e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault?.(); tutup(true); E.bukaLatihan(h.id); };
+      }
       const arah = cad.find(c => c.jenis === 'arah');
       const ingat = cad.filter(c => c.jenis === 'peringatan_markah');
       const pautan = cad.filter(c => c.jenis === 'pautan' && /^\/(?!\/)/.test(c.url));
@@ -188,7 +229,9 @@ body:has(aside[aria-label="Ejen PPK"]) .pb-btn{display:none}
     }
     sibuk = false; bh.disabled = false; ta.focus();
   }
-  function buka() {
+  // soalan (pilihan): dihantar terus, contohnya daripada butang "Tanya Pembantu tentang ini" dalam Analisis PPK
+  function buka(soalan) {
+    if (typeof soalan === 'string' && soalan.trim()) { buka(); hantar(soalan); return; }
     if (panel) { panel.hidden = false; btn.hidden = true; panel.querySelector('textarea').focus(); return; }
     panel = document.createElement('div');
     panel.className = 'pb-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Pembantu AI');
@@ -196,6 +239,7 @@ body:has(aside[aria-label="Ejen PPK"]) .pb-btn{display:none}
         <div><b>Pembantu Portal</b><small>Bimbingan penggunaan dan data portal mengikut peranan anda</small></div>
         <button type="button" class="pb-x" aria-label="Tutup pembantu">×</button></div>
       <div class="pb-log" aria-live="polite">
+        ${window.PPDEjenPpk ? `<div class="pb-m info">Dalam Analisis PPK, saya juga menganalisis <b>keperluan latihan sektor anda</b> dan boleh mengisi draf latihan. Analisis dijalankan di pelayar ini; hanya agregat (bilangan dan peratus) dihantar ke AI, tanpa nama atau ID guru.</div>` : ''}
         <div class="pb-m ai">Saya boleh membimbing anda menggunakan setiap aplikasi portal langkah demi langkah, menyemak data dalam skop peranan anda, menyediakan draf ringkasan, dan menunjukkan arah ke sekolah. Keliru tentang sesuatu bahagian? Ambil tangkapan skrin (Win+Shift+S), tampal di sini dengan Ctrl+V, dan tanya.</div>
         <div class="pb-cth">${contoh().map(c => `<button type="button">${esc(c)}</button>`).join('')}</div>
       </div>
@@ -206,7 +250,7 @@ body:has(aside[aria-label="Ejen PPK"]) .pb-btn{display:none}
     document.body.appendChild(panel);
     btn.hidden = true;
     const ta = panel.querySelector('textarea');
-    panel.querySelector('.pb-x').onclick = tutup;
+    panel.querySelector('.pb-x').onclick = () => tutup();
     panel.querySelector('form').onsubmit = e => { e.preventDefault(); hantar(ta.value); };
     ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); hantar(ta.value); } else if (e.key === 'Escape') tutup(); };
     panel.querySelectorAll('.pb-cth button').forEach(b => { b.onclick = () => hantar(b.textContent); });
@@ -227,7 +271,8 @@ body:has(aside[aria-label="Ejen PPK"]) .pb-btn{display:none}
     });
     ta.focus();
   }
-  function tutup() { if (panel) panel.hidden = true; btn.hidden = false; btn.focus(); }
-  btn.onclick = buka;
+  // senyap: ditutup oleh skrip lain (contohnya lawatan berpandu), jadi fokus tidak dipindahkan ke butang
+  function tutup(senyap) { if (!panel || panel.hidden) return; panel.hidden = true; btn.hidden = false; if (!senyap) btn.focus(); }
+  btn.onclick = () => buka();
   window.PPDPembantu = { buka, tutup };
 })();

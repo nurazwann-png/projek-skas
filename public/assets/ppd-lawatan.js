@@ -134,6 +134,8 @@
     // Langkah yang menunjuk elemen yang tiada untuk peranan/paparan ini dilangkau
     langkah = (langkah || []).filter(L => !L.sel || L.sebelum || cari(L.sel) || cari(L.alt));
     if (!langkah.length) return false;
+    // Tutup panel Pembantu dan menu peranan supaya tidak bertindih dengan lawatan
+    try { window.PPDPembantu?.tutup?.(true); window.PPDPeranan?.tutup?.(); } catch {}
     if (!document.getElementById('pl-css')) { const s = document.createElement('style'); s.id = 'pl-css'; s.textContent = CSS; document.head.appendChild(s); }
     const latar = document.createElement('div'); latar.className = 'pl-latar';
     const sorot = document.createElement('div'); sorot.className = 'pl-sorot';

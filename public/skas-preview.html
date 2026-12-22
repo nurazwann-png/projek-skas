@@ -5467,7 +5467,7 @@ function langkahSkas() {
   const bantuan = { sel: '.tb-bantuan', tajuk: 'Buka semula panduan', teks: 'Tekan butang <b>?</b> ini bila-bila masa untuk melihat panduan ini semula.' };
   if (S.role === 'teacher') return [
     { tajuk: 'Selamat datang ke SK@S', teks: `SK@S merekod <b>Pencapaian Guru (SKPM 5.4.1)</b> anda bagi tahun penilaian <b>${TAHUN_SEMASA}</b>. Rekod disimpan terus tanpa perlu kelulusan.` },
-    { sel: '[data-view="semak"]', alt: '.tb-menu', tajuk: 'Semak Pencapaian: cara paling cepat', teks: 'Muat naik gambar atau PDF sijil. AI membaca sijil, menilai kelayakan 5.4.1 berdasarkan Panduan SKPM dan mengisi borang untuk anda. Tekan <b>Guna untuk borang</b>, semak, kemudian simpan.' + NOTA_MENU },
+    { sel: '[data-view="semak"]', alt: '.tb-menu', tajuk: 'Semak Pencapaian: cara paling cepat', teks: 'Muat naik gambar atau PDF sijil. AI membaca sijil, menilai kelayakan 5.4.1 berdasarkan Panduan SKPM dan mengisi borang untuk anda. Tekan <b>Guna untuk Tambah Pencapaian</b>, semak, kemudian simpan.' + NOTA_MENU },
     { sel: '[data-view="form"]', alt: '.tb-menu', tajuk: 'Tambah Pencapaian (manual)', teks: 'Isi sendiri jika tiada sijil digital. Pratonton AI menunjukkan sama ada rekod layak. Sijil pingat sahaja: Emas = Tempat Pertama; Perak dan Gangsa = Saguhati.' },
     { sel: '[data-view="records"]', alt: '.tb-menu', tajuk: 'Rekod Pencapaian Saya', teks: 'Semua rekod anda, mengikut peringkat. Klik rekod untuk butiran, edit atau padam.' },
     evidens, bantuan,
@@ -5478,7 +5478,7 @@ function langkahSkas() {
     { sel: '[data-saview="school_semak"]', alt: '.tb-menu', tajuk: 'Semak Pencapaian Sekolah', teks: 'Muat naik sijil atau surat penganugerahan (satu atau beberapa sekaligus). AI menyemak kelayakan 5.4.2. Nama sekolah anda <b>mesti tertulis sebagai penerima</b>.' },
     { sel: '[data-saview="school_achievements"]', alt: '.tb-menu', tajuk: 'Pencapaian Sekolah', teks: 'Senarai pencapaian sekolah yang telah disimpan, mengikut peringkat dan slot.' },
     { sel: '[data-saview="pps"]', alt: '.tb-menu', tajuk: 'Agihan PPS', teks: 'Muat naik senarai staf (guru dan anggota pentadbiran) dengan jawatan dan tugas, atau guna senarai guru dalam sistem. Sistem mengisi Pasukan Pelaksana Standard bagi setiap aspek Standard 1 hingga 3.3 mengikut Jadual 1 Panduan Pelaksanaan SKPM 2026. Semak, ubah dan simpan.' },
-    { sel: '[data-saview="users"]', alt: '.tb-menu', tajuk: 'Guru dan rekod mereka', teks: 'Guru yang berdaftar di sekolah anda dan rekod 5.4.1 masing-masing. Akaun guru diurus oleh Superadmin PPD.' },
+    { sel: '[data-saview="users"]', alt: '.tb-menu', tajuk: 'Pengguna: guru dan rekod mereka', teks: 'Menu <b>Pengguna</b> memaparkan guru yang berdaftar di sekolah anda dan rekod 5.4.1 masing-masing. Akaun guru diurus oleh Superadmin PPD.' },
     evidens, bantuan,
   ];
   if (S.role === 'ppd_admin') return [

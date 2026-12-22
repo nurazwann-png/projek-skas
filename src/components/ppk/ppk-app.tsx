@@ -2,7 +2,7 @@
 
 // Analisis PPK (Keperluan Latihan Guru / TNA) untuk pegawai PPD.
 // Seni bina hibrid: AI hanya untuk garis panduan JPN dan ulasan tanpa nama; semua data guru/sekolah diproses di pelayar.
-import { BookOpen, Bot, CircleHelp, ClipboardList, Home, Inbox, Library, PanelLeftClose, PanelLeftOpen, ListTodo, Eye, EyeOff, GraduationCap, LayoutDashboard, Lock, Route, ScrollText, ShieldCheck, TrendingUp, UploadCloud, UsersRound, BookOpenCheck, X } from "lucide-react";
+import { BookOpen, CircleHelp, ClipboardList, Home, Inbox, Library, PanelLeftClose, PanelLeftOpen, ListTodo, Eye, EyeOff, GraduationCap, LayoutDashboard, Lock, Route, ScrollText, ShieldCheck, TrendingUp, UploadCloud, UsersRound, BookOpenCheck, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Callout, Input } from "@/components/tremor/ui";
 import { mulaLawatan, type Langkah as LangkahLawatan } from "@/lib/portal/lawatan";
@@ -18,7 +18,7 @@ import { skas541DariPortal, skas542DariPortal, spmDariPortal, type RekodSkas } f
 // Stor SK@S portal (ppd-data.js), seperti dalam aplikasi Laporan
 type DataPortal = PPDDataApi & { skas: { all(): Record<string, RekodSkas[]>; sekolahAll(): Record<string, RekodSkas[]> } };
 import { janaSimulasi } from "@/lib/ppk/simulasi";
-import { fmtTarikhPanjang, JADUAL_LALAI, labelTempoh, sahJadual, tetapkanJadual, type Jadual, type SenaraiLayak } from "@/lib/ppk/kpm";
+import { fmtTarikhPanjang, jadual, JADUAL_LALAI, labelTempoh, sahJadual, tetapkanJadual, type Jadual, type SenaraiLayak } from "@/lib/ppk/kpm";
 import { baca, bukaPeti, infoPeti, K, kunciBaharu, padamPeti, simpanPeti, tulis, type Kehadiran, type KunciPeti, type Kitaran, type RancanganPol, type SkopPegawai, type Snapshot, type VersiPeraturan } from "@/lib/ppk/stor";
 import { TabPeraturan } from "./tab-peraturan";
 import { TabData } from "./tab-data";
@@ -31,9 +31,8 @@ import { TabRekod } from "./tab-rekod";
 import { TabUtama } from "./tab-utama";
 import { latihanBaharu, PenyuntingLatihan, semakLengkap, type KonteksLatihan } from "./penyunting-latihan";
 import { ALIRAN_JPN, rancanganIkutDomain, type Latihan, type PetaLatihan } from "@/lib/ppk/latihan";
-import { EjenPpk } from "./ejen-ppk";
 import { Glosari } from "./fahami";
-import type { KonteksEjen } from "@/lib/ppk/ejen";
+import { jalankanAlat, type KonteksEjen } from "@/lib/ppk/ejen";
 
 type TabId = "utama" | "peraturan" | "data" | "strategik" | "pembelajaran" | "pembangunan" | "latihan" | "rekod" | "semak" | "pol" | "impak";
 const TAB_RINGKAS: TabId[] = ["utama", "latihan", "rekod"];
@@ -44,15 +43,15 @@ const LAWATAN: LangkahLawatan[] = [
   { tajuk: "Selamat datang ke Analisis PPK", teks: "Aplikasi ini mengenal pasti keperluan latihan guru (TNA) daripada data PPD mengikut peraturan JPN. Semua data guru diproses dalam pelayar anda sahaja." },
   { sel: '[data-tab="peraturan"]', alt: '[data-tab-m="peraturan"]', tajuk: "Tetapan JPN", teks: "Domain latihan, pemberat dan ambang daripada garis panduan JPN. Superadmin menyemak dan mengesahkannya, dan menetapkan sektor pegawai; versi disimpan untuk audit." },
   { sel: '[data-tab="data"]', alt: '[data-tab-m="data"]', tajuk: "Muat Naik Data", teks: "Muat naik fail data PPD (CSV atau Excel). Data simulasi dipaparkan sehingga anda memuat naik fail sebenar. Simpan dengan PIN supaya tidak perlu muat naik semula." },
-  { sel: '[data-nav-analisis]', alt: '[data-tab-m="strategik"]', tajuk: "Papan pemuka", teks: "Strategik Daerah dan sektor anda: sekolah berkeperluan tinggi, domain utama dan guru sasaran. Klik nama guru atau sekolah untuk profil lengkap." },
+  { sel: '[data-nav-analisis]', alt: '[data-tab-m="strategik"]', tajuk: "Analisis", teks: "<b>Papan Pemuka Strategik</b> dan halaman sektor anda: sekolah berkeperluan tinggi, domain utama dan guru sasaran. Klik nama guru atau sekolah untuk profil lengkap." },
   { sel: '[data-tab="utama"]', alt: '[data-tab-m="utama"]', tajuk: "Papan Pemuka", teks: "Keperluan latihan utama sektor anda, status latihan anda dan latihan PPD yang akan datang. Tekan Rancang pada mana-mana keperluan untuk mula." },
-  { sel: '[data-tab="latihan"]', alt: '[data-tab-m="latihan"]', tajuk: "Latihan Saya", teks: "Rancang latihan anda sendiri dalam 3 langkah: Apa, Bila & siapa, Kos. AI mencadangkan kod dan membantu menulis justifikasi. Semakan AI wajib sebelum dihantar kepada Admin." },
+  { sel: '[data-tab="latihan"]', alt: '[data-tab-m="latihan"]', tajuk: "Latihan Saya", teks: "Rancang latihan anda sendiri dalam 4 langkah: Apa, Bila & siapa, Kos, Semak & hantar (langkah Laporan dibuka selepas latihan dilaksanakan). AI mencadangkan kod dan membantu menulis justifikasi. Semakan AI wajib sebelum dihantar kepada Admin." },
   { sel: '[data-tab="rekod"]', alt: '[data-tab-m="rekod"]', tajuk: "Rekod PPD", teks: "Semua latihan yang telah dihantar di seluruh PPD, dalam senarai atau kalendar. Semak dahulu supaya tidak merancang latihan yang sama." },
   { sel: '[data-tab="semak"]', alt: '[data-tab-m="semak"]', tajuk: "Semak & Gabung", teks: "Admin menyemak latihan semua pegawai, meluluskan atau memulangkan dengan komen, melihat amaran pertindihan dan mengeksport Templet JPN gabungan." },
-  { sel: '[data-tab="pol"]', alt: '[data-tab-m="pol"]', tajuk: "Penjana POL", teks: "Keperluan latihan daripada analisis dengan senarai peserta ikut kumpulan, untuk surat panggilan. Klik baris untuk merancang latihan bagi keperluan itu." },
-  { sel: '[data-ejen]', tajuk: "Tanya Ejen PPK", teks: "Tanya soalan seperti “Sekolah mana paling perlu latihan?” atau “Ambang apa jika kami hanya mampu melatih 150 guru?”. Ejen hanya melihat agregat, bukan data individu." },
+  { sel: '[data-tab="pol"]', alt: '[data-tab-m="pol"]', tajuk: "Penjana POL", teks: "Keperluan latihan daripada analisis dengan senarai peserta ikut kumpulan, untuk surat panggilan. Klik baris untuk melihat butiran, kemudian tekan <b>Rancang latihan</b>." },
+  { sel: '.pb-btn', tajuk: "Tanya Pembantu", teks: "Tanya cara menggunakan aplikasi, atau minta analisis seperti “Sekolah mana paling perlu latihan?” atau “Ambang apa jika kami hanya mampu melatih 150 guru?”. Analisis dijalankan di pelayar ini; AI hanya melihat agregat, bukan data individu." },
   { sel: '[data-pembentangan]', tajuk: "Mod pembentangan", teks: "Sembunyikan nama dan ID guru apabila memaparkan skrin dalam mesyuarat." },
-  { sel: '[data-bantuan]', tajuk: "Faham setiap angka", teks: "Tekan ⓘ di sebelah mana-mana angka atau lajur untuk penerangan ringkas. Glosari istilah dan panduan ini ada dalam menu bantuan. Setiap paparan juga ada ringkasan “Apa maksudnya”." },
+  { sel: '[data-bantuan]', tajuk: "Faham setiap angka", teks: "Tekan ⓘ di sebelah mana-mana angka atau lajur untuk penerangan ringkas. Glosari istilah dan panduan ini ada dalam menu bantuan. Kebanyakan paparan analisis juga ada ringkasan “Apa maksudnya”." },
 ];
 
 type Keadaan = { status: "memuat" } | { status: "ralat"; mesej: string } | { status: "sedia"; auth: PPDAuthApi; data: PPDDataApi; pengguna: Pengguna; level: string };
@@ -68,14 +67,12 @@ export function PpkApp() {
   const [privasi, setPrivasi] = useState(false);
   const [samar, setSamar] = useState(false); // mod pembentangan
   const [ringkasAdmin, setRingkasAdmin] = useState(() => { try { return typeof window !== "undefined" && localStorage.getItem(KUNCI_RINGKAS) === "1"; } catch { return false; } });
-  const [ejen, setEjen] = useState(false);
   const [tutupPeti, setTutupPeti] = useState(false);
   const [glosari, setGlosari] = useState(false);
   const [menuBantuan, setMenuBantuan] = useState(false);
   const [laci, setLaci] = useState<Sasaran>(null);
-  const [soalanEjen, setSoalanEjen] = useState<{ teks: string; n: number } | null>(null);
-  // Buka Ejen dengan soalan sedia ada (butang "Tanya Ejen tentang ini")
-  const tanyaEjen = useCallback((teks: string) => { setEjen(true); setSoalanEjen({ teks, n: Date.now() }); }, []);
+  // Hantar soalan terus kepada Pembantu Portal (butang "Tanya Pembantu tentang ini" dan "Minta Pembantu isi draf")
+  const tanyaEjen = useCallback((teks: string) => { window.PPDPembantu?.buka(teks); }, []);
   const [peti, setPeti] = useState<{ ada: { t: number } | null; kunci: KunciPeti | null; disimpan: number | null }>({ ada: null, kunci: null, disimpan: null });
   const [pinBuka, setPinBuka] = useState("");
   // Sumber SK@S 5.4.1, 5.4.2 dan SPM: fail dimuat naik (lalai, sebelum sistem digunakan secara langsung) atau portal
@@ -212,10 +209,10 @@ export function PpkApp() {
   // Sebab Ejen PPK tidak dapat digunakan: sebut syarat yang belum dipenuhi dan siapa yang perlu bertindak
   const sebabEjen = !kongsi.disahkan
     ? superadmin
-      ? { tajuk: "Peraturan JPN belum disahkan", teks: "Buka \u201cTetapan JPN\u201d di bahagian Persediaan, semak domain, pemberat dan ambang, kemudian sahkan. Ejen akan berfungsi selepas itu." }
-      : { tajuk: "Peraturan JPN belum disahkan", teks: "Ejen memerlukan peraturan analisis yang disahkan oleh Superadmin dalam \u201cTetapan JPN\u201d. Sila maklumkan kepada Superadmin portal." }
+      ? { tajuk: "Peraturan JPN belum disahkan", teks: "Buka \u201cTetapan JPN\u201d di bahagian Persediaan, semak domain, pemberat dan ambang, kemudian sahkan. Analisis oleh Pembantu akan berfungsi selepas itu." }
+      : { tajuk: "Peraturan JPN belum disahkan", teks: "Analisis memerlukan peraturan yang disahkan oleh Superadmin dalam \u201cTetapan JPN\u201d. Sila maklumkan kepada Superadmin portal." }
     : tanpaSektor
-      ? { tajuk: "Sektor anda belum ditetapkan", teks: "Ejen hanya menjawab tentang sektor anda (Pembelajaran, Pembangunan Murid atau Strategik). Superadmin menetapkan sektor pegawai dalam \u201cTetapan JPN\u201d. Sila hubungi Superadmin atau Admin Analisis PPK." }
+      ? { tajuk: "Sektor anda belum ditetapkan", teks: "Analisis hanya meliputi sektor anda (Pembelajaran, Pembangunan Murid atau Strategik). Superadmin menetapkan sektor pegawai dalam \u201cTetapan JPN\u201d. Sila hubungi Superadmin atau Admin Analisis PPK." }
       : null;
 
   /* ── Latihan Saya ── */
@@ -272,6 +269,29 @@ export function PpkApp() {
     ...konteksEjen,
     latihan: { senarai: () => latihanLihat, ciptaDraf: (x) => { const l = latihanBaharu(ctxLatihan, x); simpanLatihan(l); return l; }, semak: (l) => semakLengkap(l, ctxLatihan), uid },
   }, [konteksEjen, latihanLihat, ctxLatihan, simpanLatihan, uid]);
+
+  // Jambatan untuk Pembantu Portal: alat analisis dijalankan di sini (pelayar); hanya agregat dihantar ke AI
+  const jambatan = useRef({ konteks: konteksEjenPenuh, sebab: sebabEjen });
+  useEffect(() => { jambatan.current = { konteks: konteksEjenPenuh, sebab: sebabEjen }; });
+  useEffect(() => {
+    if (!sedia) return;
+    window.PPDEjenPpk = {
+      ringkas: () => {
+        const { konteks: c, sebab } = jambatan.current;
+        return {
+          sedia: !!c, sebab: c ? "" : sebab ? `${sebab.tajuk}. ${sebab.teks}` : "Data analisis belum sedia.",
+          sektor: c?.sektor || [], versi: c?.versi ?? null, domain: c?.peraturan.domain.map((d) => d.nama) || [], jadual: jadual(),
+        };
+      },
+      jalankan: (nama, input) => {
+        const c = jambatan.current.konteks;
+        if (!c) return JSON.stringify({ ralat: "Analisis belum sedia." });
+        try { return JSON.stringify(jalankanAlat(nama, input, c)); } catch (e) { return JSON.stringify({ ralat: (e as Error).message }); }
+      },
+      bukaLatihan: (id) => { setTab("latihan"); setSunting({ id }); },
+    };
+    return () => { delete window.PPDEjenPpk; };
+  }, [sedia]);
 
   const sahkan = useCallback((p: Peraturan) => {
     if (k.status !== "sedia") return;
@@ -444,9 +464,6 @@ export function PpkApp() {
               {sedia && (
                 <div className="flex shrink-0 items-center gap-1.5">
                   <PilihPeranan className="hidden sm:inline-flex" label={superadmin ? "Superadmin" : adminPpk ? "Admin Analisis PPK" : "Pegawai PPD"} />
-                  <button type="button" data-ejen onClick={() => setEjen((v) => !v)} aria-expanded={ejen} className="inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg bg-[#1E40AF] px-2.5 text-sm font-semibold text-white hover:bg-[#1E3A8A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] sm:px-3.5">
-                    <Bot className="size-4" aria-hidden /> <span className="sr-only sm:not-sr-only">Tanya Ejen PPK</span>
-                  </button>
                   {adminPpk && !ringkas && <ButangPengumuman app="ppk" />}
                   {adminPpk && (
                     <button type="button" onClick={tukarRingkas} aria-pressed={ringkas} title={ringkas ? "Kembali ke paparan penuh Admin" : "Paparan ringkas (seperti pegawai biasa)"}
@@ -553,7 +570,6 @@ export function PpkApp() {
       </div>
       </LaciPembekal>
       <LaciProfil sasaran={laci} tutup={() => setLaci(null)} hasil={hasil} peraturan={peraturanPaparan} versi={versiSemasa} samar={samar} />
-      {sedia && ejen && <EjenPpk konteks={konteksEjenPenuh} sebab={sebabEjen} tutup={() => setEjen(false)} soalanAwal={soalanEjen} bukaLatihan={(id) => setSunting({ id })} />}
       {sedia && latihanSunting && <PenyuntingLatihan key={latihanSunting.id} salin={(x) => { simpanLatihan(x); setSunting({ id: x.id, langkah: 2 }); }} asal={latihanSunting} ctx={ctxLatihan} simpan={simpanLatihan} padam={padamLatihan} tutup={() => setSunting(null)} langkahAwal={sunting?.langkah} />}
       <Glosari buka={glosari} tutup={() => setGlosari(false)} />
     </div>
