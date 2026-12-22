@@ -10,6 +10,7 @@ import { semakKualiti } from "@/lib/ppk/kualiti";
 import { LaciPembekal, LaciProfil, type Sasaran } from "./laci";
 import { muatStorPortal, type PPDAuthApi, type PPDDataApi, type Pengguna } from "@/lib/portal/stor";
 import { ButangPengumuman } from "@/components/ui/butang-pengumuman";
+import { PilihPeranan } from "@/components/ui/pilih-peranan";
 import { analisis, hadkanSektor, skopkanData } from "@/lib/ppk/enjin";
 import { domainSektor, PERATURAN_LALAI, SEKTOR, type DataSet, type Peraturan, type SektorId, type SetId, type SumberSet } from "@/lib/ppk/jenis";
 import { skas541DariPortal, skas542DariPortal, spmDariPortal, type RekodSkas } from "@/lib/ppk/portal";
@@ -207,6 +208,15 @@ export function PpkApp() {
       sektor: SEKTOR.filter((s) => sektorSaya.includes(s.id)).map((s) => s.label),
     };
   }, [hasil, peraturanPaparan, kongsi.disahkan, dataSkop, namaSekolah, adminPpk, sektorSaya]);
+
+  // Sebab Ejen PPK tidak dapat digunakan: sebut syarat yang belum dipenuhi dan siapa yang perlu bertindak
+  const sebabEjen = !kongsi.disahkan
+    ? superadmin
+      ? { tajuk: "Peraturan JPN belum disahkan", teks: "Buka \u201cTetapan JPN\u201d di bahagian Persediaan, semak domain, pemberat dan ambang, kemudian sahkan. Ejen akan berfungsi selepas itu." }
+      : { tajuk: "Peraturan JPN belum disahkan", teks: "Ejen memerlukan peraturan analisis yang disahkan oleh Superadmin dalam \u201cTetapan JPN\u201d. Sila maklumkan kepada Superadmin portal." }
+    : tanpaSektor
+      ? { tajuk: "Sektor anda belum ditetapkan", teks: "Ejen hanya menjawab tentang sektor anda (Pembelajaran, Pembangunan Murid atau Strategik). Superadmin menetapkan sektor pegawai dalam \u201cTetapan JPN\u201d. Sila hubungi Superadmin atau Admin Analisis PPK." }
+      : null;
 
   /* ── Latihan Saya ── */
   const [sunting, setSunting] = useState<{ id: string; langkah?: number } | null>(null);
@@ -433,6 +443,7 @@ export function PpkApp() {
               </div>
               {sedia && (
                 <div className="flex shrink-0 items-center gap-1.5">
+                  <PilihPeranan className="hidden sm:inline-flex" label={superadmin ? "Superadmin" : adminPpk ? "Admin Analisis PPK" : "Pegawai PPD"} />
                   <button type="button" data-ejen onClick={() => setEjen((v) => !v)} aria-expanded={ejen} className="inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg bg-[#1E40AF] px-2.5 text-sm font-semibold text-white hover:bg-[#1E3A8A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] sm:px-3.5">
                     <Bot className="size-4" aria-hidden /> <span className="sr-only sm:not-sr-only">Tanya Ejen PPK</span>
                   </button>
@@ -542,7 +553,7 @@ export function PpkApp() {
       </div>
       </LaciPembekal>
       <LaciProfil sasaran={laci} tutup={() => setLaci(null)} hasil={hasil} peraturan={peraturanPaparan} versi={versiSemasa} samar={samar} />
-      {sedia && ejen && <EjenPpk konteks={konteksEjenPenuh} tutup={() => setEjen(false)} soalanAwal={soalanEjen} bukaLatihan={(id) => setSunting({ id })} />}
+      {sedia && ejen && <EjenPpk konteks={konteksEjenPenuh} sebab={sebabEjen} tutup={() => setEjen(false)} soalanAwal={soalanEjen} bukaLatihan={(id) => setSunting({ id })} />}
       {sedia && latihanSunting && <PenyuntingLatihan key={latihanSunting.id} salin={(x) => { simpanLatihan(x); setSunting({ id: x.id, langkah: 2 }); }} asal={latihanSunting} ctx={ctxLatihan} simpan={simpanLatihan} padam={padamLatihan} tutup={() => setSunting(null)} langkahAwal={sunting?.langkah} />}
       <Glosari buka={glosari} tutup={() => setGlosari(false)} />
     </div>

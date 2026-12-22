@@ -241,6 +241,28 @@ a.kpi:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .tg-due { flex-shrink: 0; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap;
   color: var(--tc); background: color-mix(in srgb, var(--tc) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--tc) 30%, var(--border)); }
 .tg-go { width: 18px; height: 18px; flex-shrink: 0; fill: none; stroke: var(--t3); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+#persediaan details > summary { list-style: none; cursor: pointer; }
+#persediaan details > summary::-webkit-details-marker { display: none; }
+.ps-ringkas { display: flex; align-items: center; gap: 12px; padding: 16px; font-size: 13.5px; color: var(--t2); }
+.ps-ringkas b { color: var(--t1); }
+.ps-ringkas svg { width: 22px; height: 22px; fill: none; stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.ps-ringkas .ps-lihat { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--navy); }
+details[open] .ps-ringkas { border-bottom: 1px solid var(--border); }
+.ps-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.ps-item:last-child { border-bottom: 0; }
+.ps-st { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; font-weight: 800; font-size: 14px; }
+.ps-st.ok { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--ok); }
+.ps-st.perlu { background: #fef0c7; color: #b54708; }
+.ps-st svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ps-body { flex: 1; min-width: 0; }
+.ps-app { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--t3); }
+.ps-t { font-size: 14px; font-weight: 700; color: var(--t1); line-height: 1.35; }
+.ps-d { font-size: 12.5px; color: var(--t2); margin-top: 1px; overflow-wrap: anywhere; }
+.ps-go { flex-shrink: 0; display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--navy); font: inherit; font-size: 12.5px; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; }
+.ps-go:hover { background: var(--surface-2); }
+.ps-go.utama { background: var(--navy); border-color: var(--navy); color: #fff; }
+.ps-go:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 560px) { .ps-item { flex-wrap: wrap; } .ps-go { margin-left: 44px; } }
 .tg-kosong { padding: 22px 16px; display: flex; align-items: center; gap: 12px; color: var(--t2); font-size: 13.5px; }
 .tg-kosong svg { width: 22px; height: 22px; fill: none; stroke: var(--ok); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .app-badge.perlu { color: var(--bc); }
@@ -477,6 +499,14 @@ a.notice { text-decoration: none; color: inherit; }
 .pmenu button.mi { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 16px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--t1); cursor: pointer; text-align: left; }
 .pmenu button.mi:hover { background: var(--surface-2); }
 .pmenu button.mi svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pmenu-lv { padding: 10px 12px 12px; border-bottom: 1px solid var(--border); display: grid; gap: 4px; }
+.pmenu-lv .lbl { font-size: 11px; font-weight: 700; color: var(--t3); text-transform: uppercase; letter-spacing: .05em; padding: 0 4px 4px; }
+.pmenu-lv button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--t1); cursor: pointer; text-align: left; }
+.pmenu-lv button:hover { background: var(--surface-2); }
+.pmenu-lv button[aria-checked="true"] { background: color-mix(in srgb, var(--lv) 10%, var(--surface)); color: var(--lv); cursor: default; }
+.pmenu-lv .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--lv); flex-shrink: 0; }
+.pmenu-lv small { display: block; font-size: 11px; font-weight: 500; color: var(--t3); }
+.pmenu-lv .aktif { margin-left: auto; font-size: 10.5px; font-weight: 700; }
 .pmenu button.mi.out { color: var(--red); border-top: 1px solid var(--border); }
 
 /* ── Urus pengguna ───────────────────────────────────── */
@@ -665,6 +695,15 @@ a.notice { text-decoration: none; color: inherit; }
         <span class="sec-meta" id="tugasan-meta"></span>
       </div>
       <div class="panel" id="tugasan-list" data-muncul></div>
+    </section>
+
+    <!-- Persediaan sistem (Admin & Superadmin): tetapan yang mesti dibuat supaya fungsi aplikasi berjalan -->
+    <section id="persediaan" hidden>
+      <div class="sec-head" data-muncul>
+        <h2 class="sec-title"><span class="sec-eyebrow">Untuk pentadbir</span>Persediaan Sistem</h2>
+        <span class="sec-meta" id="persediaan-meta"></span>
+      </div>
+      <div class="panel" id="persediaan-list" data-muncul></div>
     </section>
 
     <!-- Aplikasi -->
@@ -1402,6 +1441,70 @@ const APP_GAYA = { profil: ['Profil Saya', '#475467', 'users'], spm: ['Analitik 
 const TAHAP_WARNA = { merah: '#b42318', kuning: '#b54708', biru: '#13406e', abu: '#475467' };
 function bakiTeks(baki) { return baki > 1 ? `${baki} hari lagi` : baki === 1 ? 'Esok' : baki === 0 ? 'Hari ini' : `Lewat ${-baki} hari`; }
 
+// Senarai semak persediaan: setiap item menunjukkan sama ada tetapan aplikasi sudah dibuat, dan siapa perlu bertindak.
+// Superadmin melihat semua; Admin aplikasi melihat item aplikasinya sahaja.
+function senaraiPersediaan(u, lv) {
+  const sa = lv === 'superadmin';
+  const urus = app => sa || (lv === 'admin' && (u.roles || []).includes('admin_' + app));
+  const tahun = new Date().getFullYear();
+  const item = [];
+  if (sa) {
+    const tiada = ['skas', 'spm', 'efasiliti', 'ppk', 'pbppp'].filter(app => !A.users().some(x => (x.roles || []).includes('admin_' + app)));
+    item.push(tiada.length
+      ? { app: 'Portal', ok: false, t: 'Admin aplikasi belum dilantik', d: `Belum ada Admin untuk: ${tiada.map(a => A.APPS[a].label).join(', ')}. Superadmin terpaksa mengurus semuanya sendiri.`, aksi: 'Urus Pengguna', fn: 'openUrusPengguna()' }
+      : { app: 'Portal', ok: true, t: 'Admin aplikasi dilantik', d: 'Setiap aplikasi mempunyai sekurang-kurangnya seorang Admin.' });
+  }
+  if (urus('spm')) {
+    const pe = PPDData.PEPERIKSAAN_SEMASA, st = PPDData.tempohPeperiksaan ? PPDData.tempohPeperiksaan() : 'buka';
+    const tarikh = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    item.push(st === 'tamat'
+      ? { app: 'Analitik SPM', ok: false, t: 'Tiada tempoh pengisian markah aktif', d: `Tempoh ${pe.label} sudah tamat. Tekan butang "Peperiksaan" dalam Analitik SPM untuk menetapkan peperiksaan seterusnya.`, aksi: 'Tetapkan', url: A.APPS.spm.url }
+      : { app: 'Analitik SPM', ok: true, t: st === 'belum' ? `${pe.label} dijadualkan` : `Pengisian ${pe.label} dibuka`, d: st === 'belum' ? `Pengisian dibuka ${tarikh(pe.buka)}.` : `Tarikh akhir ${tarikh(pe.tarikhAkhir)}.` });
+  }
+  if (urus('skas')) {
+    const t = PPDData.skas.tetapan(), th = Number(t.tahunPenilaian) || tahun;
+    const pd = t.panduanAktif ? PPDData.skas.panduan().find(p => p.id === t.panduanAktif) : null;
+    item.push(th < tahun
+      ? { app: 'SK@S', ok: false, t: `Tahun penilaian masih ${th}`, d: `Guru merekod pencapaian bagi tahun ${th}. Kemas kini dalam menu "Panduan & Tahun" SK@S.`, aksi: 'Kemas kini', url: A.APPS.skas.url }
+      : { app: 'SK@S', ok: true, t: `Tahun penilaian ${th}`, d: `Panduan: ${pd ? A.esc(pd.nama) : 'peraturan terbina dalam (Panduan SKPM 2026)'}.` });
+  }
+  if (sa || urus('ppk')) {
+    const sah = (bacaLS('ppd_ppk_peraturan') || {}).disahkan;
+    item.push(sah
+      ? { app: 'Analisis PPK', ok: true, t: 'Peraturan JPN disahkan', d: 'Analisis keperluan latihan dan Ejen PPK berfungsi.' }
+      : { app: 'Analisis PPK', ok: false, t: 'Peraturan JPN belum disahkan', d: sa ? 'Analisis keperluan latihan dan Ejen PPK belum berfungsi. Sahkan dalam "Tetapan JPN".' : 'Analisis keperluan latihan dan Ejen PPK belum berfungsi. Superadmin perlu mengesahkannya dalam "Tetapan JPN".', aksi: sa ? 'Sahkan' : '', url: A.APPS.ppk.url });
+    const skop = bacaLS('ppd_ppk_skop') || {};
+    const tanpa = A.users().filter(x => pegawaiPejabat(x) && A.aksesApp(x, 'ppk') && !(x.roles || []).some(r => r === 'superadmin' || r.startsWith('admin_')) && !((skop[x.id] || {}).sektor || []).length);
+    item.push(tanpa.length
+      ? { app: 'Analisis PPK', ok: false, t: `${tanpa.length} pegawai PPD belum ditetapkan sektor`, d: sa ? 'Pegawai tanpa sektor tidak dapat melihat analisis atau menggunakan Ejen PPK. Tetapkan dalam "Tetapan JPN".' : 'Pegawai tanpa sektor tidak dapat melihat analisis. Superadmin menetapkannya dalam "Tetapan JPN".', aksi: sa ? 'Tetapkan' : '', url: A.APPS.ppk.url }
+      : { app: 'Analisis PPK', ok: true, t: 'Sektor pegawai ditetapkan', d: 'Semua pegawai PPD mempunyai sektor.' });
+  }
+  if (urus('pbppp')) {
+    const tk = ((bacaLS('ppd_pbppp_tetapan') || {}).takwim || {})[String(tahun)] || {};
+    const isi = FASA_PBPPP.filter(f => tk[f.id]).length;
+    item.push(isi === FASA_PBPPP.length
+      ? { app: 'MyKeberhasilan PBPPP', ok: true, t: `Takwim PBPPP ${tahun} ditetapkan`, d: 'Tarikh keempat-empat fasa dipaparkan kepada pegawai.' }
+      : { app: 'MyKeberhasilan PBPPP', ok: false, t: isi ? `Takwim PBPPP ${tahun} belum lengkap (${isi}/4 fasa)` : `Takwim PBPPP ${tahun} belum ditetapkan`, d: 'Tetapkan dalam panel "Pengurusan PBPPP PPD Dalat" supaya pegawai tahu tarikh setiap fasa.', aksi: 'Tetapkan', url: A.APPS.pbppp.url });
+  }
+  return item;
+}
+function renderPersediaan(u, lv) {
+  const sec = document.getElementById('persediaan');
+  const item = lv === 'admin' || lv === 'superadmin' ? senaraiPersediaan(u, lv) : [];
+  sec.hidden = !item.length;
+  if (sec.hidden) return;
+  const perlu = item.filter(x => !x.ok).sort((a, b) => !!b.aksi - !!a.aksi), ok = item.filter(x => x.ok);
+  document.getElementById('persediaan-meta').textContent = perlu.length ? `${perlu.length} perkara perlu ditetapkan` : 'Semua lengkap';
+  const TICK = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+  const baris = x => `<div class="ps-item">
+      <span class="ps-st ${x.ok ? 'ok' : 'perlu'}" aria-label="${x.ok ? 'Lengkap' : 'Perlu tindakan'}">${x.ok ? TICK : '!'}</span>
+      <span class="ps-body"><span class="ps-app" style="display:block">${x.app}</span><span class="ps-t" style="display:block">${x.t}</span><span class="ps-d" style="display:block">${x.d}</span></span>
+      ${x.ok || !x.aksi ? '' : x.fn ? `<button type="button" class="ps-go utama" onclick="${x.fn}">${x.aksi}</button>` : `<a class="ps-go utama" href="${A.esc(x.url)}">${x.aksi}</a>`}
+    </div>`;
+  document.getElementById('persediaan-list').innerHTML = perlu.map(baris).join('')
+    + (ok.length ? `<details${perlu.length ? '' : ''}><summary class="ps-ringkas">${TICK}<span><b>${ok.length} tetapan lengkap</b>${perlu.length ? '' : '. Semua fungsi aplikasi sedia digunakan.'}</span><span class="ps-lihat">Lihat</span></summary>${ok.map(baris).join('')}</details>` : '');
+}
+
 function renderTugasan(u, lv) {
   const sec = document.getElementById('tugasan');
   sec.hidden = lv !== 'pengguna';
@@ -1437,6 +1540,7 @@ function updateUI() {
   const lv = activeLevel();
   renderKPI(u, lv);
   renderTugasan(u, lv);
+  renderPersediaan(u, lv);
   renderLencana(u, lv);
   const av = document.getElementById('profile-av');
   av.textContent = A.initials(u.nama);
@@ -1553,13 +1657,23 @@ function toggleProfileMenu() {
         <div style="font-size:12px;color:var(--t3);overflow-wrap:anywhere">${A.esc(u.emel)}</div>
       </div>
     </div>
-    <div class="pmenu-roles"><span class="lbl">Peranan diberi</span>${chips}</div>
+    ${A.levelsFor(u).length > 1 ? `<div class="pmenu-lv" role="radiogroup" aria-label="Tukar peranan aktif"><span class="lbl">Tukar peranan</span>${A.levelsFor(u).map(l => {
+      const apps = A.rolesAtLevel(u, l).map(r => A.ROLES[r].app).filter(Boolean).map(a => A.APPS[a].label);
+      return `<button type="button" role="radio" aria-checked="${l === lv}" data-lv="${l}" style="--lv:${A.LEVELS[l].color}"><span class="dot"></span><span>${A.LEVELS[l].label}${apps.length ? `<small>${A.esc(apps.join(', '))}</small>` : ''}</span>${l === lv ? '<span class="aktif">Aktif</span>' : ''}</button>`;
+    }).join('')}</div>` : `<div class="pmenu-roles"><span class="lbl">Peranan diberi</span>${chips}</div>`}
     <button class="mi" role="menuitem" onclick="closeProfileMenu();bukaProfilSaya()"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil Saya${PPDProfil.lengkap(PPDData.skas.profil(u.id)) ? '' : '<span class="mi-perlu">Lengkapkan</span>'}</button>
     ${bolehUrusPengguna(lv) ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();openUrusPengguna()">${ICON_USERS}${lv === 'superadmin' ? 'Urus Pengguna &amp; Peranan' : 'Urus Peranan Pentadbir Sekolah'}</button>` : ''}
     <button class="mi" role="menuitem" onclick="closeProfileMenu();mulaLawatanPortal(true)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Tunjukkan panduan</button>
     ${window.PPDPwa && !PPDPwa.dipasang() && (PPDPwa.bolehPasang() || PPDPwa.ios()) ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();pasangAplikasi()"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="7" x2="12" y2="14"/><polyline points="9 11 12 14 15 11"/></svg>Pasang aplikasi</button>` : ''}
     <button class="mi out" role="menuitem" onclick="A.logout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log keluar</button>`;
   document.querySelector('.masthead-top').appendChild(m);
+  m.querySelectorAll('.pmenu-lv button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.lv === activeLevel()) return;
+    closeProfileMenu();
+    A.setLevel(b.dataset.lv);
+    updateUI();
+    toast(`Kini menggunakan peranan ${A.LEVELS[b.dataset.lv].label}`);
+  }));
   document.getElementById('profile-chip').setAttribute('aria-expanded', 'true');
 }
 document.addEventListener('click', e => {

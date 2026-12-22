@@ -18,6 +18,8 @@
 <script src="assets/ppd-umum.js"></script>
 <script src="assets/ppd-lawatan.js"></script>
 <script src="assets/skas-pps.js"></script>
+<script src="assets/ppd-pembantu.js" defer></script>
+<script src="assets/ppd-peranan.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script src="assets/ppd-carta.js" defer></script>
 <script src="assets/ppd-roles.js" data-app="skas" defer></script>
@@ -104,6 +106,7 @@ html,body{height:100%;font-family:var(--b);font-size:14px;line-height:1.5;backgr
 .av{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;flex-shrink:0;border:2px solid rgba(255,255,255,.3)}
 .sb-uname{font-size:11.5px;font-weight:700;color:#fff}
 .sb-urole{font-size:10.5px;color:rgba(255,255,255,.45)}
+.sb-tukar{margin-top:5px;padding:3px 9px;border:1px solid rgba(255,255,255,.25);border-radius:99px;background:rgba(255,255,255,.08);color:#f3d68a;font:600 11px/1.3 inherit;cursor:pointer}.sb-tukar:hover{background:rgba(255,255,255,.16)}.sb-tukar:focus-visible{outline:2px solid #c8962a;outline-offset:2px}
 .sb-ppd{font-size:11px;font-weight:600;color:#e5c066;margin-top:1px;letter-spacing:.3px}
 
 /* demo role switcher */
@@ -924,7 +927,8 @@ function sidebar() {
     </div>
     <div class="sb-footer">
       <div class="av">${PPDAuth.esc(PPDAuth.initials(ME.nama))}</div>
-      <div><div class="sb-uname">${PPDAuth.esc(ME.nama)}</div><div class="sb-urole">${PPDAuth.LEVELS[ME_LV].label} · ${PPDAuth.esc(ME.org)}</div></div>
+      <div style="min-width:0"><div class="sb-uname">${PPDAuth.esc(ME.nama)}</div><div class="sb-urole">${PPDAuth.LEVELS[ME_LV].label} · ${PPDAuth.esc(ME.org)}</div>
+        ${PPDAuth.levelsFor(ME).length > 1 ? `<button type="button" class="sb-tukar" aria-haspopup="true" aria-expanded="false" onclick="window.PPDPeranan && PPDPeranan.buka(this)">Tukar peranan ▾</button>` : ''}</div>
     </div>
   </aside>`;
 }

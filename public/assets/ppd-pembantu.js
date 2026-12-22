@@ -1,6 +1,8 @@
 /* Pembantu AI Portal PPD Dalat: butang terapung + panel perbualan.
    Soalan dihantar ke /api/ai/pembantu; AI membaca data portal melalui alat di pelayan (mengikut skop peranan pengguna).
-   Tindakan yang dicadangkan AI (peringatan pengisian markah) hanya dilaksanakan selepas pengguna menekan "Hantar". */
+   Tindakan yang dicadangkan AI (peringatan pengisian markah) hanya dilaksanakan selepas pengguna menekan "Hantar".
+   Pembantu juga membimbing penggunaan setiap aplikasi (panduan langkah demi langkah mengikut peranan) dan boleh
+   memaparkan butang pautan ke halaman berkaitan. Ia tidak berkongsi maklumat sensitif (ditapis juga di pelayan). */
 (function () {
   // Peranan aktif (pelayan hanya menggunakannya untuk MENGECILKAN skop data, bukan membesarkan)
   const tahapAktif = () => { try { const x = window.PPDAuth && PPDAuth.session(); return x ? x.level : undefined; } catch { return undefined; } };
@@ -8,7 +10,7 @@
   const esc = PPDAuth.esc;
   const css = document.createElement('style');
   css.textContent = `
-.pb-btn{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:900;display:inline-flex;align-items:center;gap:9px;height:50px;padding:0 18px 0 14px;border:0;border-radius:999px;cursor:pointer;color:#fff;font:700 13.5px/1 'Public Sans',system-ui,sans-serif;background:linear-gradient(135deg,#13406e,#0b2a4a);box-shadow:0 10px 28px rgba(7,28,51,.35),inset 0 0 0 1px rgba(229,192,102,.55);transition:transform .18s}
+.pb-btn{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:65;display:inline-flex;align-items:center;gap:9px;height:50px;padding:0 18px 0 14px;border:0;border-radius:999px;cursor:pointer;color:#fff;font:700 13.5px/1 'Public Sans',system-ui,sans-serif;background:linear-gradient(135deg,#13406e,#0b2a4a);box-shadow:0 10px 28px rgba(7,28,51,.35),inset 0 0 0 1px rgba(229,192,102,.55);transition:transform .18s}
 .pb-btn:hover{transform:translateY(-2px)}
 .pb-btn:focus-visible,.pb-x:focus-visible,.pb-hantar:focus-visible{outline:3px solid #c8962a;outline-offset:2px}
 .pb-btn svg{width:20px;height:20px;fill:none;stroke:#f3d68a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -27,6 +29,9 @@
 .pb-cadang b{display:block;margin-bottom:6px}.pb-cadang ul{margin:0 0 10px 18px;padding:0}.pb-cadang li{margin:2px 0}
 .pb-cadang button{border:0;border-radius:8px;padding:8px 14px;font:700 12.5px/1 inherit;cursor:pointer;margin-right:8px}
 .pb-ya{background:#0b2a4a;color:#fff}.pb-tak{background:#fff;color:#475467;box-shadow:inset 0 0 0 1px #dde3eb}
+.pb-pautan{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px}
+.pb-pautan a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:#0b2a4a;color:#fff;border-radius:999px;padding:8px 14px;font:700 12.5px/1.2 inherit}
+.pb-pautan a:hover{background:#13406e}.pb-pautan a:focus-visible{outline:3px solid #c8962a;outline-offset:2px}
 .pb-cth{display:flex;flex-wrap:wrap;gap:6px}
 .pb-cth button{border:1px solid #dde3eb;background:#fff;border-radius:999px;padding:7px 12px;font:600 12.5px/1.2 inherit;color:#13406e;cursor:pointer;text-align:left}
 .pb-cth button:hover{border-color:#13406e;background:#e6eef7}
@@ -35,8 +40,20 @@
 .pb-borang textarea:focus{outline:2px solid #c8962a;border-color:#c8962a}
 .pb-hantar{width:46px;border:0;border-radius:12px;background:#0b2a4a;color:#fff;cursor:pointer}.pb-hantar:disabled{opacity:.5;cursor:default}
 .pb-hantar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pb-lampir{width:44px;border:1px solid #dde3eb;border-radius:12px;background:#fff;color:#13406e;cursor:pointer;display:grid;place-items:center}
+.pb-lampir:hover{background:#e6eef7}.pb-lampir:focus-visible{outline:3px solid #c8962a;outline-offset:2px}
+.pb-lampir svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pb-pratonton{display:flex;align-items:center;gap:10px;padding:10px 12px 0;background:#fff}
+.pb-pratonton img{height:56px;max-width:120px;object-fit:cover;border-radius:8px;border:1px solid #dde3eb}
+.pb-pratonton span{flex:1;font-size:12px;color:#475467}
+.pb-pratonton button{border:0;background:#f2f4f7;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px;color:#475467}
+.pb-m.saya img{display:block;max-width:100%;max-height:160px;border-radius:8px;margin-bottom:6px}
+.pb-panel.seret{outline:3px dashed #c8962a;outline-offset:-6px}
 .pb-nota{font-size:11px;color:#6b7686;padding:0 14px 10px;background:#fff}
 @media (max-width:560px){.pb-btn span{display:none}.pb-btn{width:50px;padding:0;justify-content:center}}
+/* Modal aplikasi berada di atas butang; panel Ejen PPK mempunyai pembantunya sendiri */
+body:has(aside[aria-label="Ejen PPK"]) .pb-btn{display:none}
+@media print{.pb-btn,.pb-panel{display:none!important}}
 @media (prefers-reduced-motion:reduce){.pb-btn{transition:none}.pb-btn:hover{transform:none}}`;
   document.head.appendChild(css);
 
@@ -47,9 +64,58 @@
   btn.setAttribute('aria-label', 'Buka Pembantu AI');
   document.body.appendChild(btn);
 
-  let panel = null, sibuk = false;
+  let panel = null, sibuk = false, gambar = null; // gambar: { media_type, data, url }
+  // Kecilkan tangkapan skrin (sisi terpanjang 1600px, JPEG) supaya cepat dihantar; tiada apa disimpan
+  function sediaGambar(fail) {
+    return new Promise((ok, gagal) => {
+      if (!fail || !/^image\//.test(fail.type)) return gagal(new Error('Hanya fail gambar (PNG atau JPEG) diterima.'));
+      if (fail.size > 15 * 1024 * 1024) return gagal(new Error('Gambar terlalu besar (maksimum 15 MB).'));
+      const url = URL.createObjectURL(fail), img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        const durl = c.toDataURL('image/jpeg', 0.85);
+        ok({ media_type: 'image/jpeg', data: durl.split(',')[1], url: durl });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); gagal(new Error('Gambar tidak dapat dibaca.')); };
+      img.src = url;
+    });
+  }
+  async function lampir(fail) {
+    try { gambar = await sediaGambar(fail); paparPratonton(); panel.querySelector('textarea').focus(); }
+    catch (e) { tambah(esc(e.message), 'pb-m ralat'); }
+  }
+  function paparPratonton() {
+    let p = panel.querySelector('.pb-pratonton');
+    if (!gambar) { if (p) p.remove(); return; }
+    if (!p) { p = document.createElement('div'); p.className = 'pb-pratonton'; panel.querySelector('.pb-borang').before(p); }
+    p.innerHTML = `<img src="${gambar.url}" alt="Tangkapan skrin dilampirkan"><span>Tangkapan skrin dilampirkan. Taip soalan anda atau terus hantar.</span><button type="button" aria-label="Buang gambar">×</button>`;
+    p.querySelector('button').onclick = () => { gambar = null; paparPratonton(); };
+  }
   const perbualan = []; // {role, content}
-  const CONTOH = ['Kelas mana yang belum lengkap isi markah Percubaan?', 'Ringkaskan prestasi SPM setiap sekolah', 'Arah dari SK Sg Rasau ke PPD Dalat','Aduan fasiliti mana yang paling lama terbuka?', 'Sediakan draf laporan ringkas untuk mesyuarat minggu ini'];
+  // Contoh soalan mengikut jenis pengguna: pegawai PPD, admin, atau guru/sekolah
+  // Soalan khusus aplikasi yang sedang dibuka didahulukan
+  const CONTOH_APP = [
+    [/^\/skas/, ['Cara rekod pencapaian dengan Semak Pencapaian', 'Apa beza 5.4.1 dan 5.4.2?']],
+    [/^\/spm/, ['Bagaimana nak isi markah murid?', 'Cara muat naik markah guna Excel']],
+    [/^\/e-fasiliti/, ['Bagaimana nak lapor kerosakan fasiliti?', 'Cara sahkan kerja pembaikan siap']],
+    [/^\/ppk/, ['Cara rancang latihan dalam Latihan Saya', 'Kenapa latihan saya dipulangkan?']],
+    [/^\/laporan/, ['Cara cetak atau simpan laporan PDF']],
+  ];
+  function contoh() {
+    const app = (CONTOH_APP.find(([re]) => re.test(location.pathname)) || [, []])[1];
+    return [...new Set([...app, ...contohPeranan()])].slice(0, 5);
+  }
+  function contohPeranan() {
+    const u = PPDAuth.session(), lv = tahapAktif();
+    const org = u && PPDAuth.orgByKod ? (PPDAuth.orgByKod(u.kodSekolah) || {}) : {};
+    if (lv === 'pengguna' && org.jenis === 'Pejabat') return ['Bagaimana nak mula isi borang MyKeberhasilan PBPPP?', 'Siapa PYD seliaan saya dan apa yang perlu saya buat?', 'Cara rekod latihan dalam Analisis PPK', 'Bagaimana nak lapor kerosakan fasiliti?', 'Arah dari PPD Dalat ke SMK Dalat'];
+    if (lv === 'superadmin' || lv === 'admin') return ['Kelas mana yang belum lengkap isi markah?', 'Bagaimana nak buat pengumuman untuk semua pengguna?', 'Cara tetapkan peperiksaan dan tempoh pengisian markah SPM', 'Aduan fasiliti mana yang paling lama terbuka?', 'Sediakan draf laporan ringkas untuk mesyuarat minggu ini'];
+    return ['Bagaimana nak isi markah murid?', 'Cara rekod pencapaian dalam SK@S', 'Bagaimana nak lapor kerosakan fasiliti?', 'Cara lengkapkan Profil Saya', 'Apa tugasan yang belum saya siapkan?'];
+  }
 
   function tambah(html, kelas) {
     const log = panel.querySelector('.pb-log');
@@ -89,16 +155,20 @@
   }
   async function hantar(teks) {
     teks = teks.trim();
+    const g = gambar;
+    if (g && !teks) teks = 'Terangkan bahagian dalam tangkapan skrin ini dan apa yang perlu saya buat.';
     if (!teks || sibuk) return;
     sibuk = true;
     const cth = panel.querySelector('.pb-cth'); if (cth) cth.remove();
     const ta = panel.querySelector('textarea'), bh = panel.querySelector('.pb-hantar');
     ta.value = ''; bh.disabled = true;
-    perbualan.push({ role: 'user', content: teks });
-    tambah(esc(teks), 'pb-m saya');
-    const f = tambah('Pembantu sedang menyemak data…', 'pb-fikir');
+    // Sejarah perbualan hanya menyimpan teks; gambar dihantar sekali bersama soalan ini
+    perbualan.push({ role: 'user', content: g ? `${teks}\n[Tangkapan skrin dilampirkan]` : teks });
+    tambah((g ? `<img src="${g.url}" alt="Tangkapan skrin">` : '') + esc(teks), 'pb-m saya');
+    gambar = null; paparPratonton();
+    const f = tambah(g ? 'Pembantu sedang membaca tangkapan skrin…' : 'Pembantu sedang menyemak data…', 'pb-fikir');
     try {
-      const res = await fetch('/api/ai/pembantu', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mesej: perbualan, tahap: tahapAktif() }) });
+      const res = await fetch('/api/ai/pembantu', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mesej: perbualan, tahap: tahapAktif(), halaman: location.pathname + location.hash, gambar: g ? { media_type: g.media_type, data: g.data } : undefined }) });
       const j = await res.json().catch(() => ({}));
       f.remove();
       if (!res.ok) throw new Error(j.ralat || 'Pembantu tidak dapat dihubungi.');
@@ -107,10 +177,13 @@
       const cad = j.cadangan || [];
       const arah = cad.find(c => c.jenis === 'arah');
       const ingat = cad.filter(c => c.jenis === 'peringatan_markah');
+      const pautan = cad.filter(c => c.jenis === 'pautan' && /^\/(?!\/)/.test(c.url));
+      if (pautan.length) tambah(pautan.map(c => `<a href="${esc(c.url)}">${esc(c.label)} →</a>`).join(''), 'pb-pautan');
       if (ingat.length) paparCadangan(ingat);
       if (arah) bukaArah(arah);
     } catch (e) {
       f.remove(); perbualan.pop();
+      if (g) { gambar = g; paparPratonton(); } // kekalkan gambar supaya boleh cuba semula
       tambah(esc(e.message || 'Ralat tidak dijangka.'), 'pb-m ralat');
     }
     sibuk = false; bh.disabled = false; ta.focus();
@@ -120,15 +193,16 @@
     panel = document.createElement('div');
     panel.className = 'pb-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Pembantu AI');
     panel.innerHTML = `<div class="pb-kepala">${IKON.replace('<svg', '<svg style="width:22px;height:22px;fill:none;stroke:#f3d68a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"')}
-        <div><b>Pembantu Portal</b><small>Menjawab daripada data portal mengikut peranan anda</small></div>
+        <div><b>Pembantu Portal</b><small>Bimbingan penggunaan dan data portal mengikut peranan anda</small></div>
         <button type="button" class="pb-x" aria-label="Tutup pembantu">×</button></div>
       <div class="pb-log" aria-live="polite">
-        <div class="pb-m ai">Saya boleh menyemak pengisian markah, prestasi SPM, rekod SK@S dan aduan fasiliti, menyediakan draf ringkasan, serta menunjukkan arah ke sekolah di peta. Apa yang anda ingin tahu?</div>
-        <div class="pb-cth">${CONTOH.map(c => `<button type="button">${esc(c)}</button>`).join('')}</div>
+        <div class="pb-m ai">Saya boleh membimbing anda menggunakan setiap aplikasi portal langkah demi langkah, menyemak data dalam skop peranan anda, menyediakan draf ringkasan, dan menunjukkan arah ke sekolah. Keliru tentang sesuatu bahagian? Ambil tangkapan skrin (Win+Shift+S), tampal di sini dengan Ctrl+V, dan tanya.</div>
+        <div class="pb-cth">${contoh().map(c => `<button type="button">${esc(c)}</button>`).join('')}</div>
       </div>
-      <form class="pb-borang"><textarea rows="1" placeholder="Taip soalan anda…" aria-label="Soalan kepada pembantu"></textarea>
+      <form class="pb-borang"><button type="button" class="pb-lampir" aria-label="Lampirkan tangkapan skrin" title="Lampirkan tangkapan skrin (atau tampal dengan Ctrl+V)"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></button><input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <textarea rows="1" placeholder="Taip soalan atau tampal gambar…" aria-label="Soalan kepada pembantu"></textarea>
         <button class="pb-hantar" type="submit" aria-label="Hantar soalan"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></button></form>
-      <div class="pb-nota">Jawapan dijana oleh AI dan mungkin tersilap. Semak angka penting dalam aplikasi berkenaan.</div>`;
+      <div class="pb-nota">Jawapan dijana oleh AI dan mungkin tersilap. Jangan taip No. KP atau kata laluan; elakkan maklumat peribadi dalam tangkapan skrin.</div>`;
     document.body.appendChild(panel);
     btn.hidden = true;
     const ta = panel.querySelector('textarea');
@@ -136,6 +210,21 @@
     panel.querySelector('form').onsubmit = e => { e.preventDefault(); hantar(ta.value); };
     ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); hantar(ta.value); } else if (e.key === 'Escape') tutup(); };
     panel.querySelectorAll('.pb-cth button').forEach(b => { b.onclick = () => hantar(b.textContent); });
+    // Lampirkan tangkapan skrin: butang, tampal (Ctrl+V) atau seret ke panel
+    const fi = panel.querySelector('input[type=file]');
+    panel.querySelector('.pb-lampir').onclick = () => fi.click();
+    fi.onchange = () => { if (fi.files[0]) lampir(fi.files[0]); fi.value = ''; };
+    ta.addEventListener('paste', e => {
+      const f = [...(e.clipboardData?.files || [])].find(x => /^image\//.test(x.type));
+      if (f) { e.preventDefault(); lampir(f); }
+    });
+    panel.addEventListener('dragover', e => { if ([...e.dataTransfer.types].includes('Files')) { e.preventDefault(); panel.classList.add('seret'); } });
+    panel.addEventListener('dragleave', e => { if (!panel.contains(e.relatedTarget)) panel.classList.remove('seret'); });
+    panel.addEventListener('drop', e => {
+      panel.classList.remove('seret');
+      const f = [...(e.dataTransfer?.files || [])].find(x => /^image\//.test(x.type));
+      if (f) { e.preventDefault(); lampir(f); }
+    });
     ta.focus();
   }
   function tutup() { if (panel) panel.hidden = true; btn.hidden = false; btn.focus(); }

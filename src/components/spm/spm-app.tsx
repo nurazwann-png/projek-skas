@@ -4,6 +4,7 @@
 // Menggantikan public/spm-analytics.html: paparan Admin PPD, Pentadbir Sekolah dan Guru.
 import { CheckCircle2, LineChart as IkonCarta } from "lucide-react";
 import { ButangPengumuman } from "@/components/ui/butang-pengumuman";
+import { PilihPeranan } from "@/components/ui/pilih-peranan";
 import { ButangTetapanPeperiksaan } from "./tetapan-peperiksaan";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SkopCartaKonteks } from "@/components/tremor/charts";
@@ -136,7 +137,7 @@ export function SpmApp() {
           </div>
           {sedia && (
             <div className="flex items-center gap-2.5 text-sm">
-              <span className="rounded-full bg-[#13406e]/10 px-2.5 py-1 text-xs font-semibold text-[#13406e]">{k.sesi.level === "superadmin" ? "Superadmin" : admin ? "Admin SPM" : k.peranan === "school_admin" ? "Pentadbir Sekolah" : "Guru"}</span>
+              <PilihPeranan label={k.sesi.level === "superadmin" ? "Superadmin" : admin ? "Admin SPM" : k.peranan === "school_admin" ? "Pentadbir Sekolah" : "Guru"} />
               <span className="hidden text-gray-600 sm:inline">{k.pengguna.nama}</span>
               {admin && <ButangTetapanPeperiksaan data={k.data} pengguna={k.pengguna} selepas={(m) => { setVersi((v) => v + 1); setToast(m); }} />}
               {admin && <ButangPengumuman app="spm" />}

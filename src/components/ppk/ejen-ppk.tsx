@@ -38,7 +38,7 @@ function Teks({ teks }: { teks: string }) {
   );
 }
 
-export function EjenPpk({ konteks, tutup, soalanAwal, bukaLatihan }: { konteks: KonteksEjen | null; tutup: () => void; soalanAwal?: { teks: string; n: number } | null; bukaLatihan?: (id: string) => void }) {
+export function EjenPpk({ konteks, sebab, tutup, soalanAwal, bukaLatihan }: { konteks: KonteksEjen | null; sebab?: { tajuk: string; teks: string } | null; tutup: () => void; soalanAwal?: { teks: string; n: number } | null; bukaLatihan?: (id: string) => void }) {
   const [sejarah, setSejarah] = useState<Mesej[]>([]);
   const [giliran, setGiliran] = useState<Giliran[]>([]);
   const [soalan, setSoalan] = useState("");
@@ -116,7 +116,12 @@ export function EjenPpk({ konteks, tutup, soalanAwal, bukaLatihan }: { konteks: 
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 text-sm">
-        {!konteks && <Callout variant="warning">Ejen memerlukan peraturan yang disahkan dan sektor yang ditetapkan.</Callout>}
+        {!konteks && (
+          <Callout variant="warning">
+            <b className="block">{sebab?.tajuk || "Ejen PPK belum boleh digunakan"}</b>
+            {sebab?.teks || "Data analisis untuk sektor anda belum tersedia. Hubungi Admin Analisis PPK."}
+          </Callout>
+        )}
         {konteks && !giliran.length && (
           <div className="space-y-3">
             <p className="text-gray-600">Ejen menjawab soalan tentang keperluan latihan dalam sektor anda. Ia hanya menerima <b>agregat</b> (bilangan dan peratus) yang dikira di pelayar ini; tiada nama atau ID guru dihantar.</p>

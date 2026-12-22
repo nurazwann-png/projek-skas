@@ -4,6 +4,7 @@
 // Dipindahkan daripada public/e-fasiliti.html; stor (localStorage melalui assets/ppd-data.js) kekal dikongsi dengan aplikasi HTML.
 import { CheckCircle2, CircleAlert, School, Wrench } from "lucide-react";
 import { ButangPengumuman } from "@/components/ui/butang-pengumuman";
+import { PilihPeranan } from "@/components/ui/pilih-peranan";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { TabNavigation } from "@/components/tremor/ui";
@@ -207,7 +208,7 @@ export function EfasilitiApp() {
             </div>
             {sedia && (
               <div className="flex min-w-0 items-center gap-2.5 text-sm">
-                <span className="shrink-0 rounded-full bg-[#13406e]/10 px-2.5 py-1 text-xs font-semibold text-[#13406e]">{k.sesi.level === "superadmin" ? "Superadmin" : LABEL_PERANAN[k.peranan]}</span>
+                <PilihPeranan className="shrink-0" label={k.sesi.level === "superadmin" ? "Superadmin" : LABEL_PERANAN[k.peranan]} />
                 {admin ? (
                   <span className="hidden truncate text-gray-600 sm:inline">{k.pengguna.nama}</span>
                 ) : (

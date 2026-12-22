@@ -5,6 +5,7 @@
 import { Download, FileText, Printer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Callout, Card, Metrik, TabNavigation, Table, TableRoot, TajukBahagian, Td, Th } from "@/components/tremor/ui";
+import { PilihPeranan } from "@/components/ui/pilih-peranan";
 import { muatStorPortal, type PPDAuthApi, type PPDDataApi, type Pengguna, type Sesi } from "@/lib/portal/stor";
 import { analisisDaerah, fmtGps } from "@/lib/spm/analitik";
 
@@ -172,7 +173,12 @@ export function LaporanApp() {
               <p className="truncate text-xs text-gray-500">Sedia cetak dan muat turun · {skop}</p>
             </div>
           </div>
-          {sedia && <span className="hidden text-sm text-gray-600 sm:inline">{k.pengguna.nama}</span>}
+          {sedia && (
+            <div className="flex items-center gap-2.5">
+              <PilihPeranan label={k.sesi.level === "superadmin" ? "Superadmin" : k.sesi.level === "admin" ? "Admin" : "Pentadbir Sekolah"} />
+              <span className="hidden text-sm text-gray-600 sm:inline">{k.pengguna.nama}</span>
+            </div>
+          )}
         </div>
         <div className="mx-auto mt-2 max-w-7xl px-4 sm:px-6">
           <TabNavigation tab={[...TAB]} aktif={tab} pilih={pilih} label="Jenis laporan" />

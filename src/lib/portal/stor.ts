@@ -151,5 +151,7 @@ export async function muatStorPortal(): Promise<{ auth: PPDAuthApi; data: PPDDat
   if (!window.PPDAuth) await muatSkrip("/assets/ppd-auth.js");
   if (!window.PPDData) await muatSkrip("/assets/ppd-data.js");
   if (!window.PPDAuth || !window.PPDData) throw new Error("Stor portal tidak tersedia");
+  // Butang "Tanya Pembantu" dalam setiap aplikasi (tidak menghalang aplikasi jika gagal dimuat)
+  muatSkrip("/assets/ppd-pembantu.js").catch(() => {});
   return { auth: window.PPDAuth, data: window.PPDData };
 }
