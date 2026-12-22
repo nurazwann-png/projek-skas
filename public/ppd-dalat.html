@@ -522,6 +522,12 @@ a.notice { text-decoration: none; color: inherit; }
 .upg-av { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700; flex-shrink: 0; }
 .upg-n { font-size: 14px; font-weight: 700; color: var(--t1); }
 .upg-e { font-size: 12px; color: var(--t3); overflow-wrap: anywhere; }
+.upg-aktif { font-size: 11.5px; color: var(--t3); margin-top: 2px; }
+.upg-aktif.lama { color: #b54708; font-weight: 600; }
+.upg-lencana { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: #eef4fb; color: #1d4f86; vertical-align: 1px; }
+.upg-tapis { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.upg-tapis button { border: 1px solid var(--border); background: var(--surface); color: var(--t2); border-radius: 999px; padding: 4px 12px; min-height: 32px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.upg-tapis button[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .upg-del { margin-left: auto; flex-shrink: 0; background: var(--danger-l, #fdecea); color: var(--red); border: 0; border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
 .upg-grp { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .upg-grp > span { width: 132px; font-size: 11px; font-weight: 700; color: var(--t3); text-transform: uppercase; letter-spacing: .04em; }
@@ -938,7 +944,9 @@ button, input, select, textarea { font-family: inherit; }
       <button type="button" class="upg-tab" data-upgtab="audit" role="tab" aria-selected="false">Log Audit</button>
     </div>
     <div id="upg-pane-pengguna">
+      <div id="upg-sah-panel" hidden></div>
       <div id="upg-pindah-panel" hidden></div>
+      <div id="upg-tapis" class="upg-tapis" hidden></div>
       <div id="upg-kepala" class="upg-kepala" hidden></div>
       <input class="inp" id="upg-cari" type="search" aria-label="Cari pengguna" placeholder="Cari nama atau emel" style="margin-bottom:12px">
       <div id="upg-list"></div>
@@ -1465,7 +1473,9 @@ function renderKPI(u, lv) {
   } else {
     el.innerHTML = kpiHTML('grid', '#2f6fb3', bilApp, 'Aplikasi Aktif', '#aplikasi')
       + kpiHTML('school', '#c8962a', bilSekolah, 'Sekolah Seliaan', '#lokasi')
-      + kpiHTML('users', '#17935a', A.users().length, 'Pengguna Berdaftar')
+      + (lv === 'sekolah'
+        ? kpiHTML('users', '#17935a', A.users().filter(x => x.kodSekolah === u.kodSekolah).length, 'Pengguna Sekolah Anda')
+        : kpiHTML('users', '#17935a', A.users().length, 'Pengguna Berdaftar'))
       + kpiHTML('cal', '#c4321f', SESI, 'Sesi Persekolahan');
   }
   kiraNaik(el);
@@ -1482,6 +1492,14 @@ function senaraiPersediaan(u, lv) {
   const urus = app => sa || (lv === 'admin' && (u.roles || []).includes('admin_' + app));
   const tahun = new Date().getFullYear();
   const item = [];
+  // Pendaftaran sendiri yang menunggu pengesahan
+  if (lv === 'sekolah' && !u.belumSah) {
+    const n = PPDPindah.belumSah(u.kodSekolah).length;
+    if (n) item.push({ app: 'Portal', ok: false, t: `${n} pendaftaran baharu menunggu pengesahan`, d: `Pengguna yang mendaftar di ${A.esc(u.org || '')} perlu disahkan sebelum dapat melihat data sekolah.`, aksi: 'Semak', fn: 'PPDPindah.sekolah()' });
+  } else if (lv === 'admin' || sa) {
+    const n = PPDPindah.belumSah().length;
+    if (n) item.push({ app: 'Portal', ok: false, t: `${n} pendaftaran baharu menunggu pengesahan`, d: 'Biasanya disahkan oleh Pentadbir sekolah masing-masing. Admin dan Superadmin juga boleh mengesahkan dalam Urus Pengguna.', aksi: 'Semak', fn: 'openUrusPengguna()' });
+  }
   if (sa && pindahMenunggu) {
     item.push({ app: 'Portal', ok: false, t: `${pindahMenunggu} permohonan tukar sekolah menunggu`, d: 'Pengguna memohon pertukaran sekolah atau pejabat. Semak dan luluskan dalam Urus Pengguna.', aksi: 'Semak', fn: 'openUrusPengguna()' });
   }
@@ -1527,7 +1545,7 @@ function senaraiPersediaan(u, lv) {
 }
 function renderPersediaan(u, lv) {
   const sec = document.getElementById('persediaan');
-  const item = lv === 'admin' || lv === 'superadmin' ? senaraiPersediaan(u, lv) : [];
+  const item = lv === 'admin' || lv === 'superadmin' || lv === 'sekolah' ? senaraiPersediaan(u, lv) : [];
   sec.hidden = !item.length;
   if (sec.hidden) return;
   const perlu = item.filter(x => !x.ok).sort((a, b) => !!b.aksi - !!a.aksi), ok = item.filter(x => x.ok);
@@ -1549,6 +1567,7 @@ function renderTugasan(u, lv) {
   const list = PPDData.tugasan(u).filter(t => bolehApp(t.app, u));
   // Profil belum lengkap (jawatan/gred): diperlukan oleh SK@S dan PBPPP
   if (!PPDProfil.lengkap(PPDData.skas.profil(u.id))) list.unshift({ app: 'profil', tahap: 'kuning', tajuk: 'Lengkapkan Profil Saya', butiran: 'Isi jawatan dan gred anda. Maklumat ini digunakan oleh SK@S dan MyKeberhasilan PBPPP.', url: '#profil' });
+  if (u.belumSah) list.unshift({ app: 'profil', tahap: 'biru', tajuk: 'Akaun anda menunggu pengesahan', butiran: `Pentadbir sekolah ${u.org || ''} akan mengesahkan pendaftaran anda. Sementara itu anda boleh merekod pencapaian sendiri dalam SK@S; kelas SPM dan aduan e-Fasiliti boleh digunakan selepas disahkan.`, url: '#utama' });
   document.getElementById('tugasan-meta').textContent = list.length ? `${list.length} perkara perlu perhatian` : '';
   document.getElementById('tugasan-list').innerHTML = list.length ? list.map(t => {
     const [lbl, c, ic] = APP_GAYA[t.app];
@@ -1700,6 +1719,7 @@ function toggleProfileMenu() {
     }).join('')}</div>` : `<div class="pmenu-roles"><span class="lbl">Peranan diberi</span>${chips}</div>`}
     <button class="mi" role="menuitem" onclick="closeProfileMenu();bukaProfilSaya()"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil Saya${PPDProfil.lengkap(PPDData.skas.profil(u.id)) ? '' : '<span class="mi-perlu">Lengkapkan</span>'}</button>
     <button class="mi" role="menuitem" onclick="closeProfileMenu();PPDPindah.mohon()"><svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Tukar sekolah / pejabat${pindahSaya ? `<span class="mi-perlu">${pindahSaya === 'menunggu' ? 'Disemak' : 'Keputusan'}</span>` : ''}</button>
+    ${(u.roles || []).some(r => r.startsWith('sekolah_')) && !u.belumSah ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();PPDPindah.sekolah()">${ICON_USERS}Pengguna sekolah${PPDPindah.belumSah(u.kodSekolah).length ? `<span class="mi-perlu">${PPDPindah.belumSah(u.kodSekolah).length} baharu</span>` : ''}</button>` : ''}
     ${bolehUrusPengguna(lv) ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();openUrusPengguna()">${ICON_USERS}${lv === 'superadmin' ? 'Urus Pengguna &amp; Peranan' : 'Urus Peranan Pentadbir Sekolah'}</button>` : ''}
     ${lv === 'superadmin' ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();bukaPenambahbaikan()"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>Penambahbaikan Pembantu AI</button>` : ''}
     <button class="mi" role="menuitem" onclick="closeProfileMenu();mulaLawatanPortal(true)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Tunjukkan panduan</button>
@@ -1808,17 +1828,45 @@ function openUrusPengguna() {
   tunjukPaneUpg();
   const panelPindah = document.getElementById('upg-pindah-panel');
   if (upgSuper) PPDPindah.panel(panelPindah, () => { renderUrusPengguna(); semakPindah(); }); else panelPindah.hidden = true;
+  PPDPindah.panelSah(document.getElementById('upg-sah-panel'), null, () => { renderUrusPengguna(); updateUI(); });
+  muatAktif();
   document.getElementById('modal-pengguna').hidden = false;
 }
 function closeUrusPengguna() {
   const m = document.getElementById('modal-pengguna');
   if (m) m.hidden = true;
 }
+/* Aktiviti terakhir (Admin/Superadmin) dan penapis senarai */
+let upgAktif = null, upgTapis = 'semua';
+async function muatAktif() {
+  try { const r = await fetch('/api/pengguna/aktif', { cache: 'no-store' }); if (r.ok) { upgAktif = (await r.json()).aktif || {}; if (!document.getElementById('modal-pengguna').hidden) renderUrusPengguna(); } } catch {}
+}
+function teksAktif(t) {
+  if (!t) return upgAktif && upgAktif.__mula ? `Tiada aktiviti sejak ${new Date(upgAktif.__mula).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' })}` : 'Tiada aktiviti direkodkan';
+  const h = Math.floor((Date.now() - t) / 86400000);
+  return 'Aktif terakhir: ' + (h < 1 ? 'hari ini' : h < 2 ? 'semalam' : h < 60 ? `${h} hari lalu` : new Date(t).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' }));
+}
+// Akaun yang mempunyai data tidak dipadam (pelayan menolak); nyahaktif supaya rekod kekal
+function adaData(u) {
+  return PPDData.skas.rekod(u.id).length > 0 || PPDData.spm.kelas().some(k => k.guruId === u.id || (k.guruAsal && k.guruAsal.id === u.id))
+    || PPDData.efasiliti.tiket().some(t => t.pelaporId === u.id);
+}
+document.getElementById('upg-tapis').addEventListener('click', e => {
+  const b = e.target.closest('[data-tapis]');
+  if (b) { upgTapis = b.dataset.tapis; renderUrusPengguna(); }
+});
 function renderUrusPengguna() {
   const me = getUser();
   const q = A.normEmail(document.getElementById('upg-cari').value);
   const skop = upgTab === 'sekolah' && upgKod ? A.users().filter(u => u.kodSekolah === upgKod) : A.users().filter(u => orgPejabat(u.kodSekolah));
-  const list = skop.filter(u => !q || [u.nama, u.emel, u.org].some(s => String(s).toLowerCase().includes(q)));
+  const HAD_TIDAK_AKTIF = 183 * 86400000; // kira-kira 6 bulan
+  // Tanpa rekod: dikira dari tarikh penjejakan bermula (__mula), bukan dianggap tidak aktif serta-merta
+  const tidakAktif = u => upgAktif && !u.belumSah && Date.now() - (upgAktif[u.id] || upgAktif.__mula || Date.now()) > HAD_TIDAK_AKTIF;
+  const tapis = document.getElementById('upg-tapis');
+  tapis.hidden = !upgAktif;
+  if (upgAktif) tapis.innerHTML = `<button type="button" data-tapis="semua" aria-pressed="${upgTapis === 'semua'}">Semua</button><button type="button" data-tapis="tidak-aktif" aria-pressed="${upgTapis === 'tidak-aktif'}">Tidak aktif lebih 6 bulan (${skop.filter(tidakAktif).length})</button><button type="button" data-tapis="belum-sah" aria-pressed="${upgTapis === 'belum-sah'}">Belum disahkan (${skop.filter(u => u.belumSah).length})</button>`;
+  const list = skop.filter(u => !q || [u.nama, u.emel, u.org].some(s => String(s).toLowerCase().includes(q)))
+    .filter(u => upgTapis === 'tidak-aktif' ? tidakAktif(u) : upgTapis === 'belum-sah' ? !!u.belumSah : true);
   const kepala = document.getElementById('upg-kepala');
   const sk = upgKod && A.orgByKod(upgKod);
   kepala.hidden = !(upgTab === 'sekolah' && sk);
@@ -1840,9 +1888,9 @@ function renderUrusPengguna() {
     return `<div class="upg-row">
       <div class="upg-top">
         <span class="upg-av" style="background:${A.LEVELS[top].color}">${A.esc(A.initials(u.nama))}</span>
-        <div style="min-width:0"><div class="upg-n">${A.esc(u.nama)}${isMe ? ' <span class="rchip" style="--lv:var(--gold)">Anda</span>' : ''}</div><div class="upg-e">${A.esc(u.emel)} · ${u.kodSekolah ? `<b>${A.esc(u.kodSekolah)}</b> ` : ''}${A.esc(u.org || '—')}</div></div>
+        <div style="min-width:0"><div class="upg-n">${A.esc(u.nama)}${u.belumSah ? '<span class="upg-lencana">Belum disahkan</span>' : ''}${isMe ? ' <span class="rchip" style="--lv:var(--gold)">Anda</span>' : ''}</div><div class="upg-e">${A.esc(u.emel)} · ${u.kodSekolah ? `<b>${A.esc(u.kodSekolah)}</b> ` : ''}${A.esc(u.org || '—')}</div>${upgAktif ? `<div class="upg-aktif${tidakAktif(u) ? ' lama' : ''}">${teksAktif(upgAktif[u.id])}</div>` : ''}</div>
         ${upgSuper ? `<button type="button" class="upg-pindah" data-pindah="${A.esc(u.id)}" title="Pindah ke sekolah atau pejabat lain">Pindah</button>` : ''}
-        ${isMe || !upgSuper ? '' : `<button type="button" class="upg-del" data-del="${A.esc(u.id)}">Padam</button>`}
+        ${isMe || !upgSuper ? '' : `<button type="button" class="upg-del" data-nyah="${A.esc(u.id)}">Nyahaktif</button>`}
       </div>
       ${groups}
     </div>`;
@@ -1858,8 +1906,19 @@ document.getElementById('upg-kepala').addEventListener('click', e => {
 });
 document.getElementById('upg-list').addEventListener('click', async e => {
   const tg = e.target.closest('.tg');
-  const del = e.target.closest('[data-del]');
   const pdh = e.target.closest('[data-pindah]');
+  const nyah = e.target.closest('[data-nyah]');
+  if (nyah) {
+    const u = A.findById(nyah.dataset.nyah);
+    if (!u) return;
+    // Akaun tanpa data (didaftar silap/berganda) boleh dipadam terus dari tetingkap yang sama
+    const padam = adaData(u) ? null : () => {
+      A.saveUsers(A.users().filter(x => x.id !== u.id));
+      renderUrusPengguna();
+      toast(`${u.nama} telah dipadam`);
+    };
+    return PPDPindah.pindah(u.id, { pilih: PPDPindah.KELUAR, padam, selepas: () => { renderUrusPengguna(); PPDPindah.panel(document.getElementById('upg-pindah-panel'), renderUrusPengguna); } });
+  }
   if (pdh) return PPDPindah.pindah(pdh.dataset.pindah, { selepas: () => { renderUrusPengguna(); updateUI(); PPDPindah.panel(document.getElementById('upg-pindah-panel'), renderUrusPengguna); } });
   const users = A.users();
   if (tg && !tg.disabled) {
@@ -1869,13 +1928,6 @@ document.getElementById('upg-list').addEventListener('click', async e => {
     renderUrusPengguna();
     updateUI();
     toast(`${A.ROLES[r].label} ${res.on ? 'diberikan kepada' : 'ditarik daripada'} ${res.user.nama}`);
-  } else if (del) {
-    const u = users.find(x => x.id === del.dataset.del);
-    if (!(await PPDUI.confirm(`Padam ${u.nama}?`, `${u.emel}\nPengguna ini tidak lagi boleh log masuk dan semua peranannya akan ditarik.`))) return;
-    A.saveUsers(A.users().filter(x => x.id !== u.id));
-    A.logAudit({ tindakan: 'padam', sasaranId: u.id, sasaranNama: u.nama });
-    renderUrusPengguna();
-    toast(`${u.nama} telah dipadam`);
   }
 });
 /* ── Senarai sekolah induk (Superadmin) ──────── */
@@ -1969,7 +2021,6 @@ document.getElementById('upg-form').addEventListener('submit', e => {
   err.hidden = true;
   const uid = 'u_' + Date.now().toString(36);
   A.saveUsers([...A.users(), { id: uid, nama, emel, kodSekolah, roles: [] }]);
-  A.logAudit({ tindakan: 'daftar', sasaranId: uid, sasaranNama: nama });
   e.target.reset();
   paparNamaOrg();
   document.getElementById('upg-cari').value = '';

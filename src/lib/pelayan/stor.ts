@@ -8,6 +8,7 @@ import { AKAUN_DEMO_SKAS, janaDataUjian } from "./benih-ujian";
 import { bersihNama } from "./nama";
 import { bolehPadam, bolehPeralihan, capLatihan, kanon, type Aliran } from "@/lib/ppk/aliran";
 import { semakTiket, type TiketStor } from "./efasiliti-hak";
+import { gabungTertib, semakTulisSpm, skop as skopAktor, SUSUNAN_OP, type OrgSkop } from "./skop-stor";
 
 export type JenisKoleksi = "senarai" | "peta" | "nilai";
 export interface TakrifKoleksi {
@@ -63,6 +64,9 @@ export interface PenggunaStor {
   utama?: boolean; // akaun demo yang dipaparkan pada halaman log masuk
   /** Telah keluar dari Daerah Dalat: akaun tidak boleh log masuk (Superadmin boleh mengaktifkan semula melalui Pindah). */
   keluar?: { t: number; dari: string; ke?: string };
+  /** Daftar sendiri dan belum disahkan oleh Pentadbir sekolah / Admin / Superadmin (masa daftar). Akses data diri sahaja. */
+  belumSah?: number;
+  disahkan?: { oleh: string; t: number };
 }
 
 export const DOMAIN_RASMI = ["moe.gov.my", "moe-dl.edu.my"];
@@ -337,14 +341,21 @@ async function semakLatihan(q: Pertanyaan, aktor: PenggunaStor, set: [string, un
   return null;
 }
 
-export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> {
+const TEMPAT_SAH = new Set(["ppd-dalat", "skas-preview", "spm-analytics", "e-fasiliti", "spm", "ppk", "laporan", "e-fasiliti-app", "pbppp"]);
+export async function tulis(aktor: PenggunaStor, ops: Op[], tempatAsal = ""): Promise<Ditolak[]> {
+  const tempat = TEMPAT_SAH.has(tempatAsal) ? tempatAsal : "ppd-dalat";
   await pastikanBenih();
   const p = await db();
   const ditolak: Ditolak[] = [];
   const adminApa = aktor.roles.some(perananTinggi);
   const superadmin = aktor.roles.includes("superadmin");
+  // Kelas diproses dahulu supaya markah bagi murid baharu dalam kumpulan yang sama dapat disemak
+  const tertibOp = (o: Op) => SUSUNAN_OP[o.k] ?? 1;
+  ops = [...ops].sort((a, b) => tertibOp(a) - tertibOp(b));
 
   await p.transaksi(async (q) => {
+    const orgSkop = (await q.query<{ nilai: OrgSkop }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_organisasi'`)).rows.map((r) => r.nilai);
+    const sk = skopAktor(aktor, orgSkop);
     for (const op of ops) {
       const tk = takrif(op.k);
       if (!tk) { ditolak.push({ k: op.k, sebab: "Kunci tidak dikenali." }); continue; }
@@ -372,6 +383,20 @@ export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> 
         const r = ids.length ? await q.query<{ id: string; nilai: TiketStor }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'ppd_efasiliti_tiket' AND id = ANY($1::text[])`, [ids]) : { rows: [] };
         const sebab = semakTiket(aktor, new Map(r.rows.map((x) => [x.id, x.nilai])), set, del);
         if (sebab) { ditolak.push({ k: op.k, sebab }); continue; }
+      }
+      // Akaun belum disahkan: tidak boleh menambah data sekolah (kelas/markah SPM, aduan fasiliti)
+      if (aktor.belumSah && ["skas_kelas", "skas_marks", "ppd_peringatan", "ppd_spm_intervensi", "ppd_efasiliti_tiket", "skas_gps_sejarah:", "skas_gps_sasaran:"].includes(koleksi)) {
+        ditolak.push({ k: op.k, sebab: "Akaun anda belum disahkan oleh Pentadbir sekolah. Fungsi ini boleh digunakan selepas disahkan." }); continue;
+      }
+      // Kelas, markah, peringatan, intervensi dan GPS: dalam skop pengguna sahaja
+      if (["skas_kelas", "skas_marks", "ppd_peringatan", "ppd_spm_intervensi", "skas_gps_sejarah:", "skas_gps_sasaran:"].includes(koleksi)) {
+        const sebab = await semakTulisSpm(q, sk, koleksi, set, del);
+        if (sebab) { ditolak.push({ k: op.k, sebab }); continue; }
+      }
+      // Maklum balas AI SK@S: tambah atas nama sendiri; padam oleh Admin SK@S sahaja
+      if (koleksi === "ppd_skas_maklumbalas_ai" && !superadmin && !aktor.roles.includes("admin_skas")) {
+        set = set.filter(([, v]) => (v as { olehId?: string })?.olehId === aktor.id);
+        del = [];
       }
       if (koleksi === "ppd_spm_tetapan" && !superadmin && !aktor.roles.includes("admin_spm")) { ditolak.push({ k: op.k, sebab: "Hanya Admin SPM boleh menetapkan peperiksaan semasa." }); continue; }
       if (koleksi === "ppd_pbppp_tetapan" && !superadmin && !aktor.roles.includes("admin_pbppp")) { ditolak.push({ k: op.k, sebab: "Hanya Admin PBPPP boleh mengubah takwim dan hebahan PBPPP." }); continue; }
@@ -427,7 +452,9 @@ export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> 
           if (sebab) { ditolak.push({ k: op.k, id, sebab }); gagal = true; }
         }
         for (const id of del) {
-          const sebab = id === aktor.id ? "Anda tidak boleh memadam akaun sendiri." : semakPengguna(aktor, lama.get(id), undefined);
+          let sebab = id === aktor.id ? "Anda tidak boleh memadam akaun sendiri." : semakPengguna(aktor, lama.get(id), undefined);
+          // Akaun yang mempunyai data tidak dipadam: nyahaktif (Pindah > Keluar daerah) supaya rekod kekal dikaitkan
+          if (!sebab && await adaDataPengguna(q, id)) sebab = "Akaun ini mempunyai rekod SK@S, kelas SPM atau aduan. Gunakan Nyahaktif supaya rekod kekal; padam hanya untuk akaun tanpa data.";
           if (sebab) { ditolak.push({ k: op.k, id, sebab }); gagal = true; }
         }
         // Mesti kekal sekurang-kurangnya seorang Superadmin
@@ -441,14 +468,30 @@ export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> 
           }
         }
         if (gagal) continue; // seluruh op pengguna ditolak supaya pelayar memuat semula keadaan sebenar
+        // Log audit ditulis oleh pelayan (bukan pelayar) supaya setiap perubahan akaun dan peranan pasti direkod
+        const audit: Record<string, unknown>[] = [];
+        for (const [id, v] of set) {
+          const l = lama.get(id), b = v as PenggunaStor;
+          if (!l) { audit.push({ tindakan: "daftar", sasaranId: id, sasaranNama: bersihNama(b.nama), kodSekolah: b.kodSekolah }); continue; }
+          const a = new Set(l.roles || []), bb = new Set(b.roles || []);
+          for (const r of bb) if (!a.has(r)) audit.push({ tindakan: "beri", role: r, sasaranId: id, sasaranNama: l.nama });
+          for (const r of a) if (!bb.has(r)) audit.push({ tindakan: "tarik", role: r, sasaranId: id, sasaranNama: l.nama });
+        }
+        for (const id of del) if (lama.get(id)) audit.push({ tindakan: "padam", sasaranId: id, sasaranNama: lama.get(id)!.nama });
+        const t0 = Date.now();
+        for (const [i, e] of audit.entries()) {
+          const t = t0 + i;
+          await upsert(q, "ppd_audit", `${t}:${aktor.id}`, { t, olehId: aktor.id, olehNama: aktor.nama, olehTahap: superadmin ? "superadmin" : "admin", tempat, ...e }, aktor.id);
+        }
         set = set.map(([id, v]) => [id, { ...(v as PenggunaStor), nama: bersihNama((v as PenggunaStor).nama) }]);
       }
 
       if (koleksi === "ppd_audit") {
         // Log audit: tambah sahaja, atas nama pelaku sebenar; pemadaman (had 500 di pelayar) diabaikan
         for (const [id, v] of set) {
-          const e = v as { olehId?: string | null };
+          const e = v as { olehId?: string | null; tindakan?: string };
           if (e && e.olehId && e.olehId !== aktor.id) continue;
+          if (e && ["beri", "tarik", "padam", "daftar"].includes(String(e.tindakan))) continue; // ditulis oleh pelayan
           await q.query(`INSERT INTO stor_item (koleksi, id, nilai, oleh) VALUES ($1, $2, $3::jsonb, $4) ON CONFLICT DO NOTHING`, [koleksi, id, JSON.stringify(v), aktor.id]);
         }
         continue;
@@ -461,7 +504,11 @@ export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> 
         await q.query(`DELETE FROM stor_item WHERE koleksi = 'ppk_peserta' AND id = ANY($1::text[])`, [del]);
         await q.query(`DELETE FROM stor_item WHERE koleksi = 'ppk_gambar' AND split_part(id, '/', 1) = ANY($1::text[])`, [del]);
       }
-      if (op.tertib && tk.t.jenis === "senarai") await upsert(q, TERTIB, koleksi, op.tertib.map(String), aktor.id);
+      if (op.tertib && tk.t.jenis === "senarai") {
+        // Pelayar mungkin hanya melihat sebahagian senarai (skop pengguna): gabung, jangan ganti
+        const tr = await q.query<{ nilai: string[] }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = $2`, [TERTIB, koleksi]);
+        await upsert(q, TERTIB, koleksi, gabungTertib(tr.rows[0]?.nilai || [], op.tertib.map(String)), aktor.id);
+      }
     }
   });
   return ditolak;
@@ -652,6 +699,8 @@ export const KELUAR_DAERAH = "__keluar";
 export interface PermohonanPindah {
   uid: string; nama: string; emel: string; dari: string; ke: string; keTeks?: string; sebab: string;
   status: "menunggu" | "lulus" | "tolak"; t: number; olehKeputusan?: string; tKeputusan?: number; ulasan?: string;
+  /** Dilaporkan oleh Pentadbir sekolah (guru telah berpindah tanpa memohon). ke = "" jika destinasi tidak diketahui. */
+  dilapor?: { id: string; nama: string };
 }
 export interface HasilPindah { ok: true; dari: string; ke: string; perananDitarik: string[]; perananKekal: string[]; rekodDicop: number; kelasDilepas: number; ppPbppp: number }
 
@@ -738,4 +787,65 @@ export async function simpanPermohonanPindah(uid: string, v: PermohonanPindah | 
   const p = await db();
   if (v) await upsert(p, "ppd_mohon_pindah", uid, v, oleh);
   else await p.query(`DELETE FROM stor_item WHERE koleksi = 'ppd_mohon_pindah' AND id = $1`, [uid]);
+}
+
+/* ── Data milik pengguna (padam dibenarkan hanya jika tiada) ── */
+async function adaDataPengguna(q: Pertanyaan, uid: string): Promise<boolean> {
+  const r = await q.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM stor_item WHERE
+       (koleksi = 'ppd_skas_rekod' AND id = $1 AND jsonb_typeof(nilai) = 'array' AND jsonb_array_length(nilai) > 0)
+       OR (koleksi = 'skas_kelas' AND (nilai->>'guruId' = $1 OR nilai->'guruAsal'->>'id' = $1))
+       OR (koleksi = 'ppd_efasiliti_tiket' AND nilai->>'pelaporId' = $1)`, [uid]);
+  return (r.rows[0]?.n || 0) > 0;
+}
+
+/* ── Pengesahan pendaftaran sendiri ──────────────────────────────────────
+   Pengguna yang mendaftar sendiri bermula "belum disahkan" (akses data diri sahaja). Disahkan oleh Pentadbir
+   Sekolah (mana-mana aplikasi) di sekolah yang sama, Admin aplikasi atau Superadmin. Ditolak = akaun dibuang
+   (hanya jika belum ada data; jika sudah ada, gunakan Pindah). */
+export function bolehUrusSekolah(aktor: PenggunaStor, sasaran: PenggunaStor) {
+  if (aktor.roles.some(perananTinggi)) return true;
+  return !!aktor.kodSekolah && aktor.kodSekolah === sasaran.kodSekolah && aktor.roles.some((r) => r.startsWith("sekolah_")) && !aktor.belumSah;
+}
+export async function sahkanPendaftaran(aktor: PenggunaStor, uid: string, terima: boolean, ulasan = ""): Promise<{ ok: true } | { ok: false; mesej: string }> {
+  const p = await db();
+  return p.transaksi(async (q) => {
+    const r = await q.query<{ nilai: PenggunaStor }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_users' AND id = $1`, [uid]);
+    const u = r.rows[0]?.nilai;
+    if (!u) return { ok: false as const, mesej: "Pengguna tidak dijumpai." };
+    if (!u.belumSah) return { ok: false as const, mesej: "Pengguna ini sudah disahkan." };
+    if (!bolehUrusSekolah(aktor, u)) return { ok: false as const, mesej: "Hanya Pentadbir sekolah ini, Admin atau Superadmin boleh mengesahkan pendaftaran." };
+    const t = Date.now();
+    if (terima) {
+      const { belumSah: _b, ...baki } = u;
+      void _b;
+      await upsert(q, "ppd_users", uid, { ...baki, disahkan: { oleh: aktor.nama, t } }, aktor.id);
+    } else {
+      if (await adaDataPengguna(q, uid)) return { ok: false as const, mesej: "Pengguna ini sudah mempunyai data. Minta Superadmin memindahkannya ke sekolah yang betul." };
+      await q.query(`DELETE FROM stor_item WHERE (koleksi IN ('ppd_users','ppd_profil','ppd_skas_rekod') AND id = $1)`, [uid]);
+    }
+    await upsert(q, "ppd_audit", `${t}:${aktor.id}`, {
+      t, olehId: aktor.id, olehNama: aktor.nama, tempat: "ppd-dalat", tindakan: terima ? "sah-daftar" : "tolak-daftar",
+      sasaranId: uid, sasaranNama: u.nama, kodSekolah: u.kodSekolah, ...(ulasan ? { ulasan: ulasan.slice(0, 300) } : {}),
+    }, aktor.id);
+    return { ok: true as const };
+  });
+}
+
+/* ── Aktiviti terakhir (koleksi pelayan sahaja; tidak disegerak ke pelayar) ── */
+const SELANG_AKTIF = 6 * 3600 * 1000;
+const aktifCache = new Map<string, number>();
+export async function catatAktif(uid: string) {
+  const kini = Date.now();
+  if (kini - (aktifCache.get(uid) || 0) < SELANG_AKTIF) return;
+  aktifCache.set(uid, kini);
+  const p = await db();
+  // Tarikh penjejakan bermula: pengguna tanpa rekod dianggap tidak aktif hanya selepas tempoh penuh berlalu
+  await p.query(`INSERT INTO stor_item (koleksi, id, nilai, oleh) VALUES ('ppd_aktif', '__mula', $1::jsonb, NULL) ON CONFLICT DO NOTHING`, [JSON.stringify(kini)]);
+  await upsert(p, "ppd_aktif", uid, kini, uid);
+}
+export async function bacaAktif(): Promise<Record<string, number>> {
+  const p = await db();
+  const r = await p.query<{ id: string; nilai: number }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'ppd_aktif'`);
+  return Object.fromEntries(r.rows.map((x) => [x.id, Number(x.nilai)]));
 }

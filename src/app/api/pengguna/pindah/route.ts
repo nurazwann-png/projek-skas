@@ -1,12 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { penggunaSemasa, tidakSah } from "@/lib/pelayan/sesi";
 import {
-  bacaKoleksi, bacaPermohonanPindah, KELUAR_DAERAH, pindahPengguna, semuaPermohonanPindah, senaraiPengguna, simpanPermohonanPindah, tambahAudit,
+  bacaKoleksi, bacaPermohonanPindah, bolehUrusSekolah, cariPengguna, KELUAR_DAERAH, pindahPengguna, semuaPermohonanPindah, senaraiPengguna, simpanPermohonanPindah, tambahAudit,
   type PenggunaStor, type PermohonanPindah,
 } from "@/lib/pelayan/stor";
 
 // Pertukaran sekolah atau pejabat (termasuk pegawai PPD ke sekolah, sekolah ke PPD, dan keluar daerah).
 // - Pengguna: mohon / batal permohonan sendiri. Pengguna tidak boleh menukar sekolah sendiri secara terus.
+// - Pentadbir Sekolah / Admin: laporkan guru di sekolahnya yang telah berpindah tanpa memohon (Superadmin memutuskan).
 // - Superadmin: lihat permohonan, lulus / tolak, atau pindah terus mana-mana pengguna (termasuk mengaktifkan semula akaun keluar daerah).
 const jawab = (b: unknown, status = 200) => NextResponse.json(b, { status, headers: { "Cache-Control": "no-store" } });
 const superadmin = (u: PenggunaStor) => u.roles.includes("superadmin");
@@ -17,7 +18,13 @@ export async function GET(req: NextRequest) {
   const u = await penggunaSemasa(req);
   if (!u) return tidakSah();
   const milikSaya = await bacaPermohonanPindah(u.id);
-  if (!superadmin(u)) return jawab({ saya: milikSaya || null });
+  if (!superadmin(u)) {
+    // Pentadbir sekolah: permohonan/laporan yang menunggu bagi pengguna di sekolahnya
+    if (!u.roles.some((r) => r.startsWith("sekolah_")) || u.belumSah) return jawab({ saya: milikSaya || null });
+    const sekolah = Object.values(await semuaPermohonanPindah()).filter((m) => m.status === "menunggu" && m.dari === u.kodSekolah && m.uid !== u.id)
+      .map((m) => ({ uid: m.uid, nama: m.nama, ke: m.ke, t: m.t, dilapor: m.dilapor || null }));
+    return jawab({ saya: milikSaya || null, sekolah });
+  }
   const [semua, pengguna] = await Promise.all([semuaPermohonanPindah(), senaraiPengguna()]);
   const menunggu = Object.values(semua).filter((m) => m.status === "menunggu").sort((a, b) => a.t - b.t);
   const keluar = pengguna.filter((x) => x.keluar).map((x) => ({ id: x.id, nama: x.nama, emel: x.emel, keluar: x.keluar }));
@@ -54,6 +61,24 @@ export async function POST(req: NextRequest) {
     return jawab({ ok: true, saya: null });
   }
 
+  // Pentadbir sekolah melaporkan guru yang telah berpindah (destinasi boleh tidak diketahui)
+  if (b.tindakan === "lapor") {
+    const t = await cariPengguna(teks(b.uid, 60));
+    if (!t || t.keluar) return jawab({ ralat: "Pengguna tidak dijumpai." }, 404);
+    if (t.id === u.id) return jawab({ ralat: "Untuk diri sendiri, gunakan Tukar sekolah / pejabat." }, 400);
+    if (!bolehUrusSekolah(u, t)) return jawab({ ralat: "Anda hanya boleh melaporkan pengguna di sekolah anda." }, 403);
+    const ke = teks(b.ke, 40), sebab = teks(b.sebab, 300), keTeks = teks(b.keTeks, 120);
+    if (ke && !sah(ke)) return jawab({ ralat: "Pilih destinasi daripada senarai, atau Tidak diketahui." }, 400);
+    if (ke && ke === t.kodSekolah) return jawab({ ralat: "Destinasi sama dengan sekolah semasa." }, 400);
+    if (sebab.length < 5) return jawab({ ralat: "Nyatakan maklumat pertukaran (contohnya tarikh berkuat kuasa)." }, 400);
+    const ada = await bacaPermohonanPindah(t.id);
+    if (ada?.status === "menunggu") return jawab({ ralat: "Sudah ada permohonan pertukaran yang menunggu bagi pengguna ini." }, 400);
+    const m: PermohonanPindah = { uid: t.id, nama: t.nama, emel: t.emel, dari: t.kodSekolah, ke, ...(ke === KELUAR_DAERAH && keTeks ? { keTeks } : {}), sebab, status: "menunggu", t: Date.now(), dilapor: { id: u.id, nama: u.nama } };
+    await simpanPermohonanPindah(t.id, m, u.id);
+    await tambahAudit({ t: Date.now(), olehId: u.id, olehNama: u.nama, tempat: "ppd-dalat", tindakan: "lapor-pindah", sasaranId: t.id, sasaranNama: t.nama, ke });
+    return jawab({ ok: true });
+  }
+
   if (!superadmin(u)) return jawab({ ralat: "Hanya Superadmin boleh menukar sekolah pengguna." }, 403);
   const uid = teks(b.uid, 60);
   if (b.tindakan === "tolak") {
@@ -68,7 +93,7 @@ export async function POST(req: NextRequest) {
     if (b.tindakan === "lulus") {
       const m = await bacaPermohonanPindah(uid);
       if (!m || m.status !== "menunggu") return jawab({ ralat: "Permohonan tidak dijumpai." }, 404);
-      ke = m.ke; keTeks = m.keTeks || ""; sebab = m.sebab;
+      ke = m.ke || teks(b.ke, 40); keTeks = m.keTeks || keTeks; sebab = m.sebab;
     }
     if (!sah(ke)) return jawab({ ralat: "Pilih sekolah atau pejabat baharu daripada senarai." }, 400);
     if (uid === u.id && ke === KELUAR_DAERAH) return jawab({ ralat: "Anda tidak boleh menandakan akaun sendiri keluar daerah." }, 400);

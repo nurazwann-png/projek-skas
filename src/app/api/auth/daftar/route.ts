@@ -21,7 +21,8 @@ export async function POST(req: NextRequest) {
   const org = ((await bacaKoleksi<{ kod: string }[]>("ppd_organisasi")) || []).find((o) => o.kod === kod);
   if (!org) return gagal("kod", "Pilih kod sekolah anda.");
 
-  const u: PenggunaStor = { id: "u_" + Date.now().toString(36), nama, emel, kodSekolah: kod, roles: [] };
+  // Daftar sendiri: belum disahkan sehingga Pentadbir sekolah, Admin atau Superadmin mengesahkan (akses data diri sahaja)
+  const u: PenggunaStor = { id: "u_" + Date.now().toString(36), nama, emel, kodSekolah: kod, roles: [], belumSah: Date.now() };
   await tambahPengguna(u, null);
   await tambahAudit({ t: Date.now(), olehId: u.id, olehNama: u.nama, olehTahap: "pengguna", tempat: "welcome", tindakan: "daftar-sendiri", sasaranId: u.id, sasaranNama: u.nama, kodSekolah: kod });
   return tetapSesi(NextResponse.json({ ok: true, uid: u.id }), u.id);

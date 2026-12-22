@@ -9,7 +9,7 @@
   const A = window.PPDAuth;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tarikh = t => new Date(t).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric' });
-  const namaOrg = kod => kod === KELUAR ? 'Keluar dari Daerah Dalat' : ((A.orgByKod(kod) || {}).nama || kod || '-');
+  const namaOrg = kod => kod === KELUAR ? 'Keluar daerah / tidak aktif' : ((A.orgByKod(kod) || {}).nama || kod || 'Destinasi tidak diketahui');
   const labelPeranan = r => (A.ROLES[r] && A.ROLES[r].label) || r;
   let cache = null, cacheT = 0;
   const dengar = new Set();
@@ -28,6 +28,8 @@
 .pdh-kini b{color:var(--t1)}
 .pdh-kesan{border:1px solid #e5c066;background:#fbf3e1;color:#7a5410;border-radius:8px;padding:10px 12px}
 .pdh-kesan ul{margin:6px 0 0;padding-left:18px}
+.pdh-padam{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px dashed var(--border,#d9dee5);padding-top:12px;margin-top:4px;font-size:12.5px;color:var(--t2,#4a5565)}
+.pdh-padam>div{flex:1 1 240px;min-width:0}
 .pdh-kesan li{margin:2px 0}
 .pdh-tb{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .pdh-btn{border:1px solid var(--border);background:var(--surface);color:var(--t1);border-radius:8px;padding:0 14px;min-height:38px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
@@ -91,7 +93,7 @@
       const ls = org.filter(o => o.jenis === j).sort((a, b) => a.nama.localeCompare(b.nama, 'ms'));
       return ls.length ? `<optgroup label="${l}">${ls.map(o => `<option value="${esc(o.kod)}">${esc(o.nama)} (${esc(o.kod)})</option>`).join('')}</optgroup>` : '';
     };
-    return `<option value="">Pilih…</option>${kump('Pejabat', 'Pejabat')}${kump('Sekolah', 'Sekolah')}<optgroup label="Lain-lain"><option value="${KELUAR}">Keluar dari Daerah Dalat</option></optgroup>`;
+    return `<option value="">Pilih…</option>${kump('Pejabat', 'Pejabat')}${kump('Sekolah', 'Sekolah')}<optgroup label="Lain-lain"><option value="${KELUAR}">Keluar dari Daerah Dalat, bersara atau berhenti</option></optgroup>`;
   }
 
   // Ramalan kesan (sama dengan peraturan pelayan dalam pindahPengguna)
@@ -126,8 +128,9 @@
     const kini = `<div class="pdh-kini"><div><span>${A.orgByKod(u.kodSekolah) && A.orgByKod(u.kodSekolah).jenis === 'Pejabat' ? 'Pejabat semasa' : 'Sekolah semasa'}</span><br><b>${esc(u.org || namaOrg(u.kodSekolah))}</b></div></div>`;
     const p = s.saya;
     if (p && p.status === 'menunggu') {
-      m.isi.innerHTML = `${kini}<div class="pdh-status menunggu"><b>Permohonan sedang disemak</b><br>Ke: <b>${esc(namaOrg(p.ke))}</b>${p.keTeks ? ` (${esc(p.keTeks)})` : ''}<br>Dihantar ${tarikh(p.t)} · Sebab: ${esc(p.sebab)}</div>
-        <div class="pdh-tb"><button type="button" class="pdh-btn bahaya" data-t="batal">Batal permohonan</button><button type="button" class="pdh-btn utama" data-t="tutup">Tutup</button></div>`;
+      m.isi.innerHTML = `${kini}<div class="pdh-status menunggu"><b>${p.dilapor ? `Dilaporkan telah berpindah oleh ${esc(p.dilapor.nama)}` : 'Permohonan sedang disemak'}</b><br>Ke: <b>${esc(namaOrg(p.ke))}</b>${p.keTeks ? ` (${esc(p.keTeks)})` : ''}<br>${tarikh(p.t)} · ${esc(p.sebab)}</div>
+        ${p.dilapor ? '<p>Superadmin akan menyemak laporan ini. Jika anda masih bertugas di sini, tekan "Saya belum berpindah".</p>' : ''}
+        <div class="pdh-tb"><button type="button" class="pdh-btn bahaya" data-t="batal">${p.dilapor ? 'Saya belum berpindah' : 'Batal permohonan'}</button><button type="button" class="pdh-btn utama" data-t="tutup">Tutup</button></div>`;
     } else if (p) {
       m.isi.innerHTML = `${kini}<div class="pdh-status ${p.status}"><b>Permohonan ${p.status === 'lulus' ? 'diluluskan' : 'tidak diluluskan'}</b><br>Ke: ${esc(namaOrg(p.ke))} · oleh ${esc(p.olehKeputusan || 'Superadmin')} pada ${tarikh(p.tKeputusan || p.t)}${p.ulasan ? `<br>Ulasan: ${esc(p.ulasan)}` : ''}</div>
         <div class="pdh-tb"><button type="button" class="pdh-btn utama" data-t="faham">Faham</button></div>`;
@@ -166,25 +169,33 @@
   function pindah(uid, o = {}) {
     const u = A.findById(uid);
     if (!u) return;
-    const m = modal(o.permohonan ? 'Luluskan pertukaran' : u.keluar ? 'Aktifkan semula akaun' : 'Pindah sekolah atau pejabat', `${u.nama} · ${u.emel}`);
-    const p = o.permohonan;
+    const m = modal(o.permohonan ? 'Luluskan pertukaran' : u.keluar ? 'Aktifkan semula akaun' : o.pilih === KELUAR ? 'Nyahaktif akaun' : 'Pindah sekolah atau pejabat', `${u.nama}${u.emel ? ' · ' + u.emel : ''}`);
+    const p = o.permohonan, lap = o.laporan;
     m.isi.innerHTML = `<div class="pdh-kini"><div><span>${u.keluar ? 'Keluar daerah sejak' : 'Kini di'}</span><br><b>${esc(u.keluar ? `${tarikh(u.keluar.t)} (dahulu ${namaOrg(u.keluar.dari)})` : (u.org || namaOrg(u.kodSekolah)))}</b></div></div>
-      ${p ? `<div class="pdh-status menunggu">Dipohon ke <b>${esc(namaOrg(p.ke))}</b>${p.keTeks ? ` (${esc(p.keTeks)})` : ''} pada ${tarikh(p.t)}<br>Sebab: ${esc(p.sebab)}</div>`
-        : `<div><label for="pdh-ke">${u.keluar ? 'Kembali ke' : 'Pindah ke'}</label><select class="inp" id="pdh-ke">${pilihan(u.keluar ? '' : u.kodSekolah)}</select></div>
+      ${lap ? `<div class="pdh-status menunggu">Dilaporkan telah berpindah oleh <b>${esc(lap.dilapor ? lap.dilapor.nama : '-')}</b> pada ${tarikh(lap.t)}${lap.sebab ? `<br>${esc(lap.sebab)}` : ''}<br>Pilih destinasi untuk melengkapkan pertukaran.</div>` : ''}
+      ${p ? `<div class="pdh-status menunggu">${p.dilapor ? `Dilaporkan oleh ${esc(p.dilapor.nama)}: ke` : 'Dipohon ke'} <b>${esc(namaOrg(p.ke))}</b>${p.keTeks ? ` (${esc(p.keTeks)})` : ''} pada ${tarikh(p.t)}<br>Sebab: ${esc(p.sebab)}</div>`
+        : `<div><label for="pdh-ke">${u.keluar ? 'Kembali ke' : o.pilih === KELUAR ? 'Sebab nyahaktif' : 'Pindah ke'}</label><select class="inp" id="pdh-ke">${pilihan(u.keluar ? '' : u.kodSekolah)}</select></div>
       <div id="pdh-luar" hidden><label for="pdh-keteks">Destinasi baharu (pilihan)</label><input class="inp" id="pdh-keteks" maxlength="120" placeholder="Contoh: PPD Mukah"></div>
       <div><label for="pdh-sebab">Sebab atau rujukan surat (untuk log audit)</label><textarea class="inp" id="pdh-sebab" rows="2" maxlength="300"></textarea></div>`}
       <div id="pdh-kesan">${p ? kesan(u, p.ke) : ''}</div>
       <div class="pdh-ralat" id="pdh-ralat" hidden></div>
-      <div class="pdh-tb"><button type="button" class="pdh-btn" data-t="tutup">Batal</button><button type="button" class="pdh-btn utama" data-t="sah">${p ? 'Luluskan' : u.keluar ? 'Aktifkan semula' : 'Pindahkan'}</button></div>`;
+      <div class="pdh-tb"><button type="button" class="pdh-btn" data-t="tutup">Batal</button><button type="button" class="pdh-btn utama" data-t="sah">${p ? 'Luluskan' : u.keluar ? 'Aktifkan semula' : o.pilih === KELUAR ? 'Nyahaktif akaun' : 'Pindahkan'}</button></div>
+      ${o.padam ? `<div class="pdh-padam"><div><b>Akaun ini tiada data</b><br>Tiada rekod SK@S, kelas SPM atau aduan. Jika akaun didaftarkan secara silap atau berganda, ia boleh dipadam terus.</div><button type="button" class="pdh-btn bahaya" data-t="padam">Padam terus</button></div>` : ''}`;
     const pilih = m.isi.querySelector('#pdh-ke');
     if (pilih) pilih.addEventListener('change', () => {
       m.isi.querySelector('#pdh-luar').hidden = pilih.value !== KELUAR;
       m.isi.querySelector('#pdh-kesan').innerHTML = kesan(u, pilih.value);
     });
+    if (pilih && o.pilih) { pilih.value = o.pilih; pilih.dispatchEvent(new Event('change')); }
+    if (lap && lap.sebab) m.isi.querySelector('#pdh-sebab').value = lap.sebab;
     m.isi.addEventListener('click', async e => {
       const t = e.target.closest('[data-t]');
       if (!t) return;
       if (t.dataset.t === 'tutup') return m.tutup();
+      if (t.dataset.t === 'padam') {
+        if (!(await window.PPDUI.confirm(`Padam ${u.nama}?`, 'Akaun dibuang sepenuhnya dan tidak boleh dikembalikan. Pengguna boleh mendaftar semula jika perlu.', { ok: 'Padam terus' }))) return;
+        m.tutup(); return o.padam();
+      }
       const ralat = m.isi.querySelector('#pdh-ralat');
       t.disabled = true;
       try {
@@ -226,7 +237,8 @@
     el.innerHTML = `${menunggu.length ? `<div class="pdh-panel"><h4>Permohonan tukar sekolah (${menunggu.length})</h4>${menunggu.map(p => `<div class="pdh-kad">
         <div><b>${esc(p.nama)}</b>: ${esc(namaOrg(p.dari))} → <b>${esc(namaOrg(p.ke))}</b>${p.keTeks ? ` (${esc(p.keTeks)})` : ''}</div>
         <div class="m">${tarikh(p.t)} · ${esc(p.sebab)}</div>
-        <div class="tb"><button type="button" class="pdh-btn utama" data-lulus="${esc(p.uid)}">Semak &amp; luluskan</button><button type="button" class="pdh-btn bahaya" data-tolak="${esc(p.uid)}" data-nama="${esc(p.nama)}">Tolak</button></div></div>`).join('')}</div>` : ''}
+        ${p.dilapor ? `<div class="m">Dilaporkan oleh ${esc(p.dilapor.nama)} (Pentadbir sekolah)</div>` : ''}
+        <div class="tb"><button type="button" class="pdh-btn utama" data-lulus="${esc(p.uid)}">${p.ke ? 'Semak &amp; luluskan' : 'Pilih destinasi &amp; pindahkan'}</button><button type="button" class="pdh-btn bahaya" data-tolak="${esc(p.uid)}" data-nama="${esc(p.nama)}">Tolak</button></div></div>`).join('')}</div>` : ''}
       ${keluar.length ? `<details class="pdh-panel"><summary style="cursor:pointer;font-weight:700;color:var(--t1)">Akaun keluar daerah (${keluar.length})</summary>${keluar.map(k => `<div class="pdh-kad">
         <div><b>${esc(k.nama)}</b> · ${esc(k.emel)}</div>
         <div class="m">Keluar ${tarikh(k.keluar.t)} dari ${esc(namaOrg(k.keluar.dari))}${k.keluar.ke ? ` ke ${esc(k.keluar.ke)}` : ''}</div>
@@ -234,13 +246,95 @@
     el.onclick = e => {
       const l = e.target.closest('[data-lulus]'), t = e.target.closest('[data-tolak]'), a = e.target.closest('[data-aktif]');
       const semula = () => { panel(el, selepas); if (selepas) selepas(); };
-      if (l) pindah(l.dataset.lulus, { permohonan: menunggu.find(p => p.uid === l.dataset.lulus), selepas: semula });
+      if (l) {
+        const p = menunggu.find(x => x.uid === l.dataset.lulus);
+        if (p && !p.ke) pindah(p.uid, { laporan: p, selepas: semula }); else pindah(l.dataset.lulus, { permohonan: p, selepas: semula });
+      }
       if (t) tolak(t.dataset.tolak, t.dataset.nama, semula);
       if (a) pindah(a.dataset.aktif, { selepas: semula });
     };
   }
 
+  /* ── Pengesahan pendaftaran sendiri (Pentadbir sekolah, Admin, Superadmin) ── */
+  const belumSah = kod => A.users().filter(u => u.belumSah && !u.keluar && (!kod || u.kodSekolah === kod)).sort((a, b) => a.belumSah - b.belumSah);
+  function kadSah(u, sekolahSahaja) {
+    return `<div class="pdh-kad" data-uid="${esc(u.id)}">
+      <div><b>${esc(u.nama)}</b> · ${esc(u.emel)}</div>
+      <div class="m">${sekolahSahaja ? '' : `${esc(u.org || namaOrg(u.kodSekolah))} · `}mendaftar ${tarikh(u.belumSah)}</div>
+      <div class="tb"><button type="button" class="pdh-btn utama" data-sah="1">Sahkan</button><button type="button" class="pdh-btn bahaya" data-sah="0">Bukan dari sekolah ini</button></div></div>`;
+  }
+  async function putusSah(uid, terima, el) {
+    const u = A.findById(uid);
+    if (!terima && !(await window.PPDUI.confirm(`Tolak pendaftaran ${u ? u.nama : ''}?`, 'Akaun ini akan dibuang. Jika pengguna sebenarnya bertugas di sekolah lain, mereka boleh mendaftar semula dengan sekolah yang betul.', { ok: 'Tolak & buang' }))) return false;
+    try { await fetch('/api/pengguna/sah', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uid, terima }) }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.ralat || 'Gagal.'); }); }
+    catch (e) { toast(e.message); return false; }
+    toast(terima ? `${u ? u.nama : 'Pengguna'} disahkan` : 'Pendaftaran ditolak');
+    berubah();
+    return true;
+  }
+  function panelSah(el, kod, selepas) {
+    if (!el) return;
+    const ls = belumSah(kod);
+    if (!ls.length) { el.innerHTML = ''; el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = `<div class="pdh-panel"><h4>Pendaftaran menunggu pengesahan (${ls.length})</h4>
+      <p class="m" style="margin:0 0 4px;font-size:12px;color:var(--t3)">Pengguna ini mendaftar sendiri. Sehingga disahkan, mereka hanya melihat data sendiri.</p>${ls.map(u => kadSah(u, !!kod)).join('')}</div>`;
+    el.onclick = async e => {
+      const b = e.target.closest('[data-sah]');
+      if (!b) return;
+      b.disabled = true;
+      if (await putusSah(b.closest('[data-uid]').dataset.uid, b.dataset.sah === '1')) setTimeout(() => { panelSah(el, kod, selepas); if (selepas) selepas(); }, 60);
+      else b.disabled = false;
+    };
+  }
+
+  /* ── Pentadbir sekolah: pengguna sekolah (sahkan pendaftaran, laporkan guru yang telah berpindah) ── */
+  async function sekolah() {
+    const me = A.currentUser();
+    if (!me) return;
+    const m = modal('Pengguna sekolah', `${me.org || namaOrg(me.kodSekolah)} · pengesahan pendaftaran dan pertukaran guru`);
+    const lukis = async () => {
+      const st = await status(true);
+      const lapor = new Map((st.sekolah || []).map(x => [x.uid, x]));
+      const ahli = A.users().filter(u => u.kodSekolah === me.kodSekolah && !u.keluar && !u.belumSah && u.id !== me.id).sort((a, b) => a.nama.localeCompare(b.nama, 'ms'));
+      m.isi.innerHTML = `<div id="pdh-sah"></div>
+        <div class="pdh-panel"><h4>Guru dan staf (${ahli.length})</h4>
+        <p style="margin:0 0 6px;font-size:12px;color:var(--t3)">Jika seseorang telah berpindah atau bersara tetapi belum memohon, laporkan di sini. Superadmin akan melengkapkan pertukaran dan kelas SPM mereka akan dilepaskan untuk diserahkan.</p>
+        <input class="inp" id="pdh-cari" type="search" placeholder="Cari nama" aria-label="Cari nama" style="margin-bottom:6px">
+        <div id="pdh-ahli">${ahli.map(u => `<div class="pdh-kad" data-nama="${esc(u.nama.toLowerCase())}" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px">
+          <div style="min-width:0"><b>${esc(u.nama)}</b>${lapor.has(u.id) ? `<div class="m">${lapor.get(u.id).dilapor ? 'Telah dilaporkan berpindah' : 'Telah memohon pertukaran'}, menunggu Superadmin</div>` : ''}</div>
+          ${lapor.has(u.id) ? '' : `<button type="button" class="pdh-btn" style="min-height:32px;font-size:12.5px" data-lapor="${esc(u.id)}">Laporkan berpindah</button>`}</div>`).join('') || '<p>Tiada pengguna lain.</p>'}</div></div>`;
+      panelSah(m.isi.querySelector('#pdh-sah'), me.kodSekolah, lukis);
+      m.isi.querySelector('#pdh-cari').addEventListener('input', e => {
+        const q = e.target.value.trim().toLowerCase();
+        m.isi.querySelectorAll('#pdh-ahli [data-nama]').forEach(x => { x.hidden = !!q && !x.dataset.nama.includes(q); });
+      });
+    };
+    m.isi.innerHTML = '<p>Memuatkan…</p>';
+    m.isi.addEventListener('click', e => { const b = e.target.closest('[data-lapor]'); if (b) lapor(b.dataset.lapor, lukis); });
+    lukis();
+  }
+  function lapor(uid, selepas) {
+    const u = A.findById(uid);
+    if (!u) return;
+    const m = modal('Laporkan telah berpindah', u.nama);
+    m.isi.innerHTML = `<div><label for="pdh-ke2">Ke mana (jika diketahui)</label><select class="inp" id="pdh-ke2"><option value="">Tidak diketahui</option>${pilihan(u.kodSekolah).replace('<option value="">Pilih…</option>', '')}</select></div>
+      <div><label for="pdh-sebab2">Maklumat pertukaran</label><textarea class="inp" id="pdh-sebab2" rows="3" maxlength="300" placeholder="Contoh: Bertukar ke SMK Mukah berkuat kuasa 2 Januari 2027"></textarea></div>
+      <div class="pdh-ralat" id="pdh-ralat" hidden></div>
+      <div class="pdh-tb"><button type="button" class="pdh-btn" data-t="tutup">Batal</button><button type="button" class="pdh-btn utama" data-t="hantar">Hantar kepada Superadmin</button></div>`;
+    m.isi.addEventListener('click', async e => {
+      const t = e.target.closest('[data-t]');
+      if (!t) return;
+      if (t.dataset.t === 'tutup') return m.tutup();
+      t.disabled = true;
+      try {
+        await panggil({ tindakan: 'lapor', uid, ke: m.isi.querySelector('#pdh-ke2').value, sebab: m.isi.querySelector('#pdh-sebab2').value });
+        berubah(); m.tutup(); toast('Laporan dihantar kepada Superadmin'); if (selepas) selepas();
+      } catch (err) { t.disabled = false; const r = m.isi.querySelector('#pdh-ralat'); r.textContent = err.message; r.hidden = false; }
+    });
+  }
+
   function toast(m) { if (window.toast) window.toast(m); else if (window.PPDUI && PPDUI.toast) PPDUI.toast(m); }
 
-  window.PPDPindah = { mohon, pindah, panel, status, KELUAR, apabilaBerubah: f => dengar.add(f) };
+  window.PPDPindah = { mohon, pindah, panel, panelSah, sekolah, belumSah, status, KELUAR, apabilaBerubah: f => dengar.add(f) };
 })();

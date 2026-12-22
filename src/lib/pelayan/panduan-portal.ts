@@ -90,9 +90,23 @@ const TOPIK: Topik[] = [
     langkah: [
       "Buka \"Urus Pengguna & Peranan\". Permohonan yang menunggu dipaparkan di bahagian atas senarai pengguna.",
       "Tekan \"Semak & luluskan\" untuk melihat kesannya (peranan ditarik, rekod SK@S, kelas SPM) sebelum meluluskan, atau \"Tolak\" dengan ulasan.",
+      "Laporan daripada Pentadbir sekolah (\"Dilaporkan oleh…\") yang tiada destinasi: tekan \"Pilih destinasi & pindahkan\" dan pilih sekolah, pejabat, atau keluar daerah.",
       "Untuk memindahkan terus tanpa permohonan, tekan \"Pindah\" pada baris pengguna. Akaun yang keluar daerah boleh diaktifkan semula daripada senarai \"Akaun keluar daerah\".",
+      "Untuk menutup akaun, tekan \"Nyahaktif\" pada baris pengguna (keluar daerah, bersara atau berhenti). Rekod kekal dan akaun boleh diaktifkan semula. Bagi akaun tanpa sebarang data (contohnya didaftar silap atau berganda), tetingkap yang sama memaparkan pilihan \"Padam terus\".",
+      "Penapis \"Tidak aktif lebih 6 bulan\" dan \"Belum disahkan\" di atas senarai membantu membersihkan akaun. Setiap baris menunjukkan aktiviti terakhir pengguna.",
       "Jika pegawai PPD yang dipindahkan ialah PP1/PP2 dalam PBPPP, maklumkan Admin PBPPP untuk menetapkan PP baharu.",
       "Kelas SPM guru yang berpindah dipaparkan dengan lencana \"Telah berpindah\" dalam tab Semak Pengisian Pentadbir SPM sekolah lama. Pilih guru penerima bagi setiap kelas (boleh guru berbeza, atau guna pintasan \"semua kelas kepada\"), kemudian tekan \"Serahkan kelas\". Kelas yang belum dipilih kekal menunggu.",
+    ],
+  },
+  {
+    id: "sah-daftar", tajuk: "Sahkan pendaftaran guru baharu dan laporkan guru yang telah berpindah", kata: "sahkan pendaftaran daftar baharu belum disahkan pengesahan akaun guru baharu lapor laporkan berpindah bersara pengguna sekolah",
+    boleh: semua, siapa: "Pentadbir Sekolah, Admin dan Superadmin", halaman: "utama",
+    langkah: [
+      "Guru yang mendaftar sendiri hanya melihat data sendiri sehingga disahkan; mereka belum boleh mendaftar kelas SPM atau membuat aduan e-Fasiliti.",
+      "Pentadbir Sekolah: klik nama anda di penjuru kanan atas dan pilih \"Pengguna sekolah\" (atau tekan \"Semak\" pada notis di papan pemuka). Tekan \"Sahkan\", atau \"Bukan dari sekolah ini\" untuk menolak (akaun tanpa data dibuang).",
+      "Dalam senarai \"Guru dan staf\" yang sama, tekan \"Laporkan berpindah\" bagi guru yang telah bertukar atau bersara tetapi belum memohon. Nyatakan destinasi jika diketahui dan maklumat pertukaran. Superadmin akan melengkapkannya.",
+      "Guru yang dilaporkan boleh melihat laporan itu dalam \"Tukar sekolah / pejabat\" dan menekan \"Saya belum berpindah\" jika laporan tidak betul.",
+      "Admin dan Superadmin juga boleh mengesahkan pendaftaran dalam \"Urus Pengguna & Peranan\".",
     ],
   },
   {

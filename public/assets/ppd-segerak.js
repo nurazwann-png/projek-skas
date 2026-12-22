@@ -39,6 +39,8 @@
   };
   const AWALAN = ['skas_gps_sejarah:', 'skas_gps_sasaran:'];
   const K_BARIS = 'ppd_segerak_baris', K_SESI = 'ppd_sesi';
+  // Halaman semasa (untuk log audit yang ditulis oleh pelayan)
+  const TEMPAT = (location.pathname.split('/').filter(Boolean)[0] || 'ppd-dalat').replace('.html', '');
 
   let LS;
   try { LS = window.localStorage; LS.getItem('x'); } catch { return; } // tanpa localStorage: tiada apa boleh disegerakkan
@@ -127,7 +129,7 @@
   // Muat segerak (menyekat) supaya skrip aplikasi selepas ini melihat data terkini
   function muat() {
     if (baris.length) {
-      const r = xhr('POST', '/api/stor', { ops: baris });
+      const r = xhr('POST', '/api/stor', { ops: baris, tempat: TEMPAT });
       if (!r) { luarTalian = true; ambilSalin(); return false; }
       if (r.status === 200) { baris = []; simpanBaris(); }
       // 401: sesi tamat; baris gilir dikekalkan dan dihantar selepas log masuk semula
@@ -137,7 +139,8 @@
     luarTalian = false;
     keadaan.demo = !!r.j.demo; keadaan.clientId = r.j.clientId || null;
     // Data contoh hanya dijana oleh pelayar dalam mod demo; sistem sebenar bermula kosong
-    window.PPD_TANPA_BENIH = !keadaan.demo;
+    // Data ditapis ikut skop: senarai kosong di pelayar tidak bermakna pangkalan data kosong, jadi jangan jana data contoh
+    window.PPD_TANPA_BENIH = !keadaan.demo || !!r.j.ditapis;
     if (r.status === 200) { guna(r.j, true); tetapSesi(r.j); }
     else {
       guna(r.j, false);
@@ -181,7 +184,7 @@
     if (sedangHantar || !baris.length || !baca(K_SESI)) return;
     const n = baris.length; sedangHantar = n;
     try {
-      const res = await fetch('/api/stor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops: baris.slice(0, n) }) });
+      const res = await fetch('/api/stor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops: baris.slice(0, n), tempat: TEMPAT }) });
       if (res.status === 401) { sedangHantar = 0; keWelcome(); return; } // baris gilir dikekalkan; dihantar selepas log masuk semula
       if (!res.ok) throw new Error('pelayan ' + res.status);
       const j = await res.json();

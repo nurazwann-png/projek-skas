@@ -187,7 +187,7 @@
     const on = !t.roles.includes(role);
     t.roles = on ? [...t.roles, role] : t.roles.filter(r => r !== role);
     saveUsers(list);
-    logAudit({ tindakan: on ? 'beri' : 'tarik', role, sasaranId: t.id, sasaranNama: t.nama });
+    // Log audit peranan ditulis oleh pelayan (/api/stor) apabila perubahan diterima
     return { ok: true, on, user: t };
   }
 
@@ -200,7 +200,7 @@
     const tempat = (location.pathname.split('/').pop() || '').replace('.html', '');
     write(AUDIT_KEY, [{ t: Date.now(), olehId: me ? me.id : null, olehNama: me ? me.nama : '—', olehTahap: s ? s.level : null, tempat, ...e }, ...auditLog()].slice(0, 500));
   }
-  const TEMPAT = { 'ppd-dalat': 'Portal', 'skas-preview': 'SK@S', 'spm-analytics': 'SPM', 'e-fasiliti': 'e-Fasiliti', ppk: 'Analisis PPK' };
+  const TEMPAT = { 'ppd-dalat': 'Portal', 'skas-preview': 'SK@S', 'spm-analytics': 'SPM', spm: 'SPM', 'e-fasiliti': 'e-Fasiliti', ppk: 'Analisis PPK', laporan: 'Laporan', pbppp: 'PBPPP' };
   function auditHTML(list) {
     if (!list.length) return '<div class="aud-kosong">Tiada perubahan direkodkan lagi.</div>';
     return list.map(e => {
@@ -218,6 +218,9 @@
         'keluar-daerah': `menandakan <b>${esc(e.sasaranNama)}</b> ${esc(e.ke)} (dari <b>${esc(e.dari)}</b>); akaun tidak lagi boleh log masuk`,
         'mohon-pindah': `memohon tukar sekolah`,
         'tolak-pindah': `menolak permohonan tukar sekolah <b>${esc(e.sasaranNama)}</b>`,
+        'lapor-pindah': `melaporkan <b>${esc(e.sasaranNama)}</b> telah berpindah`,
+        'sah-daftar': `mengesahkan pendaftaran <b>${esc(e.sasaranNama)}</b>${e.kodSekolah ? ` di <b>${esc(e.kodSekolah)}</b>` : ''}`,
+        'tolak-daftar': `menolak pendaftaran <b>${esc(e.sasaranNama)}</b>${e.kodSekolah ? ` di <b>${esc(e.kodSekolah)}</b>` : ''} (akaun dibuang)`,
         'ppk-eksport-pol': `mengeksport senarai Pelan Operasi Latihan <b>${esc(e.sasaranNama)}</b>`,
       }[e.tindakan] || esc(e.tindakan);
       const masa = new Date(e.t).toLocaleString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
