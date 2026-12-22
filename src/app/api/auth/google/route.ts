@@ -19,6 +19,7 @@ export async function POST(req: NextRequest) {
     await tambahAudit({ t: Date.now(), olehId: baru.id, olehNama: baru.nama, olehTahap: "superadmin", tempat: "welcome", tindakan: "daftar-sendiri", sasaranId: baru.id, sasaranNama: baru.nama, kodSekolah: "PPDDLT" });
     u = baru;
   }
+  if (u?.keluar) return NextResponse.json({ ok: false, mesej: "Akaun ini telah ditandakan keluar dari Daerah Dalat. Jika anda kembali bertugas di daerah ini, hubungi PPD Dalat untuk mengaktifkan semula akaun." }, { status: 403 });
   if (!u) return tetapPra(NextResponse.json({ ok: false, perluDaftar: true, emel: g.emel, nama }), g.emel, nama);
   return tetapSesi(NextResponse.json({ ok: true, uid: u.id }), u.id);
 }

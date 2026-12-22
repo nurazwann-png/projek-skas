@@ -49,6 +49,8 @@ export interface KelasBelum {
   guru: string;
   belum: number;
   jumlah: number;
+  /** Guru telah berpindah; kelas menunggu diserahkan oleh Pentadbir sekolah */
+  berpindah?: boolean;
 }
 
 export interface Komposisi {
@@ -245,7 +247,7 @@ export function analisisDaerah(kelas: Kelas[], marks: Marks, sekolahInduk: Sekol
       isiPct: rekod.length ? Math.round(((rekod.length - jumlahBelum) / rekod.length) * 100) : 0,
       bilKelas: ks.length,
       kelasBelum: ks
-        .map((k) => ({ id: k.id, label: `${k.tingkatan} ${k.kelas} · ${k.subjek}`, guru: k.guru, belum: belumIsi(k), jumlah: k.pelajar.length }))
+        .map((k) => ({ id: k.id, label: `${k.tingkatan} ${k.kelas} · ${k.subjek}`, guru: k.guru, belum: belumIsi(k), jumlah: k.pelajar.length, berpindah: !k.guruId && !!k.berpindah }))
         .filter((k) => k.belum > 0),
       panitia,
       komposisi,

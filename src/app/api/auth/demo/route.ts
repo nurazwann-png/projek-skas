@@ -8,6 +8,7 @@ export async function POST(req: NextRequest) {
   const { emel } = await req.json().catch(() => ({}));
   const e = String(emel || "").trim().toLowerCase();
   const u = await cariPenggunaEmel(e);
+  if (u?.keluar) return NextResponse.json({ ok: false, mesej: "Akaun ini telah ditandakan keluar dari Daerah Dalat. Jika anda kembali bertugas di daerah ini, hubungi PPD Dalat untuk mengaktifkan semula akaun." }, { status: 403 });
   if (u) return tetapSesi(NextResponse.json({ ok: true, uid: u.id }), u.id);
   if (!DOMAIN_RASMI.includes(domain(e))) {
     return NextResponse.json({ ok: false, mesej: `Emel ini belum berdaftar. Pendaftaran hanya untuk emel rasmi KPM (${DOMAIN_RASMI.map((d) => "@" + d).join(" atau ")}).` }, { status: 403 });

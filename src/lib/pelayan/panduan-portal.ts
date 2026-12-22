@@ -7,7 +7,8 @@ export interface KonteksPanduan {
   apps?: string[];
   tahap: "pengguna" | "sekolah" | "admin" | "superadmin";
   pejabat: boolean; // pegawai di pejabat PPD Dalat
-  spm: boolean; // boleh guna Analitik SPM (sekolah menengah, pejabat PPD atau admin)
+  spm: boolean; // boleh guna Analitik SPM (warga SMK, Admin SPM atau Superadmin)
+  skas?: boolean; // boleh guna SK@S (warga sekolah, Admin SK@S atau Superadmin)
 }
 
 const ada = (k: KonteksPanduan, app: string) => !k.apps?.length || k.apps.includes(app);
@@ -16,11 +17,11 @@ const tinggi = (k: KonteksPanduan) => k.roles.some((r) => r === "superadmin" || 
 const admin = (app: string) => (k: KonteksPanduan) => ada(k, app) && (superadmin(k) || k.roles.includes(`admin_${app}`));
 const pentadbir = (app: string) => (k: KonteksPanduan) => admin(app)(k) || (ada(k, app) && k.roles.includes(`sekolah_${app}`));
 const semua = () => true;
-const skas = (k: KonteksPanduan) => ada(k, "skas");
+const skas = (k: KonteksPanduan) => ada(k, "skas") && k.skas !== false;
 const spm = (k: KonteksPanduan) => ada(k, "spm") && k.spm;
 const efasiliti = (k: KonteksPanduan) => ada(k, "efasiliti");
 const sekolahFasiliti = (k: KonteksPanduan) => efasiliti(k) && !k.pejabat;
-const ppk = (k: KonteksPanduan) => ada(k, "ppk") && (tinggi(k) || k.pejabat);
+const ppk = (k: KonteksPanduan) => ada(k, "ppk") && (superadmin(k) || k.roles.includes("admin_ppk") || k.pejabat);
 const pbppp = (k: KonteksPanduan) => ada(k, "pbppp") && k.pejabat;
 
 type Syarat = (k: KonteksPanduan) => boolean;
@@ -70,6 +71,28 @@ const TOPIK: Topik[] = [
       "Pilih \"Profil Saya\" (lencana \"Lengkapkan\" muncul jika profil belum lengkap).",
       "Isi Jawatan dan Gred daripada senarai. Jika tiada dalam senarai, pilih \"Lain-lain (taip)\".",
       "Simpan. Profil ini dikongsi oleh SK@S dan MyKeberhasilan PBPPP, jadi tidak perlu diisi semula dalam aplikasi lain.",
+    ],
+  },
+  {
+    id: "pindah", tajuk: "Berpindah sekolah atau pejabat (mohon tukar sekolah)", kata: "pindah tukar sekolah pejabat berpindah pertukaran mohon transfer keluar daerah ppd lain sekolah baharu",
+    boleh: semua, siapa: "Semua pengguna, termasuk pegawai PPD", halaman: "utama",
+    langkah: [
+      "Klik nama anda di penjuru kanan atas papan pemuka dan pilih \"Tukar sekolah / pejabat\".",
+      "Pilih sekolah atau pejabat baharu. Jika anda bertukar ke luar Daerah Dalat, pilih \"Keluar dari Daerah Dalat\".",
+      "Nyatakan sebab atau rujukan surat arahan pertukaran, kemudian hantar. Superadmin PPD Dalat akan menyemak dan meluluskannya.",
+      "Selepas diluluskan: peranan Pentadbir Sekolah di sekolah lama ditarik, rekod SK@S yang telah dihantar kekal dikira untuk sekolah lama, dan kelas SPM anda diserahkan oleh Pentadbir sekolah lama kepada guru lain (markah kekal).",
+      "Jika keluar daerah, akaun tidak lagi boleh log masuk. Jika kembali bertugas di Daerah Dalat, hubungi PPD Dalat untuk mengaktifkan semula akaun.",
+    ],
+  },
+  {
+    id: "pindah-urus", tajuk: "Luluskan pertukaran atau pindahkan pengguna", kata: "lulus permohonan pindah tukar sekolah pindahkan pengguna aktifkan semula keluar daerah serahkan kelas guru berpindah",
+    boleh: superadmin, siapa: "Superadmin", halaman: "utama",
+    langkah: [
+      "Buka \"Urus Pengguna & Peranan\". Permohonan yang menunggu dipaparkan di bahagian atas senarai pengguna.",
+      "Tekan \"Semak & luluskan\" untuk melihat kesannya (peranan ditarik, rekod SK@S, kelas SPM) sebelum meluluskan, atau \"Tolak\" dengan ulasan.",
+      "Untuk memindahkan terus tanpa permohonan, tekan \"Pindah\" pada baris pengguna. Akaun yang keluar daerah boleh diaktifkan semula daripada senarai \"Akaun keluar daerah\".",
+      "Jika pegawai PPD yang dipindahkan ialah PP1/PP2 dalam PBPPP, maklumkan Admin PBPPP untuk menetapkan PP baharu.",
+      "Kelas SPM guru yang berpindah dipaparkan dengan lencana \"Telah berpindah\" dalam tab Semak Pengisian Pentadbir SPM sekolah lama. Pilih guru penerima bagi setiap kelas (boleh guru berbeza, atau guna pintasan \"semua kelas kepada\"), kemudian tekan \"Serahkan kelas\". Kelas yang belum dipilih kekal menunggu.",
     ],
   },
   {

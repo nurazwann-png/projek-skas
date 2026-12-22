@@ -19,7 +19,7 @@ type Markah = { ar1?: number | null; ar2?: number | null; percubaan?: number | n
 type Pelajar = { id: string; muridId?: string; nama: string };
 type Kelas = { id: string; sekolah: string; kodSekolah?: string; subjek: string; tingkatan: string; kelas: string; guru: string; guruId?: string | null; pelajar: Pelajar[] };
 type Tiket = { id: string; sekolah: string; kodSekolah?: string; tajuk: string; kategori?: string; keutamaan?: string; status: string; tarikh: string; pelaporId?: string };
-type Rekod = { id?: string; program?: string; tarikh?: string; status?: string; level?: string };
+type Rekod = { id?: string; kodSekolah?: string; program?: string; tarikh?: string; status?: string; level?: string };
 type Org = { kod: string; nama: string; jenis?: string };
 
 export type Skop = { jenis: "daerah" } | { jenis: "sekolah"; kod: string; nama: string } | { jenis: "sendiri"; kod: string; nama: string } | { jenis: "tiada"; sebab: string };
@@ -69,10 +69,14 @@ export async function muatData(aktor: PenggunaStor, tahapDiminta?: unknown): Pro
 
   const skopApp = (app: App): Skop => {
     if (aktor.apps?.length && !aktor.apps.includes(app)) return { jenis: "tiada", sebab: "Akaun ini hanya untuk aplikasi " + aktor.apps.join(", ").toUpperCase().replace("SKAS", "SK@S") + "." };
-    if (app === "spm" && tahap !== "superadmin" && !(tahap === "admin" && aktor.roles.includes("admin_spm"))) {
-      const menengah = o ? o.jenis === "Pejabat" || SEKOLAH_MENENGAH.test(namaSekolah) : SEKOLAH_MENENGAH.test(namaSekolah) || /^PPD\b/.test(namaSekolah);
-      if (!menengah) return { jenis: "tiada", sebab: "Analitik SPM hanya untuk sekolah menengah (SMK). Sekolah pengguna ini tidak menggunakan Analitik SPM." };
-    }
+    // Sepadan dengan aksesApp() dalam public/assets/ppd-auth.js: SK@S untuk warga sekolah, SPM untuk warga SMK
+    // (selain Superadmin dan admin aplikasi itu). Pegawai PPD biasa tidak menggunakan kedua-duanya.
+    const adminApp = (tahap === "superadmin" && aktor.roles.includes("superadmin")) || (tahap === "admin" && aktor.roles.includes(`admin_${app}`));
+    const pejabat = o ? o.jenis === "Pejabat" : /^(PPD|JPN)\b/.test(namaSekolah);
+    if (!adminApp && (app === "spm" || app === "skas") && pejabat)
+      return { jenis: "tiada", sebab: `${app === "spm" ? "Analitik SPM" : "SK@S"} untuk warga sekolah; pegawai PPD tanpa peranan admin aplikasi ini tidak menggunakannya.` };
+    if (!adminApp && app === "spm" && !SEKOLAH_MENENGAH.test(namaSekolah))
+      return { jenis: "tiada", sebab: "Analitik SPM hanya untuk sekolah menengah (SMK). Sekolah pengguna ini tidak menggunakan Analitik SPM." };
     if (tahap === "superadmin" && aktor.roles.includes("superadmin")) return { jenis: "daerah" };
     if (tahap === "admin" && aktor.roles.includes(`admin_${app}`)) return { jenis: "daerah" };
     if ((tahap === "admin" || tahap === "sekolah") && aktor.roles.includes(`sekolah_${app}`)) return { jenis: "sekolah", kod: aktor.kodSekolah, nama: namaSekolah };
@@ -96,7 +100,10 @@ export async function muatData(aktor: PenggunaStor, tahapDiminta?: unknown): Pro
   const semuaRekod = (s.ppd_skas_rekod as Record<string, Rekod[]>) || {};
   const rekod =
     skop.skas.jenis === "daerah" ? semuaRekod
-      : skop.skas.jenis === "sekolah" ? Object.fromEntries(Object.entries(semuaRekod).filter(([uid]) => ahli.has(uid)))
+      // Rekod dikira untuk sekolah yang dicop padanya; rekod belum dicop ikut sekolah semasa guru
+      : skop.skas.jenis === "sekolah" ? Object.fromEntries(Object.entries(semuaRekod)
+        .map(([uid, ls]) => [uid, (ls || []).filter((r) => (r.kodSekolah ? r.kodSekolah === aktor.kodSekolah : ahli.has(uid)))] as const)
+        .filter(([, ls]) => ls.length))
         : skop.skas.jenis === "sendiri" && semuaRekod[aktor.id] ? { [aktor.id]: semuaRekod[aktor.id] } : {};
 
   // Markah hanya bagi murid dalam kelas yang berada dalam skop

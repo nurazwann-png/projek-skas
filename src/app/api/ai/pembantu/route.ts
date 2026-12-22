@@ -201,7 +201,7 @@ export async function POST(req: NextRequest) {
   }
 
   const d = await muatData(aktor, b?.tahap);
-  const k: KonteksPanduan = { roles: aktor.roles, apps: aktor.apps, tahap: d.tahap, pejabat: await aksesPbppp(aktor), spm: d.skop.spm.jenis !== "tiada" };
+  const k: KonteksPanduan = { roles: aktor.roles, apps: aktor.apps, tahap: d.tahap, pejabat: await aksesPbppp(aktor), spm: d.skop.spm.jenis !== "tiada", skas: d.skop.skas.jenis !== "tiada" };
   const halaman = halamanDari(typeof b?.halaman === "string" ? b.halaman : "");
   // Analisis PPK: hanya apabila pengguna sedang membuka aplikasi itu dan ialah pegawai PPD
   const ppk = sahKonteksPpk(b?.ppk);

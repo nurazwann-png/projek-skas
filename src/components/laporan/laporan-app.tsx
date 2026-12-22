@@ -13,7 +13,7 @@ import { muatStorPortal, type PPDAuthApi, type PPDDataApi, type Pengguna, type S
 import { analisisDaerah, fmtGps } from "@/lib/spm/analitik";
 
 type SemakanAI = { keputusan?: string; kategori?: string; keyakinan?: number; diubah?: { lbl: string }[] };
-type Rekod = { id?: string; program?: string; level?: string; tahap?: string; peranan?: string; tarikh?: string; semakanAI?: SemakanAI };
+type Rekod = { id?: string; kodSekolah?: string; program?: string; level?: string; tahap?: string; peranan?: string; tarikh?: string; semakanAI?: SemakanAI };
 type MaklumBalas = { salah?: string[] };
 type DataPenuh = PPDDataApi & { skas: { all(): Record<string, Rekod[]> }; sekolahUser(u: Pengguna): { kod: string; nama: string } | null };
 type AuthPenuh = PPDAuthApi & { users(): Pengguna[] };
@@ -105,10 +105,16 @@ export function LaporanApp() {
     void versi;
     if (k.status !== "sedia") return [];
     const pengguna = new Map(k.auth.users().map((u) => [u.id, u]));
+    const namaSekolah = new Map(k.data.sekolahList().map((s) => [s.kod, s.nama]));
+    // Rekod dikira untuk sekolah yang dicop padanya (guru yang berpindah: rekod lama kekal di sekolah lama)
     return Object.entries(k.data.skas.all())
-      .flatMap(([uid, senarai]) => (senarai || []).map((r) => ({ r, guru: pengguna.get(uid) })))
-      .filter((x) => daerah || (x.guru && x.guru.kodSekolah === k.pengguna.kodSekolah))
-      .sort((a, b) => (a.guru?.org || "").localeCompare(b.guru?.org || "") || (b.r.tarikh || "").localeCompare(a.r.tarikh || ""));
+      .flatMap(([uid, senarai]) => (senarai || []).map((r) => {
+        const guru = pengguna.get(uid);
+        const kod = r.kodSekolah || guru?.kodSekolah || "";
+        return { r, guru, kod, sekolah: namaSekolah.get(kod) || guru?.org || "" };
+      }))
+      .filter((x) => daerah || (!!x.kod && x.kod === k.pengguna.kodSekolah))
+      .sort((a, b) => a.sekolah.localeCompare(b.sekolah) || (b.r.tarikh || "").localeCompare(a.r.tarikh || ""));
   }, [k, daerah, versi]);
 
   const spm = useMemo(() => {
@@ -153,7 +159,7 @@ export function LaporanApp() {
   };
 
   const kepalaSkpm = ["Sekolah", "Guru", "Program / pencapaian", "Peringkat", "Tahap", "Peranan", "Tarikh"];
-  const barisSkpm = rekod.map((x) => [x.guru?.org || "", x.guru?.nama || "", x.r.program || "", PERINGKAT[x.r.level || ""] || x.r.level || "", TAHAP[x.r.tahap || ""] || x.r.tahap || "", x.r.peranan || "", x.r.tarikh || ""]);
+  const barisSkpm = rekod.map((x) => [x.sekolah, x.guru?.nama || "", x.r.program || "", PERINGKAT[x.r.level || ""] || x.r.level || "", TAHAP[x.r.tahap || ""] || x.r.tahap || "", x.r.peranan || "", x.r.tarikh || ""]);
   const bilGuru = new Set(rekod.map((x) => x.guru?.id).filter(Boolean)).size;
   const kepalaSpm = ["Sekolah", "GPS", "% murid lulus semua subjek", "Murid", "Murid berisiko", "% pengisian markah", "Kelas belum lengkap"];
   const barisSpm = (spm?.sekolah || []).map((s) => [s.nama, s.gps, s.lulusPct, s.bilMurid, s.berisiko, s.isiPct, s.kelasBelum.length]);
@@ -227,7 +233,7 @@ export function LaporanApp() {
                     <tbody>
                       {rekod.map((x, i) => (
                         <tr key={(x.r.id || "") + i}>
-                          <Td>{x.guru?.org}</Td>
+                          <Td>{x.sekolah}</Td>
                           <Td className="font-medium text-gray-900">{x.guru?.nama}</Td>
                           <Td className="max-w-xs whitespace-normal">{x.r.program}</Td>
                           <Td>{PERINGKAT[x.r.level || ""] || x.r.level}</Td>

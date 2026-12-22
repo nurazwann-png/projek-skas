@@ -41,6 +41,8 @@ export interface KelasIsi {
   label: string; // "5 AMANAH"
   subjek: string;
   guru: string;
+  /** Guru telah berpindah: kelas tiada pemilik sehingga diserahkan */
+  berpindah: boolean;
   belum: number;
   jumlah: number;
   peringatan: Peringatan | null;
@@ -62,7 +64,7 @@ export interface Pengisian {
 }
 
 function kiraPengisian(kelas: Kelas[], marks: Marks, pe: Peperiksaan, baki: number, ingat: (id: string) => Peringatan | null): Pengisian {
-  const baris: KelasIsi[] = kelas.map((k) => ({ id: k.id, label: labelKelas(k), subjek: k.subjek, guru: k.guru, belum: belumIsi(k, pe.key, marks), jumlah: (k.pelajar || []).length, peringatan: ingat(k.id) }));
+  const baris: KelasIsi[] = kelas.map((k) => ({ id: k.id, label: labelKelas(k), subjek: k.subjek, guru: k.guru, berpindah: !k.guruId && !!k.berpindah, belum: belumIsi(k, pe.key, marks), jumlah: (k.pelajar || []).length, peringatan: ingat(k.id) }));
   const ikutGuru = new Map<string, KelasIsi[]>();
   baris.forEach((b) => ikutGuru.set(b.guru, [...(ikutGuru.get(b.guru) || []), b]));
   const lengkap = {} as Record<UjianKey, number>;

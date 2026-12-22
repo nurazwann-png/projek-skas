@@ -215,9 +215,10 @@ export function TabSemak({ d, data, pengguna, segar, makluman }: PropTab) {
   const pe = d.peperiksaan;
   const lengkap = d.sekolah.filter((s) => s.isiPct >= 100).length;
   const hantar = (s: AnalisisSekolah) => {
-    s.kelasBelum.forEach((k) => data.peringatan.hantar(k.id, { id: pengguna.id, nama: pengguna.nama }));
+    s.kelasBelum.filter((k) => !k.berpindah).forEach((k) => data.peringatan.hantar(k.id, { id: pengguna.id, nama: pengguna.nama }));
     segar();
-    makluman(`Peringatan dihantar kepada guru ${s.kelasBelum.length} kelas di ${s.nama}`);
+    const n = s.kelasBelum.filter((k) => !k.berpindah).length;
+    makluman(`Peringatan dihantar kepada guru ${n} kelas di ${s.nama}`);
   };
   return (
     <div className="space-y-5">
@@ -259,6 +260,7 @@ export function TabSemak({ d, data, pengguna, segar, makluman }: PropTab) {
                         <span className="min-w-0">
                           <span className="font-medium text-gray-900">{k.label}</span>
                           <span className="ml-2 text-xs text-gray-500">{k.guru}</span>
+                          {k.berpindah && <Badge variant="warning" className="ml-2">Guru berpindah, menunggu penyerahan</Badge>}
                         </span>
                         <span className="flex items-center gap-2">
                           {ing && <span className="text-xs text-gray-500">Peringatan dihantar {tarikhMs(ing.t)}</span>}

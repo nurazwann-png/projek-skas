@@ -61,7 +61,8 @@ export async function bacaPra(req: NextRequest) {
 export async function penggunaSemasa(req: NextRequest): Promise<PenggunaStor | null> {
   const s = await sahkan<{ uid: string }>(req.cookies.get(KUKI_SESI)?.value);
   if (!s?.uid) return null;
-  return cariPengguna(s.uid);
+  const u = await cariPengguna(s.uid);
+  return u && !u.keluar ? u : null; // akaun keluar daerah hilang akses serta-merta
 }
 
 export const tidakSah = (mesej = "Sila log masuk.") => NextResponse.json({ ralat: mesej }, { status: 401, headers: { "Cache-Control": "no-store" } });

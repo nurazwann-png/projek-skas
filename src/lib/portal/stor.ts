@@ -25,6 +25,9 @@ export interface Kelas {
   tahun?: string;
   guru: string;
   guruId?: string | null;
+  /** Guru asal yang telah berpindah (kelas dilepaskan untuk diserahkan oleh Pentadbir sekolah). */
+  guruAsal?: { id: string; nama: string };
+  berpindah?: number;
   pelajar: Pelajar[];
 }
 

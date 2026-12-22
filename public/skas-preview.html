@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="assets/ppd-segerak.js"></script>
 <script src="assets/ppd-auth.js"></script>
-<script>PPDAuth.guard();</script>
+<script>if (PPDAuth.guard() && !PPDAuth.aksesApp(PPDAuth.currentUser(), 'skas')) location.replace('/ppd-dalat.html');</script>
 <script src="assets/ppd-data.js"></script>
 <script src="assets/ppd-ui.js"></script>
 <script src="assets/ppd-profil.js"></script>
@@ -752,14 +752,18 @@ function jenisSekolah(nama) {
 function binaSekolah() {
   const users = PPDAuth.users();
   const rekod = PPDData.skas.all(), rekSekolah = PPDData.skas.sekolahAll();
+  // Rekod dikira untuk sekolah yang dicop padanya: guru yang telah berpindah keluar kekal disenaraikan di sekolah lama
+  // (dengan rekod semasa di sekolah itu sahaja), dan guru yang berpindah masuk hanya membawa rekod di sekolah ini.
+  const diSini = (u, kod) => (rekod[u.id] || []).filter(r => PPDData.skas.sekolahRekod(r, u.id) === kod);
   return PPDData.sekolahList().map(s => ({
     id: s.kod, kod: s.kod, name: s.nama, jenis: jenisSekolah(s.nama), av: PPDAuth.initials(s.nama),
-    teachers: users.filter(u => u.kodSekolah === s.kod).map(u => {
+    teachers: users.filter(u => u.kodSekolah === s.kod || (u.kodSekolah !== s.kod && diSini(u, s.kod).length)).map(u => {
       const p = PPDData.skas.profil(u.id); // profil tersimpan (ppd_profil)
+      const pindah = u.kodSekolah !== s.kod;
       return {
-        id: u.id, uid: u.id, name: u.nama, jawatan: p.jawatan || 'Guru', av: PPDAuth.initials(u.nama),
+        id: u.id, uid: u.id, name: u.nama, jawatan: pindah ? 'Telah berpindah' : (p.jawatan || 'Guru'), av: PPDAuth.initials(u.nama),
         mataPelajaran: p.mataPelajaran || '', emel: u.emel, tahunMula: p.tahunMula || null, gred: PPDProfil.gredBaharu(p.gred),
-        records: rekod[u.id] || [],
+        records: diSini(u, s.kod), berpindah: pindah,
       };
     }),
     schoolRecords: rekSekolah[s.kod] || [],

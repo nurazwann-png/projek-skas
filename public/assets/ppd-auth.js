@@ -73,22 +73,25 @@
   function orgByKod(kod) { const k = kodBesar(kod); return organisasi().find(o => o.kod === k) || null; }
   // Analitik SPM hanya untuk sekolah menengah (SMK dan setaraf) serta pegawai PPD; SK dan SJK tidak menduduki SPM.
   const sekolahMenengah = nama => /^(SMK|SMKA|SMA|SM|SMT|SMS|SBP|KOLEJ|MRSM)\b/.test(besar(nama));
+  // Akses kad aplikasi (Superadmin: semua):
+  //   SK@S      : guru (pengguna sekolah), Pentadbir Sekolah SK@S, Admin SK@S
+  //   Analisis PPK, MyKeberhasilan PBPPP : pegawai PPD (pejabat), admin aplikasi itu
+  //   Analitik SPM : guru dan Pentadbir di sekolah menengah (SMK), Admin SPM
+  //   Lain-lain (e-Fasiliti, Laporan) : semua pengguna
+  // Disemak juga di pelayan: src/lib/pelayan/akses.ts
   function aksesApp(u, app) {
+    if (!u) return true;
     // Akaun terhad (contohnya akaun demo SK@S untuk nazir): hanya aplikasi yang disenaraikan
-    if (u && Array.isArray(u.apps) && u.apps.length && !u.apps.includes(app)) return false;
-    // Analisis PPK: pegawai PPD sahaja (Superadmin, Admin PPD, atau pengguna di pejabat PPD)
-    if (u && app === 'ppk') {
-      if ((u.roles || []).some(r => r === 'superadmin' || r.startsWith('admin_'))) return true;
-      const op = orgByKod(u.kodSekolah);
-      return !!op && op.jenis === 'Pejabat';
-    }
-    // MyKeberhasilan PBPPP: pegawai di pejabat PPD Dalat sahaja, bukan pengguna sekolah (disemak juga di pelayan)
-    if (u && app === 'pbppp') { const op = orgByKod(u.kodSekolah); return !!op && op.jenis === 'Pejabat'; }
-    if (!u || app !== 'spm') return true;
-    if ((u.roles || []).some(r => r === 'superadmin' || r.startsWith('admin_'))) return true;
+    if (Array.isArray(u.apps) && u.apps.length && !u.apps.includes(app)) return false;
+    const r = u.roles || [];
+    if (r.includes('superadmin') || r.includes('admin_' + app)) return true;
     const o = orgByKod(u.kodSekolah);
-    if (o) return o.jenis === 'Pejabat' || sekolahMenengah(o.nama);
-    return !u.org || /^PPD\b/.test(besar(u.org)) || sekolahMenengah(u.org);
+    const pejabat = o ? o.jenis === 'Pejabat' : /^(PPD|JPN)\b/.test(besar(u.org));
+    const namaSekolah = o ? o.nama : besar(u.org);
+    if (app === 'ppk' || app === 'pbppp') return pejabat;
+    if (app === 'skas') return !pejabat;
+    if (app === 'spm') return !pejabat && sekolahMenengah(namaSekolah);
+    return true;
   }
   function saveOrganisasi(list) { write(ORG_KEY, list.map(o => ({ ...o, kod: kodBesar(o.kod), nama: besar(o.nama) }))); }
 
@@ -211,6 +214,10 @@
         'sekolah-ubah': `mengemas kini maklumat <b>${esc(e.sasaranNama)}</b>`,
         'sekolah-padam': `memadam <b>${esc(e.sasaranNama)}</b> daripada senarai sekolah`,
         padam: `memadam akaun <b>${esc(e.sasaranNama)}</b>`,
+        'pindah-sekolah': `memindahkan <b>${esc(e.sasaranNama)}</b> dari <b>${esc(e.dari)}</b> ke <b>${esc(e.ke)}</b>${e.peranan && e.peranan.length ? ` (peranan ditarik: ${esc(e.peranan.map(r => ROLES[r] ? ROLES[r].label : r).join(', '))})` : ''}`,
+        'keluar-daerah': `menandakan <b>${esc(e.sasaranNama)}</b> ${esc(e.ke)} (dari <b>${esc(e.dari)}</b>); akaun tidak lagi boleh log masuk`,
+        'mohon-pindah': `memohon tukar sekolah`,
+        'tolak-pindah': `menolak permohonan tukar sekolah <b>${esc(e.sasaranNama)}</b>`,
         'ppk-eksport-pol': `mengeksport senarai Pelan Operasi Latihan <b>${esc(e.sasaranNama)}</b>`,
       }[e.tindakan] || esc(e.tindakan);
       const masa = new Date(e.t).toLocaleString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });

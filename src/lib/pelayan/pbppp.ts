@@ -2,7 +2,7 @@ import {
   bacaKoleksi, semuaInfoPegawai, semuaPemimpinSekolah, semuaPenetapanPp, senaraiPengguna, type PemimpinSekolah, type PenetapanPp, type PenggunaStor,
 } from "@/lib/pelayan/stor";
 
-// MyKeberhasilan PBPPP (/pbppp/): pegawai di pejabat PPD Dalat sahaja (bukan pengguna sekolah, walaupun berperanan admin).
+// MyKeberhasilan PBPPP (/pbppp/): pegawai di pejabat PPD Dalat (bukan pengguna sekolah, walaupun berperanan admin), dan Superadmin.
 // Akaun terhad kepada aplikasi lain juga ditolak. Sepadan dengan aksesApp(u, 'pbppp') dalam public/assets/ppd-auth.js.
 type Org = { kod: string; nama: string; jenis?: string };
 const semuaOrg = async () => (await bacaKoleksi<Org[]>("ppd_organisasi")) || [];
@@ -20,7 +20,8 @@ export async function namaDiSekolah(kod: string): Promise<string[]> {
 const bolehApp = (u: PenggunaStor) => !(Array.isArray(u.apps) && u.apps.length && !u.apps.includes("pbppp"));
 
 export async function aksesPbppp(u: PenggunaStor): Promise<boolean> {
-  return bolehApp(u) && (await orgPejabat()).has(u.kodSekolah);
+  if (!bolehApp(u)) return false;
+  return u.roles.includes("superadmin") || (await orgPejabat()).has(u.kodSekolah);
 }
 export const adminPbppp = (u: PenggunaStor) => u.roles.includes("superadmin") || u.roles.includes("admin_pbppp");
 

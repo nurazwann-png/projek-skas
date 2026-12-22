@@ -222,7 +222,19 @@
   const skas = {
     all: () => read(K.skas) || {},
     rekod: uid => (read(K.skas) || {})[uid] || [],
-    save(uid, list) { const all = skas.all(); all[uid] = list; return write(K.skas, all); },
+    // Setiap rekod dicop dengan sekolah guru semasa ia disimpan, supaya rekod kekal dikira untuk sekolah itu
+    // walaupun guru berpindah kemudian (cop untuk rekod lama dibuat oleh pelayan semasa pertukaran sekolah).
+    save(uid, list) {
+      const kod = (window.PPDAuth && PPDAuth.findById(uid) || {}).kodSekolah || '';
+      const all = skas.all(); all[uid] = kod ? list.map(r => (r && !r.kodSekolah ? { ...r, kodSekolah: kod } : r)) : list;
+      return write(K.skas, all);
+    },
+    /** Sekolah bagi satu rekod 5.4.1: cop pada rekod, atau sekolah semasa guru jika belum dicop. */
+    sekolahRekod: (r, uid) => (r && r.kodSekolah) || (window.PPDAuth && PPDAuth.findById(uid) || {}).kodSekolah || '',
+    /** Semua rekod 5.4.1 yang dikira untuk sekolah ini: [{ uid, r }] (termasuk rekod guru yang telah berpindah keluar). */
+    untukSekolah(kod) {
+      return Object.entries(skas.all()).flatMap(([uid, ls]) => (ls || []).filter(r => skas.sekolahRekod(r, uid) === kod).map(r => ({ uid, r })));
+    },
     // Pencapaian Sekolah (5.4.2) ikut kod sekolah
     sekolahAll: () => read('ppd_skas_sekolah') || {},
     sekolah: kod => (read('ppd_skas_sekolah') || {})[kod] || [],

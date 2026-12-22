@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="assets/ppd-segerak.js"></script>
 <script src="assets/ppd-auth.js"></script>
-<script>PPDAuth.guard();</script>
+<script>if (PPDAuth.guard() && !PPDAuth.aksesApp(PPDAuth.currentUser(), 'spm')) location.replace('/ppd-dalat.html');</script>
 <script src="assets/ppd-data.js"></script>
 <script src="assets/ppd-ui.js"></script>
 <script src="assets/ppd-peta.js"></script>

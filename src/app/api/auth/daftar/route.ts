@@ -12,7 +12,9 @@ export async function POST(req: NextRequest) {
   const gagal = (medan: string, msg: string, status = 400) => NextResponse.json({ ok: false, medan, msg }, { status });
   if (!emel) return gagal("emel", "Sila log masuk dengan Google dahulu.", 401);
   if (!DOMAIN_RASMI.includes(domain(emel))) return gagal("emel", `Hanya emel rasmi KPM (${DOMAIN_RASMI.map((d) => "@" + d).join(" atau ")}) boleh mendaftar.`);
-  if (await cariPenggunaEmel(emel)) return gagal("emel", "Emel ini sudah berdaftar. Sila log masuk.");
+  const sedia = await cariPenggunaEmel(emel);
+  if (sedia?.keluar) return gagal("emel", "Akaun ini telah ditandakan keluar dari Daerah Dalat. Hubungi PPD Dalat untuk mengaktifkan semula akaun.");
+  if (sedia) return gagal("emel", "Emel ini sudah berdaftar. Sila log masuk.");
   const nama = bersihNama(String(b.nama || ""));
   if (nama.length < 3) return gagal("nama", "Masukkan nama penuh seperti dalam rekod rasmi.");
   const kod = String(b.kodSekolah || "").replace(/\s+/g, "").toUpperCase();

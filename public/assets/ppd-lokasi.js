@@ -80,6 +80,21 @@
     SK:   { label: 'Sekolah Kebangsaan',        pendek: 'SK',     warna: '#067647' },
   };
   const PPD = LOKASI[0];
+  // Lokasi pengguna yang log masuk (sekolah atau pejabat yang dipilih semasa pendaftaran): penanda ini berdenyut.
+  // Kod organisasi portal tidak semestinya sama dengan kod dalam senarai lokasi, jadi padanan utama ialah nama sekolah.
+  const normNama = v => String(v ?? '').toUpperCase().replace(/[().,'’-]/g, ' ')
+    .replace(/\bKAMPUNG\b/g, 'KG').replace(/\bSUNGAI\b/g, 'SG').replace(/\bSAINT\b/g, 'ST').replace(/\s+/g, ' ').trim();
+  function lokasiSaya() {
+    try {
+      const A = window.PPDAuth, u = A && A.currentUser && A.currentUser();
+      if (!u) return null;
+      const o = A.orgByKod ? A.orgByKod(u.kodSekolah) : null;
+      if (o ? o.jenis === 'Pejabat' : /^(PPD|JPN)\b/.test(normNama(u.org))) return PPD;
+      const nama = normNama(o ? o.nama : u.org), kod = String(u.kodSekolah || '').toUpperCase();
+      return LOKASI.find(l => l.jenis !== 'PPD' && normNama(l.nama) === nama) || LOKASI.find(l => l.jenis !== 'PPD' && l.kod === kod) || null;
+    } catch { return null; }
+  }
+  let SAYA = null;
   const CINCIN_KM = [10, 20, 30];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // Jarak garis lurus (haversine), dalam km
@@ -170,9 +185,10 @@
 .lk-pin.pilih{transform:scale(1.25);box-shadow:0 0 0 4px rgba(200,150,42,.55),0 6px 14px rgba(7,28,51,.35)}
 .lk-pin.ppd{width:56px;height:56px;border-width:4px;background:#fffdf6}
 .lk-pin.ppd img{width:44px;height:44px;border-radius:6px}
-.lk-pin.ppd::before{content:'';position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(200,150,42,.7);animation:lk-denyut 2.4s ease-out infinite}
+.lk-pin.saya{box-shadow:0 0 0 3px #c8962a,0 0 18px 4px rgba(200,150,42,.55),0 3px 8px rgba(7,28,51,.28)}
+.lk-pin.saya::before{content:'';position:absolute;inset:-10px;border-radius:50%;border:2px solid rgba(200,150,42,.75);animation:lk-denyut 2.4s ease-out infinite;pointer-events:none}
 @keyframes lk-denyut{from{transform:scale(.8);opacity:1}to{transform:scale(1.5);opacity:0}}
-@media (prefers-reduced-motion:reduce){.lk-pin.ppd::before{animation:none;opacity:.6}.lk-pin{transition:none}}
+@media (prefers-reduced-motion:reduce){.lk-pin.saya::before{animation:none;opacity:.6}.lk-pin{transition:none}}
 .lk-jauh .lk-pin:not(.ppd){transform:scale(.78)}
 .lk-jauh .lk-ikon:hover .lk-pin:not(.ppd){transform:scale(1)}
 /* Kelompok */
@@ -192,6 +208,7 @@
 .lk-legenda{background:rgba(255,255,255,.95);border-radius:10px;box-shadow:0 2px 10px rgba(7,28,51,.18);padding:8px 10px;font:600 11px/1.3 inherit;color:#475467;display:flex;flex-direction:column;gap:5px}
 .lk-legenda div{display:flex;align-items:center;gap:7px}
 .lk-legenda i{width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid currentColor;box-sizing:border-box}
+.lk-leg-isi .saya{width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid #c8962a;box-shadow:0 0 0 2px rgba(200,150,42,.35),0 0 6px 1px rgba(200,150,42,.6);box-sizing:border-box}
 .lk-legenda .cincin{width:14px;height:0;border:0;border-top:2px dashed #c8962a;border-radius:0;background:none}
 .lk-leg summary{cursor:pointer;list-style:none;font-weight:700;color:#0b2a4a;display:flex;align-items:center;gap:6px;min-height:20px}
 .lk-leg summary::-webkit-details-marker{display:none}
@@ -390,13 +407,14 @@
     const s = document.createElement('style'); s.id = 'lk-css'; s.textContent = CSS; document.head.appendChild(s);
   }
 
-  const htmlPin = l => `<div class="lk-pin${l.jenis === 'PPD' ? ' ppd' : ''}" style="--lk-c:${JENIS[l.jenis].warna}" data-lkp="${l.id}"><img src="${esc(l.logo)}" alt="" loading="lazy"></div>`;
+  const htmlPin = l => `<div class="lk-pin${l.jenis === 'PPD' ? ' ppd' : ''}${l === SAYA ? ' saya' : ''}" style="--lk-c:${JENIS[l.jenis].warna}" data-lkp="${l.id}"><img src="${esc(l.logo)}" alt="" loading="lazy"></div>`;
   const htmlKelompok = ls => `<div class="lk-klus"><div class="lk-klus-logo">${ls.slice(0, 3).map(l => `<img src="${esc(l.logo)}" alt="">`).join('')}</div><b>${ls.length}</b></div>`;
   // Telefon/tablet: skrol halaman tidak boleh "tersangkut" pada peta, dan petunjuk dilipat supaya tidak menutup peta
   const SENTUH = matchMedia('(pointer: coarse)').matches;
   const SEMPIT = () => matchMedia('(max-width: 600px)').matches;
   const htmlLegenda = () => `<details class="lk-leg"${SEMPIT() ? '' : ' open'}><summary>Petunjuk</summary><div class="lk-leg-isi">`
     + ['SMK', 'SJKC', 'SK', 'PPD'].map(t => `<div style="color:${JENIS[t].warna}"><i></i><span style="color:#475467">${JENIS[t].pendek === 'PPD' ? 'PPD Dalat' : JENIS[t].pendek}</span></div>`).join('')
+    + (SAYA ? `<div><i class="saya"></i><span>${SAYA === PPD ? 'Pejabat anda' : 'Sekolah anda'}</span></div>` : '')
     + '<div><i class="cincin"></i><span>Jarak dari PPD</span></div></div></details>';
   const BUTANG_SEMULA = '<button type="button" class="lk-butang" title="Papar seluruh daerah" aria-label="Papar seluruh daerah"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6"/></svg></button>';
 
@@ -475,7 +493,7 @@
     LOKASI.forEach(l => {
       const ppd = l.jenis === 'PPD';
       const m = L.marker([l.lat, l.lng], {
-        lk: l, title: l.nama, alt: l.nama, riseOnHover: true, zIndexOffset: ppd ? 1000 : 0,
+        lk: l, title: l.nama, alt: l.nama, riseOnHover: true, zIndexOffset: l === SAYA && !ppd ? 1100 : ppd ? 1000 : 0,
         icon: L.divIcon({ className: 'lk-ikon', html: htmlPin(l), iconSize: ppd ? [62, 72] : [50, 60], iconAnchor: ppd ? [31, 70] : [25, 58], popupAnchor: [0, ppd ? -66 : -54], tooltipAnchor: [0, ppd ? -66 : -54] }),
       }).bindPopup(popup(l, false), { className: 'lk-popup', maxWidth: 300, minWidth: 290, maxHeight: Math.max(280, petaEl.clientHeight - 90), autoPanPadding: [20, 20] });
       m.on('popupopen', e => h.bukaPopup(l, e.popup.getElement()));
@@ -492,10 +510,15 @@
 
     return {
       sumber: 'osm',
-      setPapar(ls) { lapisan.clearLayers(); ls.forEach(l => lapisan.addLayer(penanda[l.id])); },
+      setPapar(ls) {
+        lapisan.clearLayers();
+        // Lokasi pengguna sentiasa di luar kelompok supaya denyutnya kelihatan
+        if (SAYA && SAYA !== PPD) { const m = penanda[SAYA.id]; if (ls.includes(SAYA)) m.addTo(peta); else m.remove(); }
+        ls.forEach(l => { if (l !== SAYA) lapisan.addLayer(penanda[l.id]); });
+      },
       buka(l) {
         const m = penanda[l.id], b = () => m.openPopup();
-        if (lapisan.zoomToShowLayer && l.jenis !== 'PPD') lapisan.zoomToShowLayer(m, b);
+        if (lapisan.zoomToShowLayer && l.jenis !== 'PPD' && l !== SAYA) lapisan.zoomToShowLayer(m, b);
         else { peta.flyTo([l.lat, l.lng], 14, { duration: .6 }); peta.once('moveend', b); }
       },
       tutupPopup() { peta.closePopup(); },
@@ -592,7 +615,7 @@
 
     const penanda = {};
     LOKASI.forEach(l => {
-      const m = new AdvancedMarkerElement({ position: { lat: l.lat, lng: l.lng }, content: kandungan(htmlPin(l), 'lk-ikon lk-g-ikon'), title: l.nama, zIndex: l.jenis === 'PPD' ? 1000 : 10 });
+      const m = new AdvancedMarkerElement({ position: { lat: l.lat, lng: l.lng }, content: kandungan(htmlPin(l), 'lk-ikon lk-g-ikon'), title: l.nama, zIndex: l === SAYA && l !== PPD ? 1100 : l.jenis === 'PPD' ? 1000 : 10 });
       m.lk = l;
       m.addListener('click', () => bukaPop(l));
       penanda[l.id] = m;
@@ -610,8 +633,10 @@
       setPapar(ls) {
         const ada = new Set(ls.map(l => l.id));
         const sk = LOKASI.filter(l => l.jenis !== 'PPD');
-        if (klus) { klus.clearMarkers(); klus.addMarkers(ls.map(l => penanda[l.id])); }
-        else sk.forEach(l => { penanda[l.id].map = ada.has(l.id) ? peta : null; });
+        if (klus) {
+          klus.clearMarkers(); klus.addMarkers(ls.filter(l => l !== SAYA).map(l => penanda[l.id]));
+          if (SAYA && SAYA !== PPD) penanda[SAYA.id].map = ada.has(SAYA.id) ? peta : null; // di luar kelompok
+        } else sk.forEach(l => { penanda[l.id].map = ada.has(l.id) ? peta : null; });
       },
       buka(l) {
         peta.panTo({ lat: l.lat, lng: l.lng });
@@ -657,6 +682,7 @@
     const el = typeof hos === 'string' ? document.querySelector(hos) : hos;
     if (!el) return;
     pasangCss();
+    SAYA = lokasiSaya();
     const sekolah = LOKASI.filter(l => l.jenis !== 'PPD');
     const bil = t => sekolah.filter(l => l.jenis === t).length;
     const purata = sekolah.reduce((a, l) => a + l.laluan.km, 0) / sekolah.length;

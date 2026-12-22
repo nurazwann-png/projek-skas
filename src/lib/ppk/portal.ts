@@ -4,7 +4,7 @@ import type { Kelas, Marks, Pengguna } from "@/lib/portal/stor";
 import { gpsBagi, LULUS_MIN } from "@/lib/spm/analitik";
 import type { Baris } from "./jenis";
 
-export type RekodSkas = { program?: string; level?: string; tahap?: string; tarikh?: string; kategori?: string };
+export type RekodSkas = { kodSekolah?: string; program?: string; level?: string; tahap?: string; tarikh?: string; kategori?: string };
 const LEVEL: Record<string, string> = { INT: "Antarabangsa", NAT: "Kebangsaan", NEG: "Negeri", BAH: "Bahagian", DAE: "Daerah", SKL: "Sekolah" };
 const kunci = (v: unknown) => String(v ?? "").trim().toUpperCase();
 
@@ -21,7 +21,7 @@ export function skas541DariPortal(rekod: Record<string, RekodSkas[]>, pengguna: 
     const id = ikutEmel.get(u.emel.toLowerCase());
     if (id) dipadan++; else tanpaPadanan++;
     for (const r of senarai) {
-      baris.push({ ID_Guru: id || uid, Kod_Sekolah: kunci(u.kodSekolah), Program: r.program || "", Peringkat: LEVEL[r.level || ""] || r.level || "", Tahap: r.tahap || "", Tarikh: r.tarikh || "" });
+      baris.push({ ID_Guru: id || uid, Kod_Sekolah: kunci(r.kodSekolah || u.kodSekolah), Program: r.program || "", Peringkat: LEVEL[r.level || ""] || r.level || "", Tahap: r.tahap || "", Tarikh: r.tarikh || "" });
     }
   }
   return { baris, dipadan, tanpaPadanan };

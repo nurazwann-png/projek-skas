@@ -61,6 +61,8 @@ export interface PenggunaStor {
   roles: string[];
   apps?: string[]; // akaun terhad: hanya aplikasi ini (contohnya akaun demo SK@S)
   utama?: boolean; // akaun demo yang dipaparkan pada halaman log masuk
+  /** Telah keluar dari Daerah Dalat: akaun tidak boleh log masuk (Superadmin boleh mengaktifkan semula melalui Pindah). */
+  keluar?: { t: number; dari: string; ke?: string };
 }
 
 export const DOMAIN_RASMI = ["moe.gov.my", "moe-dl.edu.my"];
@@ -632,4 +634,108 @@ export async function tarikPengumuman(id: string) {
     const t = await q.query<{ nilai: string[] }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = 'ppd_pengumuman'`, [TERTIB]);
     if (t.rows[0]) await upsert(q, TERTIB, "ppd_pengumuman", t.rows[0].nilai.filter((x) => x !== id), null);
   });
+}
+
+
+/* ── Pertukaran sekolah / pejabat ─────────────────────────────────────────
+   Dilaksanakan di pelayan dalam satu transaksi supaya semua kesan berlaku serentak:
+   1. Sekolah pengguna ditukar (atau ditandakan keluar daerah).
+   2. Peranan Pentadbir Sekolah (sekolah_*) ditarik: ia sah di sekolah lama sahaja.
+      Ke sekolah: peranan Admin aplikasi juga ditarik (peranan daerah untuk pegawai PPD).
+      Keluar daerah: semua peranan ditarik.
+   3. Rekod SK@S sedia ada dicop dengan sekolah lama, supaya kekal dikira untuk sekolah itu.
+   4. Kelas SPM di sekolah lama dilepaskan (guruId kosong) untuk diserahkan oleh Pentadbir sekolah lama.
+   5. Meninggalkan PPD: skop pegawai Analisis PPK dibuang.
+   6. Log audit. Permohonan pengguna (jika ada) ditandakan diluluskan.
+   Koleksi permohonan "ppd_mohon_pindah" TIDAK tersenarai dalam KOLEKSI (pelayan sahaja). */
+export const KELUAR_DAERAH = "__keluar";
+export interface PermohonanPindah {
+  uid: string; nama: string; emel: string; dari: string; ke: string; keTeks?: string; sebab: string;
+  status: "menunggu" | "lulus" | "tolak"; t: number; olehKeputusan?: string; tKeputusan?: number; ulasan?: string;
+}
+export interface HasilPindah { ok: true; dari: string; ke: string; perananDitarik: string[]; perananKekal: string[]; rekodDicop: number; kelasDilepas: number; ppPbppp: number }
+
+type OrgRingkas = { kod: string; nama: string; jenis?: string };
+export async function pindahPengguna(aktor: PenggunaStor, uid: string, ke: string, o: { keTeks?: string; sebab?: string } = {}): Promise<HasilPindah | { ok: false; mesej: string }> {
+  const p = await db();
+  return p.transaksi(async (q) => {
+    const ur = await q.query<{ nilai: PenggunaStor }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_users' AND id = $1`, [uid]);
+    const u = ur.rows[0]?.nilai;
+    if (!u) return { ok: false as const, mesej: "Pengguna tidak dijumpai." };
+    const org = (await q.query<{ nilai: OrgRingkas }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_organisasi'`)).rows.map((r) => r.nilai);
+    const keluar = ke === KELUAR_DAERAH;
+    const oBaru = keluar ? null : org.find((x) => x.kod === ke);
+    if (!keluar && !oBaru) return { ok: false as const, mesej: "Sekolah atau pejabat baharu tidak dijumpai dalam senarai induk." };
+    const dari = u.kodSekolah || "";
+    if (!keluar && dari === ke && !u.keluar) return { ok: false as const, mesej: "Pengguna sudah berada di sekolah atau pejabat ini." };
+    const oLama = org.find((x) => x.kod === dari);
+    const pejabatLama = oLama?.jenis === "Pejabat", pejabatBaru = oBaru?.jenis === "Pejabat";
+    const roles = u.roles || [];
+    const tarik = roles.filter((r) => keluar || r.startsWith("sekolah_") || (!pejabatBaru && r.startsWith("admin_")));
+    const kekal = roles.filter((r) => !tarik.includes(r));
+    // Mesti kekal sekurang-kurangnya seorang Superadmin yang aktif
+    if (tarik.includes("superadmin")) {
+      const lain = (await q.query<{ nilai: PenggunaStor }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_users'`)).rows
+        .some((r) => r.nilai.id !== uid && !r.nilai.keluar && (r.nilai.roles || []).includes("superadmin"));
+      if (!lain) return { ok: false as const, mesej: "Pengguna ini Superadmin terakhir. Lantik Superadmin lain dahulu." };
+    }
+    const baru: PenggunaStor = { ...u, roles: kekal, kodSekolah: keluar ? "" : ke, org: keluar ? "" : oBaru!.nama };
+    if (keluar) baru.keluar = { t: Date.now(), dari, ...(o.keTeks ? { ke: o.keTeks.slice(0, 120) } : {}) };
+    else delete baru.keluar;
+    await upsert(q, "ppd_users", uid, baru, aktor.id);
+
+    // Rekod SK@S: cop sekolah lama pada rekod yang belum dicop
+    let rekodDicop = 0;
+    if (dari) {
+      const rr = await q.query<{ nilai: Record<string, unknown>[] }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_skas_rekod' AND id = $1`, [uid]);
+      const senarai = rr.rows[0]?.nilai;
+      if (Array.isArray(senarai) && senarai.length) {
+        const dicop = senarai.map((r) => (r && !r.kodSekolah ? (rekodDicop++, { ...r, kodSekolah: dari }) : r));
+        if (rekodDicop) await upsert(q, "ppd_skas_rekod", uid, dicop, aktor.id);
+      }
+    }
+    // Kelas SPM di sekolah lama: lepaskan untuk diserahkan kepada guru lain
+    let kelasDilepas = 0;
+    const kr = await q.query<{ id: string; nilai: Record<string, unknown> }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'skas_kelas'`);
+    for (const r of kr.rows) {
+      const k = r.nilai;
+      if (k.guruId !== uid) continue;
+      const diLama = k.kodSekolah ? k.kodSekolah === dari : !!oLama && String(k.sekolah || "").toUpperCase() === oLama.nama;
+      if (!diLama && !(!k.kodSekolah && !oLama)) continue;
+      await upsert(q, "skas_kelas", r.id, { ...k, guruId: null, guruAsal: { id: uid, nama: u.nama }, berpindah: Date.now() }, aktor.id);
+      kelasDilepas++;
+    }
+    // Meninggalkan PPD: skop pegawai PPK dibuang; kira PYD yang PP1/PP2nya ialah pegawai ini (untuk tindakan Admin PBPPP)
+    let ppPbppp = 0;
+    if (pejabatLama && !pejabatBaru) {
+      await q.query(`DELETE FROM stor_item WHERE koleksi = 'ppd_ppk_skop' AND id = $1`, [uid]);
+      const pp = await q.query<{ nilai: PenetapanPp }>(`SELECT nilai FROM stor_item WHERE koleksi = $1`, [K_PBPPP_PP]);
+      ppPbppp = pp.rows.filter((r) => r.nilai.pp1 === uid || r.nilai.pp2 === uid).length;
+    }
+    // Permohonan pengguna (jika ada) diselesaikan
+    const mr = await q.query<{ nilai: PermohonanPindah }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_mohon_pindah' AND id = $1`, [uid]);
+    const mohon = mr.rows[0]?.nilai;
+    if (mohon && mohon.status === "menunggu") await upsert(q, "ppd_mohon_pindah", uid, { ...mohon, status: "lulus", olehKeputusan: aktor.nama, tKeputusan: Date.now() }, aktor.id);
+
+    const namaOrg = (kod: string) => org.find((x) => x.kod === kod)?.nama || kod || (u.keluar ? `luar Daerah Dalat${u.keluar.ke ? ` (${u.keluar.ke})` : ""}` : "-");
+    const keNama = keluar ? `keluar Daerah Dalat${o.keTeks ? ` (${o.keTeks.slice(0, 120)})` : ""}` : oBaru!.nama;
+    const t = Date.now();
+    await upsert(q, "ppd_audit", `${t}:${aktor.id}`, {
+      t, olehId: aktor.id, olehNama: aktor.nama, olehTahap: "superadmin", tempat: "dashboard", tindakan: keluar ? "keluar-daerah" : "pindah-sekolah",
+      sasaranId: uid, sasaranNama: u.nama, dari: namaOrg(dari), ke: keNama, peranan: tarik, ...(o.sebab ? { sebab: o.sebab.slice(0, 300) } : {}),
+    }, aktor.id);
+    return { ok: true as const, dari: namaOrg(dari), ke: keNama, perananDitarik: tarik, perananKekal: kekal, rekodDicop, kelasDilepas, ppPbppp };
+  });
+}
+
+export const semuaPermohonanPindah = () => semuaDalam<PermohonanPindah>("ppd_mohon_pindah");
+export async function bacaPermohonanPindah(uid: string): Promise<PermohonanPindah | undefined> {
+  const p = await db();
+  const r = await p.query<{ nilai: PermohonanPindah }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_mohon_pindah' AND id = $1`, [uid]);
+  return r.rows[0]?.nilai;
+}
+export async function simpanPermohonanPindah(uid: string, v: PermohonanPindah | null, oleh: string) {
+  const p = await db();
+  if (v) await upsert(p, "ppd_mohon_pindah", uid, v, oleh);
+  else await p.query(`DELETE FROM stor_item WHERE koleksi = 'ppd_mohon_pindah' AND id = $1`, [uid]);
 }
