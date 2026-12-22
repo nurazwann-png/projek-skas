@@ -117,8 +117,8 @@ function KotakKod({ l, kod, d, boleh, sibuk, lapuk, ralat, manual, auto, ubahKod
             : l.kpmAuto ? <span className={`flex items-center gap-1 rounded-full px-2 py-0.5 ${lapuk ? "bg-amber-50 text-amber-800" : "bg-violet-50 text-violet-800"}`}><WandSparkles className="size-3" aria-hidden />{lapuk ? "Dikemas kini selepas isian berubah…" : "Diisi automatik"}</span>
             : <span className="text-slate-500">{(l.tajukPpk || "").trim().length < 12 ? "Isi tajuk untuk penentuan automatik" : "Kod lalai"}</span>}
           {boleh && (l.kpmManual
-            ? <button type="button" onClick={auto} className="font-medium text-[#1E40AF] underline">Guna automatik</button>
-            : <button type="button" onClick={manual} className="font-medium text-[#1E40AF] underline">Ubah manual</button>)}
+            ? <button type="button" onClick={auto} className="font-medium text-primer underline">Guna automatik</button>
+            : <button type="button" onClick={manual} className="font-medium text-primer underline">Ubah manual</button>)}
         </span>
       </div>
       <div className="space-y-2 px-3 py-3 text-sm">
@@ -261,7 +261,7 @@ export function PenyuntingLatihan({ asal, ctx, simpan, padam, tutup, langkahAwal
     });
   }
   const btnTulis = (medan: "justifikasi" | "sasaran" | "output" | "outcome" | "impak") => boleh ? (
-    <button type="button" onClick={() => tulisMedan(medan)} disabled={!!aiSibuk} className="ml-1.5 inline-flex min-h-7 items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#1E40AF] ring-1 ring-[#1E40AF]/25 ring-inset hover:bg-blue-50 disabled:opacity-50">
+    <button type="button" onClick={() => tulisMedan(medan)} disabled={!!aiSibuk} className="ml-1.5 inline-flex min-h-7 items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-primer ring-1 ring-primer/25 ring-inset hover:bg-blue-50 disabled:opacity-50">
       {aiSibuk === medan ? <Loader2 className="size-3 animate-spin" aria-hidden /> : <WandSparkles className="size-3" aria-hidden />} Tulis dengan AI
     </button>
   ) : null;
@@ -277,7 +277,7 @@ export function PenyuntingLatihan({ asal, ctx, simpan, padam, tutup, langkahAwal
         {langkahAda.map((x) => (
           <li key={x.id}>
             <button type="button" onClick={() => setLangkah(x.id)} aria-current={langkah === x.id ? "step" : undefined}
-              className={`flex w-full flex-col items-start rounded-lg px-2.5 py-2 text-left ring-1 ring-inset ${langkah === x.id ? "bg-[#1E40AF] text-white ring-[#1E40AF]" : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50"}`}>
+              className={`flex w-full flex-col items-start rounded-lg px-2.5 py-2 text-left ring-1 ring-inset ${langkah === x.id ? "bg-primer text-white ring-primer" : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50"}`}>
               <span className="text-[11px] font-semibold opacity-80"><span className="sr-only sm:not-sr-only">Langkah </span>{x.id}</span>
               <span className="text-sm font-semibold leading-tight">{x.label}</span>
             </button>

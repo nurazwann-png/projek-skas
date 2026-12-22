@@ -9,19 +9,20 @@
   --ppd-blue:      #1d5fa0;
   --ppd-gold:      #c8962a;
   --ppd-gold-2:    #e5c066;
-  --ppd-bg:        #f3f5f8;
+  --ppd-bg:        #f1f5f9;
   --ppd-surface:   #ffffff;
   --ppd-surface-2: #f8fafc;
-  --ppd-border:    #dde3eb;
-  --ppd-t1:        #1a2433;
-  --ppd-t2:        #475467;
-  --ppd-t3:        #6b7686;
+  --ppd-border:    #e2e8f0;
+  --ppd-t1:        #1d293d;
+  --ppd-t2:        #45556c;
+  --ppd-t3:        #62748e;
   --ppd-accent:    #13406e;
   --ppd-accent-l:  #e6eef7;
+  /* Neutral = skala slate Tailwind (sama dengan aplikasi React); bucu 8px */
   --ppd-ok:        #067647;  --ppd-ok-l:     #e7f6ee;
   --ppd-warn:      #b54708;  --ppd-warn-l:   #fef4e6;
   --ppd-danger:    #b42318;  --ppd-danger-l: #fdecea;
-  --ppd-radius:    10px;
+  --ppd-radius:    8px;
   --ppd-shadow:    0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
   --ppd-shadow-lg: 0 4px 8px rgba(16,24,40,.06), 0 12px 24px rgba(16,24,40,.08);
   --ppd-strip-h:   34px;
@@ -50,10 +51,6 @@ html { font-variant-numeric: tabular-nums; }
 .ppd-strip-sep { opacity: .35; }
 .ppd-strip-app { color: var(--ppd-gold-2); font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
 .ppd-strip-r { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-.ppd-flag {
-  width: 18px; height: 9px; border-radius: 1px; flex-shrink: 0;
-  background: url('jalur-gemilang.svg') center / 100% 100% no-repeat;
-}
 @media (max-width: 560px) { .ppd-strip-r span { display: none; } }
 
 /* Urus Peranan dalam aplikasi (assets/ppd-roles.js) */
@@ -183,3 +180,11 @@ html { font-variant-numeric: tabular-nums; }
 .amaran-kosong { padding: 14px 16px; border-top: 1px solid var(--ppd-border); font-size: 13px; color: var(--ppd-ok); }
 .ppd-ringkas { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-bottom: 20px; align-items: start; }
 @media (max-width: 900px) { .ppd-ringkas { grid-template-columns: 1fr; } }
+
+/* Hormati tetapan "kurangkan gerakan" sistem pengendalian */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Butang dan medan borang mewarisi fon portal (pelayar lalai kepada Arial) */
+button, input, select, textarea { font-family: inherit; }

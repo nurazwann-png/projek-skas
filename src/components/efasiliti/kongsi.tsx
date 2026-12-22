@@ -3,7 +3,7 @@
 // Komponen kongsi e-Fasiliti: lencana, aliran kerja, tapisan senarai, butang eksport.
 import { FileSpreadsheet, Inbox, Printer, Search } from "lucide-react";
 import { useId, useMemo, useState, type ReactNode } from "react";
-import { Badge, Button, Input, Select } from "@/components/tremor/ui";
+import { Badge, Button, Input, Kosong as KosongUi, Select } from "@/components/tremor/ui";
 import { TAPISAN_KOSONG, keteranganTapisan, tapisTiket, type Tapisan } from "@/lib/efasiliti/bantu";
 import { muatTurunExcel } from "@/lib/efasiliti/eksport";
 import { KEUTAMAAN, STATUS, type JenisMakluman, type Tiket } from "@/lib/efasiliti/jenis";
@@ -70,10 +70,10 @@ export function AliranKerja({ aktif }: { aktif: "sekolah" | "pj" | "ppd" }) {
             aria-current={saya ? "step" : undefined}
             className={cn(
               "flex min-w-0 items-center gap-2.5 border-gray-200 px-3 py-3 sm:px-4",
-              (saya || (aktif === "sekolah" && l.id === "sah")) && "bg-[#c8962a]/10 shadow-[inset_0_-3px_0_#c8962a]",
+              (saya || (aktif === "sekolah" && l.id === "sah")) && "bg-emas/10 shadow-[inset_0_-3px_0_#c8962a]",
             )}
           >
-            <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border text-xs font-bold", saya ? "border-[#13406e] bg-[#13406e] text-white" : "border-gray-300 bg-gray-50 text-gray-500")}>{i + 1}</span>
+            <span className={cn("grid size-6 shrink-0 place-items-center rounded-full border text-xs font-bold", saya ? "border-primer bg-primer text-white" : "border-gray-300 bg-gray-50 text-gray-500")}>{i + 1}</span>
             <span className="min-w-0">
               <span className="block text-[13px] leading-tight font-semibold text-gray-900">{l.tajuk}</span>
               <span className="hidden text-xs leading-snug text-gray-500 sm:block">{l.sub}</span>
@@ -85,14 +85,9 @@ export function AliranKerja({ aktif }: { aktif: "sekolah" | "pj" | "ppd" }) {
   );
 }
 
+// Keadaan kosong seragam (komponen kongsi); di dalam kad, tanpa sempadan sendiri
 export function Kosong({ tajuk, sub }: { tajuk: string; sub?: string }) {
-  return (
-    <div className="grid justify-items-center gap-1.5 px-4 py-10 text-center">
-      <Inbox className="size-9 text-gray-300" aria-hidden />
-      <p className="text-sm font-semibold text-gray-700">{tajuk}</p>
-      {sub && <p className="text-sm text-gray-500">{sub}</p>}
-    </div>
-  );
+  return <KosongUi ikon={Inbox} tajuk={tajuk} teks={sub} className="border-0 bg-transparent" />;
 }
 
 /* ── Tapisan senarai ── */

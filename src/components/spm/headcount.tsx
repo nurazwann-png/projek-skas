@@ -60,7 +60,7 @@ export function PanelHeadcount({ kelas, marks, tajuk = "Headcount sasaran SPM" }
       <div className="space-y-5">
         <TajukBahagian tajuk={tajuk} sub={sub} />
         <Card className="py-10 text-center sm:py-12">
-          <span className="mx-auto grid size-12 place-items-center rounded-full bg-[#13406e]/10 text-[#13406e]"><Target className="size-6" aria-hidden /></span>
+          <span className="mx-auto grid size-12 place-items-center rounded-full bg-primer/10 text-primer"><Target className="size-6" aria-hidden /></span>
           <h3 className="mt-4 text-base font-semibold text-gray-900">Belum ada sasaran ditetapkan</h3>
           <p className="mx-auto mt-1.5 max-w-xl text-sm leading-relaxed text-gray-600">
             Guru mata pelajaran menetapkan markah sasaran SPM setiap murid semasa mengisi markah (lajur Sasaran dalam Isi Markah). Sebaik sahaja sasaran diisi, pencapaian berbanding sasaran akan dipaparkan di sini.
@@ -242,7 +242,7 @@ function ThSusun({ kunci, susun, tukar, kanan, children }: { kunci: KunciSusun; 
       <button
         type="button"
         onClick={() => tukar(kunci)}
-        className={cn("inline-flex w-full items-center gap-1 px-4 py-3 text-xs font-semibold tracking-wide uppercase hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#c8962a]", kanan && "justify-end", aktif ? "text-gray-900" : "text-gray-500")}
+        className={cn("inline-flex w-full items-center gap-1 px-4 py-3 text-xs font-semibold tracking-wide uppercase hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emas", kanan && "justify-end", aktif ? "text-gray-900" : "text-gray-500")}
       >
         {children}
         <Ikon className={cn("size-3.5 shrink-0", !aktif && "text-gray-400")} aria-hidden />

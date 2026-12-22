@@ -119,7 +119,7 @@ function BorangAduanBaharu({ sekolahSaya, hantar, makluman }: Pick<PropPaparan, 
   const Wajib = () => <span className="text-red-700" aria-hidden> *</span>;
   const penuh = gambar.length >= MAKS_GAMBAR;
   const butangFail = cn(
-    "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 shadow-xs transition hover:bg-gray-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-[#c8962a]",
+    "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-900 shadow-xs transition hover:bg-gray-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-emas",
     (penuh || memproses) && "pointer-events-none opacity-50",
   );
 
@@ -188,7 +188,7 @@ function BorangAduanBaharu({ sekolahSaya, hantar, makluman }: Pick<PropPaparan, 
                       setGambar((g) => g.filter((_, k) => k !== i));
                       setGagalSimpan(false);
                     }}
-                    className="absolute top-1 right-1 grid size-8 place-items-center rounded-md bg-white/95 text-red-700 shadow-sm ring-1 ring-gray-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-[#c8962a]"
+                    className="absolute top-1 right-1 grid size-8 place-items-center rounded-md bg-white/95 text-red-700 shadow-sm ring-1 ring-gray-300 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-emas"
                     aria-label={`Buang gambar ${i + 1}`}
                   >
                     <Trash2 className="size-4" aria-hidden />

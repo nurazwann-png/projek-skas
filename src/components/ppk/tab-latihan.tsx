@@ -46,7 +46,7 @@ export function KadLatihan({ l, ctx, buka, tunjukPemilik }: { l: Latihan; ctx: K
     <button
       type="button"
       onClick={buka}
-      className="group flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-[#1E40AF]/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-[#1E40AF]"
+      className="group flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-primer/40 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-primer"
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
@@ -69,7 +69,7 @@ export function KadLatihan({ l, ctx, buka, tunjukPemilik }: { l: Latihan; ctx: K
           </p>
         )}
       </div>
-      <ChevronRight className="mt-1 size-4 shrink-0 text-slate-400 group-hover:text-[#1E40AF]" aria-hidden />
+      <ChevronRight className="mt-1 size-4 shrink-0 text-slate-400 group-hover:text-primer" aria-hidden />
     </button>
   );
 }
@@ -297,7 +297,7 @@ export function TabLatihan({
         </ul>
         {/* Pembantu mengisi draf */}
         <form
-          className="mt-4 rounded-lg bg-[#1E40AF]/[0.04] p-3 ring-1 ring-[#1E40AF]/15 ring-inset"
+          className="mt-4 rounded-lg bg-primer/[0.04] p-3 ring-1 ring-primer/15 ring-inset"
           onSubmit={(e) => {
             e.preventDefault();
             if (mintaEjen.trim()) {
@@ -307,7 +307,7 @@ export function TabLatihan({
           }}
         >
           <Label htmlFor="minta-ejen" className="flex items-center gap-1.5">
-            <Bot className="size-4 text-[#1E40AF]" aria-hidden /> Minta Pembantu isi draf
+            <Bot className="size-4 text-primer" aria-hidden /> Minta Pembantu isi draf
           </Label>
           <div className="flex flex-wrap gap-2">
             <Textarea id="minta-ejen" rows={1} value={mintaEjen} onChange={(e) => setMintaEjen(e.target.value)} placeholder="Contoh: Bengkel DLP untuk 20 guru Sains pada bulan Mei di SMK Dalat" className="min-w-0 flex-1" />
@@ -365,7 +365,7 @@ export function TabLatihan({
       </section>
 
       <section className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
-        <Library className="size-5 text-[#1E40AF]" aria-hidden />
+        <Library className="size-5 text-primer" aria-hidden />
         <p className="min-w-0 flex-1 text-sm text-slate-700">
           <b>{lain.length} latihan</b> pegawai lain telah dihantar di seluruh PPD. Semak dahulu supaya tidak merancang latihan yang sama.
         </p>

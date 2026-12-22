@@ -6,7 +6,7 @@ import type { Jadual } from "@/lib/ppk/kpm";
 import { JadualKitaran } from "./jadual-kitaran";
 import { AlertTriangle, Check, ClipboardList, FileSpreadsheet, Inbox, Undo2, UsersRound, Wallet } from "lucide-react";
 import { Fragment, useMemo, useState } from "react";
-import { Button, Callout, Input, Label, Select, Table, TableRoot, Td, Th } from "@/components/tremor/ui";
+import { Button, Callout, Input, Kosong, Label, Select, Table, TableRoot, Td, Th } from "@/components/tremor/ui";
 import { muatTurunTemplet } from "@/lib/ppk/fail";
 import { SEKTOR } from "@/lib/ppk/jenis";
 import {
@@ -108,7 +108,7 @@ export function TabSemak({ ctx, latihan, simpan, buka, versi, audit, polLama, pa
       <section className="rounded-xl border border-slate-200 bg-white p-5">
         <div className="flex items-baseline justify-between gap-2">
           <h2 className="text-base font-semibold text-slate-900">Amaran automatik <span className="font-normal text-slate-500">({amaran.length})</span></h2>
-          {sorot && <button type="button" className="text-sm font-medium text-[#1E40AF] underline" onClick={() => setSorot(null)}>Papar semua latihan</button>}
+          {sorot && <button type="button" className="text-sm font-medium text-primer underline" onClick={() => setSorot(null)}>Papar semua latihan</button>}
         </div>
         {amaran.length ? (
           <ul className="mt-3 space-y-1.5">
@@ -148,7 +148,7 @@ export function TabSemak({ ctx, latihan, simpan, buka, versi, audit, polLama, pa
                   <Fragment key={l.id}>
                     <tr className="align-top">
                       <Td className="pl-5">
-                        <button type="button" className="text-left font-semibold text-slate-900 hover:text-[#1E40AF] hover:underline" onClick={() => buka(l, 4)}>{tajukLatihan(l)}</button>
+                        <button type="button" className="text-left font-semibold text-slate-900 hover:text-primer hover:underline" onClick={() => buka(l, 4)}>{tajukLatihan(l)}</button>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500"><LencanaKod kod={kodLatihan(l, ctx.peraturan)} />{l.domainNama || "Luar analisis"}{l.semakanAi && <LencanaAi l={l} />}</div>
                         {isu.length > 0 && l.aliran === "dihantar" && <div className="mt-1 text-xs text-amber-700">{isu[0]}</div>}
                       </Td>
@@ -177,7 +177,7 @@ export function TabSemak({ ctx, latihan, simpan, buka, versi, audit, polLama, pa
             </tbody>
           </Table>
         </TableRoot>
-        {!tapis.length && <p className="p-6 text-sm text-slate-500">Tiada latihan bagi penapis ini.</p>}
+        {!tapis.length && <Kosong ikon={Inbox} tajuk="Tiada latihan bagi penapis ini" teks="Latihan yang dihantar oleh pegawai untuk semakan akan dipaparkan di sini." className="m-4" />}
         <p className="border-t border-slate-200 px-5 py-3 text-xs text-slate-500">Templet JPN dan Format ABM mengandungi latihan berstatus Diluluskan, Dilaksana dan Selesai sahaja. Helaian &quot;Butiran perancangan&quot; menyenaraikan semua latihan yang telah dihantar beserta PIC.</p>
       </section>
     </div>

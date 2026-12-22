@@ -163,7 +163,7 @@ function PanelLMS({ lms }: { lms: MuridLMS[] }) {
           <div className="mt-2 space-y-2">
             {[...ikutKelas.entries()].map(([kelas, murid]) => (
               <details key={kelas} open className="group rounded-md border border-gray-200">
-                <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-[#c8962a] [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-emas [&::-webkit-details-marker]:hidden">
                   <ChevronRight className="size-4 text-gray-500 transition group-open:rotate-90" aria-hidden />
                   <span className="font-semibold text-gray-900">{kelas}</span>
                   <span className="text-xs text-gray-500">{murid.length} murid</span>

@@ -14,7 +14,7 @@ import { NamaPautan } from "./laci";
 import { bandingKitaran, KadKpi, LencanaTahap, tahapGuru, tahapSekolah } from "./reka";
 
 // Warna peta haba ikut % guru kritikal (beza kecerahan, bukan rona sahaja)
-const haba = (v: number) => (v >= 50 ? "bg-[#1E3A8A] text-white" : v >= 30 ? "bg-[#3B63D4] text-white" : v >= 15 ? "bg-[#A5B8F0] text-slate-900" : v > 0 ? "bg-[#E4EAFB] text-slate-800" : "bg-slate-50 text-slate-300");
+const haba = (v: number) => (v >= 50 ? "bg-primer-gelap text-white" : v >= 30 ? "bg-[#2F5F91] text-white" : v >= 15 ? "bg-[#9FB6D1] text-slate-900" : v > 0 ? "bg-[#E3EAF3] text-slate-800" : "bg-slate-50 text-slate-300");
 const PENDEK: Record<string, string> = { pedagogi: "Pedagogi", pentaksiran: "Pentaksiran", dlp: "DLP", pengurusanMurid: "Disiplin", kokurikulum: "Kokurikulum", nilai: "Nilai", profesionalisme: "Profesional" };
 const singkat = (d: { nama: string; kategori: string }, semua: { kategori: string }[]) =>
   semua.filter((x) => x.kategori === d.kategori).length === 1 && PENDEK[d.kategori] ? PENDEK[d.kategori] : d.nama.split(/\s+/).slice(0, 2).join(" ");
@@ -171,7 +171,7 @@ export function TabPapan({ hasil, peraturan, samar, paparan, tanya, lepas }: { h
               </Table>
             </TableRoot>
             <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">
-              <span>Skala:</span>{[["1–14%", "bg-[#E4EAFB]"], ["15–29%", "bg-[#A5B8F0]"], ["30–49%", "bg-[#3B63D4]"], ["≥ 50%", "bg-[#1E3A8A]"]].map(([l, c]) => <span key={l} className="inline-flex items-center gap-1.5"><span className={`size-3 rounded ${c}`} aria-hidden />{l}</span>)}
+              <span>Skala:</span>{[["1–14%", "bg-[#E3EAF3]"], ["15–29%", "bg-[#9FB6D1]"], ["30–49%", "bg-[#2F5F91]"], ["≥ 50%", "bg-primer-gelap"]].map(([l, c]) => <span key={l} className="inline-flex items-center gap-1.5"><span className={`size-3 rounded ${c}`} aria-hidden />{l}</span>)}
               {samar && <span>· Sekolah dengan kurang daripada {MIN_GURU} guru dianalisis digabungkan.</span>}
             </div>
           </KadCartaRingkas>
@@ -201,8 +201,8 @@ export function TabPapan({ hasil, peraturan, samar, paparan, tanya, lepas }: { h
               <Select aria-label="Sekolah" value={sekolah} onChange={(e) => setSekolah(e.target.value)}><option value="">Semua sekolah</option>{hasil.sekolah.map((s) => <option key={s.kod} value={s.kod}>{s.nama}</option>)}</Select>
               <Select aria-label="Panitia" value={panitia} onChange={(e) => setPanitia(e.target.value)}><option value="">Semua panitia</option>{pilihanPanitia.map((p) => <option key={p}>{p}</option>)}</Select>
               <Select aria-label="Subjek DLP" value={dlp} onChange={(e) => setDlp(e.target.value)}><option value="">DLP atau bukan</option><option value="*">Guru DLP sahaja</option>{pilihanDlp.map((p) => <option key={p} value={p}>DLP {p}</option>)}</Select>
-              <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={jurang} onChange={(e) => setJurang(e.target.checked)} className="size-4 accent-[#1E40AF]" /> Jurang PBD–SPM/UPDLP</label>
-              <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={kritikal} onChange={(e) => setKritikal(e.target.checked)} className="size-4 accent-[#1E40AF]" /> Kritikal sahaja</label>
+              <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={jurang} onChange={(e) => setJurang(e.target.checked)} className="size-4 accent-primer" /> Jurang PBD–SPM/UPDLP</label>
+              <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={kritikal} onChange={(e) => setKritikal(e.target.checked)} className="size-4 accent-primer" /> Kritikal sahaja</label>
             </div>
             <div className="mt-4"><JadualGuru guru={sasaran} peraturan={peraturan} samar={samar} /></div>
           </section>
@@ -220,7 +220,7 @@ export function TabPapan({ hasil, peraturan, samar, paparan, tanya, lepas }: { h
                 {ai?.sibuk && <p className="mt-2 animate-pulse text-sm text-slate-600">AI sedang menganalisis ulasan tanpa nama…</p>}
                 {ai?.ralat && <Callout variant="error" className="mt-2">{ai.ralat}</Callout>}
                 {ai?.rumusan && <p className="mt-2 text-sm text-slate-700">{ai.rumusan}</p>}
-                <ul className="mt-2 space-y-2">{ai?.tema?.map((t) => <li key={t.tema} className="rounded-lg border border-slate-200 p-3 text-sm"><b>{t.tema}</b> <span className="text-slate-500">({t.bilangan})</span><p className="text-slate-600">{t.penerangan}</p>{t.fokusLatihan && <p className="mt-1 text-xs text-[#1E40AF]">Fokus latihan: {t.fokusLatihan}</p>}</li>)}</ul>
+                <ul className="mt-2 space-y-2">{ai?.tema?.map((t) => <li key={t.tema} className="rounded-lg border border-slate-200 p-3 text-sm"><b>{t.tema}</b> <span className="text-slate-500">({t.bilangan})</span><p className="text-slate-600">{t.penerangan}</p>{t.fokusLatihan && <p className="mt-1 text-xs text-primer">Fokus latihan: {t.fokusLatihan}</p>}</li>)}</ul>
               </div>
             </div>
           </section>

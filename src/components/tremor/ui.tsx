@@ -3,20 +3,22 @@
 // Komponen UI gaya Tremor (tremor.so — komponen "salin ke projek", Tailwind v4 + Radix).
 // Pakej @tremor/react tidak digunakan kerana ia memerlukan React 18 dan Tailwind v3.
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowDownRight, ArrowUpRight, Minus, X } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Inbox, Minus, X, type LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /* ── Warna ── */
+// Palet carta Portal PPD Dalat: dimulakan dengan biru berona navy (warna utama), ditala supaya
+// harmoni dengan navy dan emas. Makna semantik kekal: emerald = baik, amber = amaran, rose = buruk.
 export const WARNA = {
-  blue: "#3b82f6",
-  emerald: "#10b981",
-  violet: "#8b5cf6",
-  amber: "#f59e0b",
-  gray: "#6b7280",
-  cyan: "#06b6d4",
-  pink: "#ec4899",
-  rose: "#f43f5e",
+  blue: "#2f6aa8",
+  emerald: "#12936a",
+  violet: "#7c5cd6",
+  amber: "#d4931c",
+  gray: "#62748e",
+  cyan: "#0e8fae",
+  pink: "#c94a86",
+  rose: "#dc4560",
   navy: "#13406e",
   teal: "#0e7490",
   slate: "#94a3b8",
@@ -84,8 +86,8 @@ export function TabNavigation<T extends string>({ tab, aktif, pilih, label }: { 
           aria-selected={aktif === t.id}
           onClick={() => pilih(t.id)}
           className={cn(
-            "-mb-px shrink-0 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#c8962a]",
-            aktif === t.id ? "border-[#c8962a] text-[#13406e]" : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-900",
+            "-mb-px shrink-0 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emas",
+            aktif === t.id ? "border-emas text-primer" : "border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-900",
           )}
         >
           {t.label}
@@ -130,7 +132,7 @@ export function Td({ className, ...props }: ComponentProps<"td">) {
 }
 
 /* ── Bar kemajuan ── */
-const TONA_BAR = { blue: ["bg-blue-100", "bg-blue-500"], emerald: ["bg-emerald-100", "bg-emerald-500"], amber: ["bg-amber-100", "bg-amber-500"], red: ["bg-red-100", "bg-red-500"] } as const;
+const TONA_BAR = { blue: ["bg-primer-lembut", "bg-[#2f6aa8]"], emerald: ["bg-emerald-100", "bg-emerald-500"], amber: ["bg-amber-100", "bg-amber-500"], red: ["bg-red-100", "bg-red-500"] } as const;
 export function ProgressBar({ nilai, tona = "blue", label, className }: { nilai: number; tona?: keyof typeof TONA_BAR; label?: string; className?: string }) {
   const v = Math.min(100, Math.max(0, nilai));
   return (
@@ -220,12 +222,12 @@ export function Button({ variant = "primary", className, ...props }: ComponentPr
   return (
     <button
       type="button"
-      className={cn("inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium whitespace-nowrap shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8962a] disabled:pointer-events-none disabled:opacity-50", v, className)}
+      className={cn("inline-flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-sm font-medium whitespace-nowrap shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emas disabled:pointer-events-none disabled:opacity-50", v, className)}
       {...props}
     />
   );
 }
-const MEDAN = "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm text-gray-900 shadow-xs outline-none placeholder:text-gray-400 focus:border-[#13406e] focus:ring-2 focus:ring-[#13406e]/20";
+const MEDAN = "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm text-gray-900 shadow-xs outline-none placeholder:text-gray-400 focus:border-primer focus:ring-2 focus:ring-primer/20";
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(MEDAN, className)} {...props} />;
 }
@@ -244,8 +246,9 @@ export function Modal({ buka, tutup, tajuk, sub, children, lebar = "max-w-3xl" }
   return (
     <Dialog.Root open={buka} onOpenChange={(o) => !o && tutup()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[70] bg-gray-900/50" />
+        <Dialog.Overlay data-ppd-overlay className="fixed inset-0 z-[70] bg-gray-900/50" />
         <Dialog.Content
+          data-ppd-modal
           className={cn("fixed top-1/2 left-1/2 z-[71] flex max-h-[92vh] w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-xl border border-gray-200 bg-white shadow-xl outline-none", lebar)}
           style={{ fontFamily: "var(--ppd-font, inherit)" }}
         >
@@ -254,7 +257,7 @@ export function Modal({ buka, tutup, tajuk, sub, children, lebar = "max-w-3xl" }
               <Dialog.Title className="text-base font-semibold text-gray-900">{tajuk}</Dialog.Title>
               <Dialog.Description className={cn("mt-0.5 text-sm text-gray-500", !sub && "sr-only")}>{sub || "Butiran"}</Dialog.Description>
             </div>
-            <Dialog.Close className="shrink-0 rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-[#c8962a]" aria-label="Tutup">
+            <Dialog.Close className="shrink-0 rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-emas" aria-label="Tutup">
               <X className="size-5" aria-hidden />
             </Dialog.Close>
           </div>
@@ -277,3 +280,52 @@ export function TajukBahagian({ tajuk, sub, kanan, info }: { tajuk: string; sub?
     </div>
   );
 }
+
+/* ── Rangka muatan: berbentuk seperti kandungan sebenar (kad metrik + panel) ── */
+function Bar({ className }: { className: string }) {
+  return <div className={cn("rounded bg-gray-200/80", className)} />;
+}
+export function RangkaHalaman({ kad = 4, panel = 2, label = "Memuatkan data" }: { kad?: number; panel?: number; label?: string }) {
+  return (
+    <div className="animate-pulse space-y-6" role="status" aria-busy="true" aria-label={label}>
+      {kad > 0 && (
+        <div className={cn("grid grid-cols-1 gap-4 sm:grid-cols-2", kad >= 4 && "xl:grid-cols-4", kad === 3 && "lg:grid-cols-3")}>
+          {Array.from({ length: kad }, (_, i) => (
+            <div key={i} className="space-y-3 rounded-lg border border-gray-200 bg-white p-5">
+              <Bar className="h-3 w-24" />
+              <Bar className="h-7 w-20" />
+              <Bar className="h-2.5 w-32" />
+            </div>
+          ))}
+        </div>
+      )}
+      {panel > 0 && (
+        <div className={cn("grid grid-cols-1 gap-4", panel > 1 && "lg:grid-cols-[1.6fr_1fr]")}>
+          {Array.from({ length: panel }, (_, i) => (
+            <div key={i} className="space-y-4 rounded-lg border border-gray-200 bg-white p-5">
+              <Bar className="h-4 w-40" />
+              <Bar className="h-3 w-56" />
+              <div className="space-y-2.5 pt-2">
+                {["w-[92%]", "w-[80%]", "w-[86%]", "w-[70%]", "w-[76%]"].map((w) => <Bar key={w} className={cn("h-3", w)} />)}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <span className="sr-only">{label}…</span>
+    </div>
+  );
+}
+
+/* ── Keadaan kosong: ikon, satu ayat dan satu tindakan ── */
+export function Kosong({ ikon: Ikon = Inbox, tajuk, teks, tindakan, className }: { ikon?: LucideIcon; tajuk: ReactNode; teks?: ReactNode; tindakan?: ReactNode; className?: string }) {
+  return (
+    <div className={cn("flex flex-col items-center gap-2 rounded-lg border border-dashed border-gray-300 bg-white px-6 py-10 text-center", className)}>
+      <span className="grid size-11 place-items-center rounded-full bg-primer-lembut text-primer"><Ikon className="size-5" aria-hidden /></span>
+      <p className="text-sm font-semibold text-gray-900">{tajuk}</p>
+      {teks && <p className="max-w-md text-sm text-gray-500">{teks}</p>}
+      {tindakan && <div className="mt-2">{tindakan}</div>}
+    </div>
+  );
+}
+

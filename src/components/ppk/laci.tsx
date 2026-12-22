@@ -18,7 +18,7 @@ export const LaciPembekal = ({ buka, children }: { buka: (s: Sasaran) => void; c
 // Pautan nama yang membuka profil
 export function NamaPautan({ sasaran, children, className }: { sasaran: Sasaran; children: ReactNode; className?: string }) {
   const { buka } = useLaci();
-  return <button type="button" onClick={() => buka(sasaran)} className={`text-left font-medium text-slate-900 underline-offset-2 hover:text-[#1E40AF] hover:underline focus-visible:outline-2 focus-visible:outline-[#1E40AF] ${className || ""}`}>{children}</button>;
+  return <button type="button" onClick={() => buka(sasaran)} className={`text-left font-medium text-slate-900 underline-offset-2 hover:text-primer hover:underline focus-visible:outline-2 focus-visible:outline-primer ${className || ""}`}>{children}</button>;
 }
 
 const SUMBER: Record<PetunjukId, string> = { pdpc: "Pencerapan PdPc", persepsi: "SSKD / SGMy + SK@S Std 4", inflasi: "PBD + SPM / UPDLP", dlp: "UPDLP", std52: "SK@S Standard 5 (5.2)", std53: "SK@S Standard 5 (5.3)", std54: "SK@S Standard 5 (5.4)", p541: "SK@S 5.4.1", p542: "SK@S 5.4.2" };
@@ -44,7 +44,7 @@ export function LaciProfil({ sasaran, tutup, hasil, peraturan, versi, samar }: {
               <>
                 <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
                   <div className="flex min-w-0 items-start gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#1E40AF]/[0.08] text-[#1E40AF]"><UserRound className="size-5" aria-hidden /></span>
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primer/[0.08] text-primer"><UserRound className="size-5" aria-hidden /></span>
                     <div className="min-w-0">
                       <Dialog.Title className="truncate text-lg font-semibold text-slate-900">{samar ? "Guru (disembunyikan)" : guru.nama || guru.id}</Dialog.Title>
                       <Dialog.Description className="mt-0.5 text-sm text-slate-500">{samar ? "" : `${guru.id} · `}{guru.sekolah} · {guru.panitia || "–"}{guru.subjek ? ` · ${guru.subjek}` : ""}</Dialog.Description>
@@ -89,8 +89,8 @@ export function LaciProfil({ sasaran, tutup, hasil, peraturan, versi, samar }: {
                     <p className="text-xs text-slate-500">Garis menegak = ambang kritikal dalam peraturan.</p>
                   </Bahagian>
 
-                  <section className="rounded-xl border border-[#1E40AF]/20 bg-[#1E40AF]/[0.04] p-4">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1E40AF]"><FileText className="size-4" aria-hidden /> Nota justifikasi peraturan JPN{versi ? ` (v${versi})` : ""}</h3>
+                  <section className="rounded-xl border border-primer/20 bg-primer/[0.04] p-4">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-primer"><FileText className="size-4" aria-hidden /> Nota justifikasi peraturan JPN{versi ? ` (v${versi})` : ""}</h3>
                     <ul className="mt-2 space-y-2 text-sm leading-relaxed text-slate-700">{notaGuru(guru, peraturan).map((n, i) => <li key={i}>{n}</li>)}</ul>
                   </section>
                 </div>
@@ -105,7 +105,7 @@ export function LaciProfil({ sasaran, tutup, hasil, peraturan, versi, samar }: {
               <>
                 <header className="flex items-start justify-between gap-4 border-b border-slate-200 px-6 py-5">
                   <div className="flex min-w-0 items-start gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-[#1E40AF]/[0.08] text-[#1E40AF]"><School className="size-5" aria-hidden /></span>
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primer/[0.08] text-primer"><School className="size-5" aria-hidden /></span>
                     <div className="min-w-0">
                       <Dialog.Title className="truncate text-lg font-semibold text-slate-900">{sekolah.nama}</Dialog.Title>
                       <Dialog.Description className="mt-0.5 text-sm text-slate-500">{sekolah.kod} · {sekolah.bilGuru} guru dianalisis</Dialog.Description>
@@ -153,8 +153,8 @@ export function LaciProfil({ sasaran, tutup, hasil, peraturan, versi, samar }: {
                       </ul>
                     </Bahagian>
                   )}
-                  <section className="rounded-xl border border-[#1E40AF]/20 bg-[#1E40AF]/[0.04] p-4">
-                    <h3 className="flex items-center gap-2 text-sm font-semibold text-[#1E40AF]"><FileText className="size-4" aria-hidden /> Nota justifikasi peraturan JPN{versi ? ` (v${versi})` : ""}</h3>
+                  <section className="rounded-xl border border-primer/20 bg-primer/[0.04] p-4">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-primer"><FileText className="size-4" aria-hidden /> Nota justifikasi peraturan JPN{versi ? ` (v${versi})` : ""}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-slate-700">{notaSekolah(sekolah, peraturan)}</p>
                   </section>
                 </div>

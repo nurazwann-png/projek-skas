@@ -1,6 +1,7 @@
 // Ringkasan untuk window.print(): tersembunyi di skrin, satu-satunya kandungan semasa mencetak.
 import { LAJUR_RINGKASAN, TAJUK_RINGKASAN, barisRingkasan } from "@/lib/efasiliti/eksport";
 import type { Tiket } from "@/lib/efasiliti/jenis";
+import { KepalaSurat } from "@/components/ui/kepala-surat";
 
 export interface Cetakan {
   senarai: Tiket[];
@@ -11,7 +12,6 @@ export interface Cetakan {
 
 // Sembunyikan semua yang berada di luar pokok React (dialog Urus Peranan, portal) semasa mencetak
 export const CSS_CETAK = `@media print {
-  @page { margin: 14mm; }
   html, body { background: #fff !important; }
   body > *:not(:has(#ef-cetak)) { display: none !important; }
   #ef-cetak { font-size: 10.5pt; color: #000; }
@@ -27,9 +27,7 @@ export function RingkasanCetak({ cetakan }: { cetakan: Cetakan | null }) {
   const baris = barisRingkasan(cetakan.senarai);
   return (
     <section id="ef-cetak" className="hidden print:block">
-      <h1 style={{ fontSize: "15pt", fontWeight: 700 }}>{TAJUK_RINGKASAN}</h1>
-      <p style={{ margin: "2px 0 0" }}>Dicetak pada {cetakan.tarikh} oleh {cetakan.oleh}</p>
-      <p style={{ margin: "2px 0 10px" }}>{cetakan.keterangan} · {baris.length} aduan</p>
+      <KepalaSurat jenis="EFAS" tajuk={TAJUK_RINGKASAN} sub={`${cetakan.keterangan} · ${baris.length} aduan`} oleh={cetakan.oleh} />
       <table>
         <thead>
           <tr>

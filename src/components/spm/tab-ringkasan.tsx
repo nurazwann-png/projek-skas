@@ -131,7 +131,7 @@ export function TabKedudukan({ d }: PropTab) {
                   <tr key={s.kod} className="hover:bg-gray-50">
                     <Td className="text-center font-semibold text-gray-900 tabular-nums">{i + 1}</Td>
                     <Td>
-                      <button type="button" onClick={() => setPilih(s.kod)} className="group flex items-center gap-1 text-left font-medium text-[#13406e] hover:underline focus-visible:outline-2 focus-visible:outline-[#c8962a]">
+                      <button type="button" onClick={() => setPilih(s.kod)} className="group flex items-center gap-1 text-left font-medium text-primer hover:underline focus-visible:outline-2 focus-visible:outline-emas">
                         {s.nama}
                         <ChevronRight className="size-4 text-gray-400 transition group-hover:translate-x-0.5" aria-hidden />
                       </button>
@@ -247,7 +247,7 @@ export function TabSemak({ d, data, pengguna, segar, makluman }: PropTab) {
             <ProgressBar nilai={s.isiPct} tona={s.isiPct >= 100 ? "emerald" : s.isiPct < 70 ? "amber" : "blue"} label={`${s.isiPct}%`} className="mt-3" />
             {s.kelasBelum.length > 0 && (
               <details className="group mt-3">
-                <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-[#13406e] [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-primer [&::-webkit-details-marker]:hidden">
                   <ChevronRight className="size-4 transition group-open:rotate-90" aria-hidden />
                   {s.kelasBelum.length} kelas belum lengkap
                 </summary>

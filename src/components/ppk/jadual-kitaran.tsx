@@ -15,7 +15,7 @@ export function JadualKitaran({ jadual, simpan, pengguna }: { jadual: Jadual; si
     <section className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900"><CalendarCog className="size-5 text-[#1E40AF]" aria-hidden /> Jadual kitaran {jadual.label}</h2>
+          <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900"><CalendarCog className="size-5 text-primer" aria-hidden /> Jadual kitaran {jadual.label}</h2>
           <p className="mt-0.5 text-sm text-slate-500">Tarikh ini dipaparkan kepada semua pegawai dan digunakan untuk had tarikh borang serta amaran.{jadual.nama ? ` Dikemas kini oleh ${jadual.nama}${jadual.t ? `, ${new Date(jadual.t).toLocaleDateString("ms-MY")}` : ""}.` : " Nilai lalai daripada taklimat JPN."}</p>
         </div>
         <Button variant="secondary" onClick={() => setSunting(structuredClone(jadual))}>Ubah jadual</Button>
@@ -39,8 +39,8 @@ export function JadualKitaran({ jadual, simpan, pengguna }: { jadual: Jadual; si
     j.langkah.some((x) => !x.tajuk.trim() || !x.mula || !x.tamat || x.tamat < x.mula) && "Setiap langkah garis masa perlu tajuk dan tarikh yang sah.",
   ].filter(Boolean) as string[];
   return (
-    <section className="rounded-xl border border-[#1E40AF]/30 bg-white p-5 ring-2 ring-[#1E40AF]/10">
-      <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900"><CalendarCog className="size-5 text-[#1E40AF]" aria-hidden /> Ubah jadual kitaran</h2>
+    <section className="rounded-xl border border-primer/30 bg-white p-5 ring-2 ring-primer/10">
+      <h2 className="flex items-center gap-2 text-base font-semibold text-slate-900"><CalendarCog className="size-5 text-primer" aria-hidden /> Ubah jadual kitaran</h2>
       <div className="mt-4 grid gap-3 sm:grid-cols-4">
         <div><Label htmlFor="jd-label">Label kitaran</Label><Input id="jd-label" value={j.label} onChange={(e) => set({ label: e.target.value })} placeholder="PPK PPP 2028" /></div>
         <div><Label htmlFor="jd-akhir">Tarikh akhir hantar kepada JPN</Label><Input id="jd-akhir" type="date" value={j.tarikhAkhir} onChange={(e) => set({ tarikhAkhir: e.target.value })} /></div>

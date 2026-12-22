@@ -69,16 +69,16 @@ function SenaraiKelas({ data, pengguna, kelas, marks, tulis, makluman, bukaRekod
               <li key={k.id}>
                 <Card className={`flex h-full flex-col p-4 sm:p-5 ${belum ? "border-amber-300" : ""}`}>
                   <div className="flex items-start gap-3">
-                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#13406e]/10 text-sm font-semibold text-[#13406e]" aria-hidden>{singkatanSubjek(k.subjek)}</span>
+                    <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primer/10 text-sm font-semibold text-primer" aria-hidden>{singkatanSubjek(k.subjek)}</span>
                     <div className="min-w-0 flex-1">
                       <h3 className="truncate text-sm font-semibold text-gray-900">{k.subjek}</h3>
                       <p className="truncate text-xs text-gray-500">Tingkatan {k.tingkatan} {k.kelas}{k.tahun ? ` · ${k.tahun}` : ""}</p>
                     </div>
                     <div className="flex shrink-0 gap-1">
-                      <button type="button" onClick={() => setBorang({ k })} className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-[#c8962a]" aria-label={`Edit kelas ${labelKelas(k)}`}>
+                      <button type="button" onClick={() => setBorang({ k })} className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-emas" aria-label={`Edit kelas ${labelKelas(k)}`}>
                         <Pencil className="size-4" aria-hidden />
                       </button>
-                      <button type="button" onClick={() => setPadam(k)} className="rounded-md p-1.5 text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-[#c8962a]" aria-label={`Padam kelas ${labelKelas(k)}`}>
+                      <button type="button" onClick={() => setPadam(k)} className="rounded-md p-1.5 text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-emas" aria-label={`Padam kelas ${labelKelas(k)}`}>
                         <Trash2 className="size-4" aria-hidden />
                       </button>
                     </div>
@@ -258,7 +258,7 @@ function UrusMurid({ k, pengguna, marks, tulis, makluman, kembali, bukaRekod, bu
   return (
     <div className="space-y-4">
       <nav aria-label="Laluan" className="flex flex-wrap items-center gap-2 text-sm">
-        <button type="button" onClick={kembali} className="inline-flex items-center gap-1 rounded-md font-medium text-[#13406e] hover:underline focus-visible:outline-2 focus-visible:outline-[#c8962a]">
+        <button type="button" onClick={kembali} className="inline-flex items-center gap-1 rounded-md font-medium text-primer hover:underline focus-visible:outline-2 focus-visible:outline-emas">
           <ChevronLeft className="size-4" aria-hidden /> Kelas Saya
         </button>
         <span className="text-gray-400" aria-hidden>›</span>
@@ -319,7 +319,7 @@ function UrusMurid({ k, pengguna, marks, tulis, makluman, kembali, bukaRekod, bu
                     <tr key={p.id} className="hover:bg-gray-50">
                       <Td className="text-gray-400 tabular-nums">{String(no).padStart(2, "0")}</Td>
                       <Td>
-                        <button type="button" onClick={() => bukaPelajar(p.id)} className="text-left font-medium text-[#13406e] hover:underline focus-visible:outline-2 focus-visible:outline-[#c8962a]">{p.nama}</button>
+                        <button type="button" onClick={() => bukaPelajar(p.id)} className="text-left font-medium text-primer hover:underline focus-visible:outline-2 focus-visible:outline-emas">{p.nama}</button>
                       </Td>
                       <Td>{namaJantina(p.jantina) || "—"}</Td>
                       <Td>{p.agama || "—"}</Td>

@@ -135,7 +135,7 @@ export function BahagianGps({ k, pengguna, segar, makluman, versi }: PropTabSeko
       )}
 
       <Card className="border-blue-200 bg-blue-50/40">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-[#13406e]"><Target className="size-4" aria-hidden /> Sasaran GPS SPM {k.tahun}</h3>
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-primer"><Target className="size-4" aria-hidden /> Sasaran GPS SPM {k.tahun}</h3>
         <dl className="mt-4 grid gap-3 sm:grid-cols-3">
           {[
             [akhir ? `GPS sebenar ${akhir.tahun}` : "GPS sebenar tahun lepas", akhir ? akhir.gps.toFixed(2) : "—", akhir ? "Rekod terkini yang diisi" : "Belum diisi"],

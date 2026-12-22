@@ -2,7 +2,7 @@
 
 import { CalendarDays, CheckCircle2, ChevronDown, ClipboardList, Download, FilePlus2, UsersRound, Wallet } from "lucide-react";
 import { Fragment, useMemo, useState } from "react";
-import { Button, Input, Label, Select, Table, TableRoot, Td, Th } from "@/components/tremor/ui";
+import { Button, Input, Kosong, Label, Select, Table, TableRoot, Td, Th } from "@/components/tremor/ui";
 import { janaPol, type Hasil, type KumpulanPol } from "@/lib/ppk/enjin";
 import { muatTurunCSV, muatTurunXlsx } from "@/lib/ppk/fail";
 import type { Domain, Peraturan } from "@/lib/ppk/jenis";
@@ -52,7 +52,7 @@ function GarisMasa({ hariIni }: { hariIni: string }) {
           const keadaan = hariIni > g.tamat ? "lepas" : hariIni >= g.mula ? "kini" : seterusnya ? "seterusnya" : "akan";
           return (
             <li key={g.tajuk} aria-current={keadaan === "kini" ? "step" : undefined}
-              className={`rounded-lg p-3 ring-1 ring-inset ${keadaan === "kini" ? "bg-[#1E40AF] text-white ring-[#1E40AF]" : keadaan === "seterusnya" ? "bg-blue-50 text-blue-900 ring-2 ring-[#1E40AF]" : keadaan === "lepas" ? "bg-slate-50 text-slate-500 ring-slate-200" : "bg-white text-slate-700 ring-slate-200"}`}>
+              className={`rounded-lg p-3 ring-1 ring-inset ${keadaan === "kini" ? "bg-primer text-white ring-primer" : keadaan === "seterusnya" ? "bg-blue-50 text-blue-900 ring-2 ring-primer" : keadaan === "lepas" ? "bg-slate-50 text-slate-500 ring-slate-200" : "bg-white text-slate-700 ring-slate-200"}`}>
               <div className="flex items-center gap-1 text-[11px] font-semibold tracking-wide uppercase">{keadaan === "lepas" && <CheckCircle2 className="size-3.5" aria-hidden />}{keadaan === "seterusnya" ? "Seterusnya · " : ""}{fmtTarikh(g.mula, g.tamat)}</div>
               <div className="mt-1 text-sm font-semibold leading-snug">{g.tajuk}</div>
               <div className={`mt-0.5 text-xs leading-snug ${keadaan === "kini" ? "text-white/85" : "text-slate-500"}`}>{g.ket}</div>
@@ -170,7 +170,7 @@ export function TabPol({ hasil, peraturan, versi, samar, rancangan, kehadiran, s
                 const luar = r.tarikh && (!dalamTetingkap(r.tarikh) || !dalamTetingkap(r.tarikhTamat));
                 return (
                   <Fragment key={d.id}>
-                    <tr className={`cursor-pointer align-middle ${dibuka ? "bg-[#1E40AF]/[0.03]" : "hover:bg-slate-50/70"}`} onClick={() => setBuka(dibuka ? null : d.id)}>
+                    <tr className={`cursor-pointer align-middle ${dibuka ? "bg-primer/[0.03]" : "hover:bg-slate-50/70"}`} onClick={() => setBuka(dibuka ? null : d.id)}>
                       <td className="py-4 pr-3 pl-6">
                         <div className="font-semibold text-slate-900">{b.tajuk}</div>
                         <div className="mt-1 flex flex-wrap items-center gap-1.5">
@@ -216,7 +216,7 @@ export function TabPol({ hasil, peraturan, versi, samar, rancangan, kehadiran, s
                                         <Td className="text-xs"><NamaPautan sasaran={{ jenis: "sekolah", kod: g.kod }} className="font-normal">{g.sekolah}</NamaPautan></Td>
                                         <Td className="text-xs">{g.panitia}</Td>
                                         <Td className="text-right tabular-nums">{g.domain[d.id].skor}</Td>
-                                        <Td className="text-center"><input type="checkbox" className="size-4 accent-[#1E40AF]" aria-label={`${g.id} hadir ${b.tajuk}`} checked={!!kehadiran[d.nama]?.[g.id]} onChange={() => togolHadir(d.nama, g.id)} /></Td>
+                                        <Td className="text-center"><input type="checkbox" className="size-4 accent-primer" aria-label={`${g.id} hadir ${b.tajuk}`} checked={!!kehadiran[d.nama]?.[g.id]} onChange={() => togolHadir(d.nama, g.id)} /></Td>
                                       </tr>
                                     ))}</tbody>
                                   </Table>
@@ -233,7 +233,7 @@ export function TabPol({ hasil, peraturan, versi, samar, rancangan, kehadiran, s
             </tbody>
           </table>
         </TableRoot>
-        {!pol.length && <p className="p-6 text-sm text-slate-500">Tiada guru mencapai ambang kritikal bagi penapis ini.</p>}
+        {!pol.length && <Kosong ikon={UsersRound} tajuk="Tiada guru mencapai ambang kritikal" teks="Ubah penapis sektor atau domain, atau semak ambang dalam Tetapan JPN." className="m-4" />}
         {pol.length > 0 && <p className="border-t border-slate-200 px-6 py-3 text-xs text-slate-500">{!samar && "Eksport CSV/Excel mengandungi ID dan nama guru untuk surat panggilan dan rekod SPLKPM. "}Setiap eksport direkod dalam Log Audit. Klik baris untuk merancang latihan dan melihat senarai peserta. Templet JPN gabungan dieksport oleh Admin di Semak &amp; Gabung.</p>}
       </section>
     </div>

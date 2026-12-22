@@ -2,11 +2,12 @@
 
 // Laporan sedia cetak (SKPM 5.4 dan SPM) serta ukuran ketepatan Semak Pencapaian AI.
 // Semua angka dikira daripada stor portal yang sama dengan aplikasi lain; tiada angka contoh.
-import { Download, FileText, Printer } from "lucide-react";
+import { Award, ChartColumn, Download, FileText, Printer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Button, Callout, Card, Metrik, TabNavigation, Table, TableRoot, TajukBahagian, Td, Th } from "@/components/tremor/ui";
+import { Button, Callout, Card, Metrik, TabNavigation, Table, TableRoot, TajukBahagian, Td, Th, RangkaHalaman, Kosong } from "@/components/tremor/ui";
 import { PilihPeranan } from "@/components/ui/pilih-peranan";
 import { ButangPanduan } from "@/components/ui/butang-panduan";
+import { KepalaSurat } from "@/components/ui/kepala-surat";
 import { mulaLawatan, type Langkah } from "@/lib/portal/lawatan";
 import { muatStorPortal, type PPDAuthApi, type PPDDataApi, type Pengguna, type Sesi } from "@/lib/portal/stor";
 import { analisisDaerah, fmtGps } from "@/lib/spm/analitik";
@@ -34,7 +35,6 @@ const LAWATAN: Langkah[] = [
   { sel: "[data-panduan]", tajuk: "Panduan", teks: "Tekan butang ini bila-bila masa untuk membuka semula panduan ini." },
 ];
 
-const hariIni = () => new Date().toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric" });
 const tarikhFail = () => {
   const t = new Date();
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
@@ -50,7 +50,6 @@ async function excel(nama: string, helaian: string, kepala: string[], baris: (st
 }
 
 const CSS_CETAK = `@media print {
-  @page { margin: 14mm; }
   html, body { background: #fff !important; }
   .tak-cetak { display: none !important; }
   .kawasan-cetak { font-size: 10.5pt; color: #000; }
@@ -174,15 +173,13 @@ export function LaporanApp() {
           <span className="ppd-strip-app">Laporan</span>
         </div>
         <div className="ppd-strip-r">
-          <span className="ppd-flag" />
-          <span>Portal rasmi KPM</span>
         </div>
       </div>
 
       <header className="tak-cetak sticky top-0 z-40 border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 pt-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-[#13406e]/10 text-[#13406e]"><FileText className="size-5" aria-hidden /></span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primer/10 text-primer"><FileText className="size-5" aria-hidden /></span>
             <div className="min-w-0">
               <h1 className="truncate text-base leading-tight font-semibold text-gray-900">Laporan</h1>
               <p className="truncate text-xs text-gray-500">Sedia cetak dan muat turun · {skop}</p>
@@ -202,15 +199,12 @@ export function LaporanApp() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {k.status === "memuat" && <div className="h-64 animate-pulse rounded-lg bg-gray-200/70" aria-busy="true" aria-label="Memuatkan data" />}
+        {k.status === "memuat" && <RangkaHalaman kad={0} panel={1} />}
         {k.status === "ralat" && <div role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-900 ring-1 ring-red-600/20 ring-inset">Data portal tidak dapat dimuatkan ({k.mesej}).</div>}
 
         {sedia && tab === "skpm" && (
           <section className="kawasan-cetak space-y-4">
-            <div className="kepala-cetak hidden">
-              <b>Laporan Pencapaian Guru SKPM Kualiti@Sekolah 5.4.1 · {skop}</b>
-              <div>Dicetak pada {hariIni()} · {rekod.length} rekod</div>
-            </div>
+            <KepalaSurat jenis="SKPM" tajuk="Laporan Pencapaian Guru SKPM Kualiti@Sekolah 5.4.1" sub={`${skop} · ${rekod.length} rekod`} oleh={k.pengguna.nama} />
             <div className="tak-cetak">
               <TajukBahagian
                 tajuk="Pencapaian Guru (SKPM 5.4.1)"
@@ -224,7 +218,7 @@ export function LaporanApp() {
               />
             </div>
             {rekod.length === 0 ? (
-              <Card className="p-8 text-center text-sm text-gray-500">Belum ada rekod pencapaian guru dalam skop ini.</Card>
+              <Kosong ikon={Award} tajuk="Belum ada rekod pencapaian guru dalam skop ini" teks="Rekod yang dihantar guru melalui SK@S akan dipaparkan di sini dan sedia untuk dicetak." />
             ) : (
               <Card className="p-0">
                 <TableRoot>
@@ -253,10 +247,7 @@ export function LaporanApp() {
 
         {sedia && tab === "spm" && spm && (
           <section className="kawasan-cetak space-y-4">
-            <div className="kepala-cetak hidden">
-              <b>Laporan Prestasi SPM · {skop} · {spm.peperiksaan.label}</b>
-              <div>Dicetak pada {hariIni()} · GPS berskala 1.00 hingga 10.00, lebih rendah lebih baik</div>
-            </div>
+            <KepalaSurat jenis="SPM" tajuk={`Laporan Prestasi SPM · ${spm.peperiksaan.label}`} sub={`${skop} · GPS berskala 1.00 hingga 10.00, lebih rendah lebih baik`} oleh={k.pengguna.nama} />
             <div className="tak-cetak">
               <TajukBahagian
                 tajuk={`Prestasi SPM · ${spm.peperiksaan.label}`}
@@ -270,7 +261,7 @@ export function LaporanApp() {
               />
             </div>
             {barisSpm.length === 0 ? (
-              <Card className="p-8 text-center text-sm text-gray-500">Belum ada kelas atau markah direkodkan dalam skop ini.</Card>
+              <Kosong ikon={ChartColumn} tajuk="Belum ada kelas atau markah direkodkan dalam skop ini" teks="Laporan dijana sebaik guru mengisi markah dalam Analitik SPM." />
             ) : (
               <Card className="p-0">
                 <TableRoot>
@@ -293,7 +284,7 @@ export function LaporanApp() {
                 </TableRoot>
               </Card>
             )}
-            <p className="tak-cetak text-xs text-gray-500">Analisis penuh (jurang, subjek, headcount) ada dalam <a className="font-medium text-[#13406e] underline" href="/spm">Analitik SPM</a>. Ringkasan aduan fasiliti boleh dimuat turun dari <a className="font-medium text-[#13406e] underline" href="/e-fasiliti">e-Fasiliti</a>.</p>
+            <p className="tak-cetak text-xs text-gray-500">Analisis penuh (jurang, subjek, headcount) ada dalam <a className="font-medium text-primer underline" href="/spm">Analitik SPM</a>. Ringkasan aduan fasiliti boleh dimuat turun dari <a className="font-medium text-primer underline" href="/e-fasiliti">e-Fasiliti</a>.</p>
           </section>
         )}
 

@@ -33,7 +33,7 @@ export function LencanaKod({ kod, ringkas = false }: { kod: KodKpm; ringkas?: bo
 function Cip({ aktif, onClick, children, tajuk }: { aktif: boolean; onClick: () => void; children: React.ReactNode; tajuk?: string }) {
   return (
     <button type="button" aria-pressed={aktif} title={tajuk} onClick={onClick}
-      className={`min-h-7 rounded px-2 py-1 text-[11px] font-medium ring-1 ring-inset ${aktif ? "bg-[#1E40AF] text-white ring-[#1E40AF]" : "bg-white text-slate-600 ring-slate-300 hover:bg-slate-50"}`}>{children}</button>
+      className={`min-h-7 rounded px-2 py-1 text-[11px] font-medium ring-1 ring-inset ${aktif ? "bg-primer text-white ring-primer" : "bg-white text-slate-600 ring-slate-300 hover:bg-slate-50"}`}>{children}</button>
   );
 }
 

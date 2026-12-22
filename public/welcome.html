@@ -78,12 +78,6 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
   font-size: 12px; color: #b9c6d6; border-bottom: 1px solid rgba(255,255,255,.07);
 }
 .stage-top b { color: #fff; font-weight: 600; }
-.flag {
-  display: inline-block; vertical-align: -1px; margin-right: 8px;
-  width: 20px; height: 10px; border-radius: 1px;
-  background: url('assets/jalur-gemilang.svg') center / 100% 100% no-repeat;
-  box-shadow: 0 0 0 1px rgba(255,255,255,.2);
-}
 .clock { font-variant-numeric: tabular-nums; color: #dfe7f1; }
 
 .main {
@@ -318,6 +312,7 @@ form { display: flex; flex-direction: column; gap: 5px; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition: none !important; }
   .sl.on .sl-viz .draw { stroke-dashoffset: 0; }
 }
+button, input, select, textarea { font-family: inherit; }
 </style>
 </head>
 <body>
@@ -325,7 +320,7 @@ form { display: flex; flex-direction: column; gap: 5px; }
   <canvas id="net" aria-hidden="true"></canvas>
 
   <div class="stage-top">
-    <span><span class="flag" aria-hidden="true"></span>Portal rasmi <b>Kementerian Pendidikan</b></span>
+    <span></span>
     <span class="clock" id="clock"></span>
   </div>
 

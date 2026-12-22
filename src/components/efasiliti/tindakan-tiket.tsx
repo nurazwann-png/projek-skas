@@ -17,7 +17,7 @@ type Prop = { tiket: Tiket; laksana: Laksana; tutup: () => void };
 const ralatKelas = "border-red-600 focus:border-red-600 focus:ring-red-600/20";
 
 function Panel({ tajuk, ikon, children, tona = "biru" }: { tajuk: string; ikon: ReactNode; children: ReactNode; tona?: "biru" | "hijau" | "kelabu" }) {
-  const warna = tona === "hijau" ? "border-emerald-600/30 bg-emerald-50/60" : tona === "kelabu" ? "border-gray-200 bg-gray-50" : "border-[#13406e]/25 bg-[#13406e]/5";
+  const warna = tona === "hijau" ? "border-emerald-600/30 bg-emerald-50/60" : tona === "kelabu" ? "border-gray-200 bg-gray-50" : "border-primer/25 bg-primer/5";
   return (
     <section className={cn("space-y-3 rounded-lg border p-3.5", warna)} aria-label={tajuk}>
       <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-900">{ikon}{tajuk}</h3>
@@ -75,7 +75,7 @@ export function BorangSemak({ tiket: t, laksana, tutup }: Prop) {
   };
 
   return (
-    <Panel tajuk="Semakan Penolong Jurutera" ikon={<HardHat className="size-4 text-[#13406e]" aria-hidden />}>
+    <Panel tajuk="Semakan Penolong Jurutera" ikon={<HardHat className="size-4 text-primer" aria-hidden />}>
       <div>
         <Label htmlFor={`${id}-nota`}>Nota siasatan teknikal <span className="text-red-700" aria-hidden>*</span></Label>
         <Textarea
@@ -279,7 +279,7 @@ export function BorangPengesahan({ tiket: t, laksana, tutup, makluman }: Prop & 
             <legend className="text-sm font-medium text-gray-900">Penilaian kerja <span className="text-red-700" aria-hidden>*</span></legend>
             <div className="mt-1 flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Penilaian 1 hingga 5" aria-describedby={`${id}-pb`}>
               {[1, 2, 3, 4, 5].map((n) => (
-                <button key={n} type="button" role="radio" aria-checked={bintang === n} aria-label={`${n}: ${LABEL[n]}`} onClick={() => { setBintang(n); setRalat(null); }} className="rounded p-0.5 focus-visible:outline-2 focus-visible:outline-[#c8962a]">
+                <button key={n} type="button" role="radio" aria-checked={bintang === n} aria-label={`${n}: ${LABEL[n]}`} onClick={() => { setBintang(n); setRalat(null); }} className="rounded p-0.5 focus-visible:outline-2 focus-visible:outline-emas">
                   <Star className={cn("size-7", n <= bintang ? "fill-amber-400 text-amber-500" : "text-gray-300")} aria-hidden />
                 </button>
               ))}
@@ -302,7 +302,7 @@ export function BorangPengesahan({ tiket: t, laksana, tutup, makluman }: Prop & 
                 </span>
               ))}
               {gambar.length < MAKS_GAMBAR && (
-                <label className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:border-[#13406e]">
+                <label className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:border-primer">
                   <ImagePlus className="size-4" aria-hidden /> {proses ? "Memproses…" : "Tambah gambar"}
                   <input type="file" accept="image/*" multiple className="sr-only" onChange={tambahGambar} disabled={proses} />
                 </label>

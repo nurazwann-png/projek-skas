@@ -46,8 +46,8 @@ export function TindakanDokumen({ l, kod, kecil, lengkap, admin }: { l: Latihan;
   const kelas = kecil ? "py-1.5 text-xs" : "";
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {kertas && <Button variant="secondary" className={kelas} onClick={() => setLihat("kertas")}><FileText className="size-4 text-[#1E40AF]" aria-hidden /> Kertas cadangan</Button>}
-      {opr && <Button variant="secondary" className={kelas} onClick={() => setLihat("opr")}><ScrollText className="size-4 text-[#1E40AF]" aria-hidden /> Laporan OPR</Button>}
+      {kertas && <Button variant="secondary" className={kelas} onClick={() => setLihat("kertas")}><FileText className="size-4 text-primer" aria-hidden /> Kertas cadangan</Button>}
+      {opr && <Button variant="secondary" className={kelas} onClick={() => setLihat("opr")}><ScrollText className="size-4 text-primer" aria-hidden /> Laporan OPR</Button>}
       {l.tarikh && <Button variant="secondary" className={kelas} onClick={() => { setRalat(""); try { muatTurunIcs(l); } catch (x) { setRalat((x as Error).message); } }}><CalendarPlus className="size-4" aria-hidden /> Tambah ke kalendar</Button>}
       {!kertas && !ALIRAN_JPN.includes(l.aliran) && <span className="text-xs text-slate-500">Kertas cadangan tersedia selepas semua maklumat wajib diisi.</span>}
       {ralat && <span className="text-xs text-rose-700" role="alert">{ralat}</span>}
@@ -103,7 +103,7 @@ export function PanelLaporan({ l, kod, boleh, ubah }: { l: Latihan; kod: KodKpm;
             const pilih = auto || (r.jenisBukti || []).includes(j);
             return (
               <label key={j} title={auto ? "Ditanda automatik kerana gambar aktiviti telah dimuat naik" : undefined}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs ring-1 ring-inset has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[#1E40AF] ${pilih ? "bg-[#1E40AF] text-white ring-[#1E40AF]" : "bg-white text-slate-700 ring-slate-300"} ${boleh && !auto ? "cursor-pointer hover:ring-[#1E40AF]" : "cursor-default opacity-70"}`}>
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs ring-1 ring-inset has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primer ${pilih ? "bg-primer text-white ring-primer" : "bg-white text-slate-700 ring-slate-300"} ${boleh && !auto ? "cursor-pointer hover:ring-primer" : "cursor-default opacity-70"}`}>
                 <input type="checkbox" className="sr-only" checked={pilih} disabled={auto} onChange={() => togol(j)} />{pilih && <Check className="size-3" aria-hidden />}{j}
               </label>
             );
@@ -207,7 +207,7 @@ function PanelGambar({ l, gambar, boleh, tukar }: { l: Latihan; gambar: GambarLa
           </figure>
         ))}
         {boleh && baki > 0 && (
-          <label className={`flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-600 hover:border-[#1E40AF] hover:text-[#1E40AF] ${sibuk ? "pointer-events-none opacity-60" : ""}`}>
+          <label className={`flex aspect-[4/3] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 text-center text-xs text-slate-600 hover:border-primer hover:text-primer ${sibuk ? "pointer-events-none opacity-60" : ""}`}>
             <ImagePlus className="size-6" aria-hidden />
             <span className="font-medium">Tambah gambar</span>
             <span className="text-[11px] text-slate-500">JPEG/PNG, boleh pilih beberapa</span>

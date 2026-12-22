@@ -29,7 +29,7 @@ export function TabRekod(p: PropRekod) {
       <Card className="p-4 sm:p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-end gap-3">
-            {k && <span className="hidden size-10 shrink-0 place-items-center rounded-lg bg-[#13406e]/10 text-sm font-semibold text-[#13406e] sm:grid" aria-hidden>{singkatanSubjek(k.subjek)}</span>}
+            {k && <span className="hidden size-10 shrink-0 place-items-center rounded-lg bg-primer/10 text-sm font-semibold text-primer sm:grid" aria-hidden>{singkatanSubjek(k.subjek)}</span>}
             <div className="min-w-0 flex-1 sm:max-w-sm">
               <Label htmlFor={idPilih}>Kelas</Label>
               <Select id={idPilih} value={k?.id ?? ""} onChange={(e) => pilihKelas(e.target.value)}>
@@ -60,7 +60,7 @@ export function TabRekod(p: PropRekod) {
                     type="button"
                     aria-pressed={aktif}
                     onClick={() => pilihUjian(aktif ? null : u.key)}
-                    className={cn("rounded-lg border bg-white p-4 text-left shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8962a]", aktif ? "border-[#13406e] ring-2 ring-[#13406e]/20" : "border-gray-200 hover:border-gray-300")}
+                    className={cn("rounded-lg border bg-white p-4 text-left shadow-xs transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emas", aktif ? "border-primer ring-2 ring-primer/20" : "border-gray-200 hover:border-gray-300")}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -201,7 +201,7 @@ function IsiMarkah({ k, ujian, marks, tulis, makluman, bukaPelajar, pilihUjian, 
                     <Td>
                       <div className="flex items-baseline gap-2">
                         <span className="w-6 shrink-0 text-right text-xs text-gray-400 tabular-nums">{i + 1}</span>
-                        <button type="button" onClick={() => bukaPelajar(s.id)} className="text-left font-medium text-[#13406e] hover:underline focus-visible:outline-2 focus-visible:outline-[#c8962a]">{s.nama}</button>
+                        <button type="button" onClick={() => bukaPelajar(s.id)} className="text-left font-medium text-primer hover:underline focus-visible:outline-2 focus-visible:outline-emas">{s.nama}</button>
                       </div>
                     </Td>
                     <Td className="text-center">
@@ -278,7 +278,7 @@ function SelIsi<T>({ lajur, nilai, label, tafsir, papar, simpan, ralat }: { laju
       onChange={() => salah && setSalah(false)}
       onBlur={(e) => selesai(e.currentTarget)}
       onKeyDown={kekunci}
-      className={cn("w-20 rounded-md border bg-white px-2 py-1.5 text-center text-base sm:text-sm font-medium text-gray-900 tabular-nums shadow-xs outline-none placeholder:text-gray-400 focus:ring-2", salah ? "border-red-500 focus:ring-red-500/20" : "border-gray-300 focus:border-[#13406e] focus:ring-[#13406e]/20")}
+      className={cn("w-20 rounded-md border bg-white px-2 py-1.5 text-center text-base sm:text-sm font-medium text-gray-900 tabular-nums shadow-xs outline-none placeholder:text-gray-400 focus:ring-2", salah ? "border-red-500 focus:ring-red-500/20" : "border-gray-300 focus:border-primer focus:ring-primer/20")}
     />
   );
 }

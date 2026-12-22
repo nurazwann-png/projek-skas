@@ -56,7 +56,7 @@ function Badan({ k, marks, bukaPelajar, bukaRekod }: { k: Kelas; marks: Marks; b
       </p>
 
       {a.fasa === 0 || !a.ujianTerkini ? (
-        <Kosong tajuk="Belum ada data markah" tindakan={<button type="button" onClick={bukaRekod} className="text-sm font-medium text-[#13406e] hover:underline focus-visible:outline-2 focus-visible:outline-[#c8962a]">Buka Rekod Markah</button>}>
+        <Kosong tajuk="Belum ada data markah" tindakan={<button type="button" onClick={bukaRekod} className="text-sm font-medium text-primer hover:underline focus-visible:outline-2 focus-visible:outline-emas">Buka Rekod Markah</button>}>
           Isi markah AR1 melalui tab Rekod Markah untuk mula melihat analisis.
         </Kosong>
       ) : (
@@ -165,7 +165,7 @@ function Badan({ k, marks, bukaPelajar, bukaRekod }: { k: Kelas; marks: Marks; b
 }
 
 function NamaButang({ nama, klik }: { nama: string; klik: () => void }) {
-  return <button type="button" onClick={klik} className="text-left font-medium text-[#13406e] hover:underline focus-visible:outline-2 focus-visible:outline-[#c8962a]">{nama}</button>;
+  return <button type="button" onClick={klik} className="text-left font-medium text-primer hover:underline focus-visible:outline-2 focus-visible:outline-emas">{nama}</button>;
 }
 
 function Lms({ k, a, terkini }: { k: Kelas; a: AnalisisKelas; terkini: string }) {
@@ -201,7 +201,7 @@ function KadSasaran({ s, bukaPelajar, bukaRekod }: { s: AnalisisSasaran; bukaPel
             <p className="mt-0.5 text-sm text-gray-500">Markah {u} (ujian terkini yang diisi) dibandingkan dengan sasaran yang anda tetapkan bagi setiap murid</p>
           </div>
         </div>
-        <button type="button" onClick={bukaRekod} className="text-sm font-medium text-[#13406e] hover:underline focus-visible:outline-2 focus-visible:outline-[#c8962a]">Tetapkan sasaran</button>
+        <button type="button" onClick={bukaRekod} className="text-sm font-medium text-primer hover:underline focus-visible:outline-2 focus-visible:outline-emas">Tetapkan sasaran</button>
       </div>
 
       {adaSasaran === 0 ? (
@@ -260,7 +260,7 @@ export function ModalPelajar({ pelajarId, kelas, marks, tutup }: { pelajarId: st
       tutup={tutup}
       tajuk={
         <span className="flex items-center gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#13406e]/10 text-sm font-semibold text-[#13406e]" aria-hidden>{inisial(p.nama)}</span>
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primer/10 text-sm font-semibold text-primer" aria-hidden>{inisial(p.nama)}</span>
           {p.nama}
         </span>
       }

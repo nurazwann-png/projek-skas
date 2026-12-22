@@ -29,14 +29,14 @@ function KadSet({ t, set, pilihFail, mesej, sumber, setSumber, notaPortal }: { t
         </div>
         <div className="mt-0.5 text-xs text-slate-500">{t.peringkat === "guru" ? "Peringkat guru" : "Peringkat sekolah"}{set?.namaFail ? ` · ${set.namaFail}` : ""}</div>
         {mesej && <p className={`mt-1 text-xs ${mesej.jenis === "ok" ? "text-emerald-700" : "text-rose-700"}`} role="status">{mesej.teks}</p>}
-        {sumber === "portal" && notaPortal && <p className="mt-1 max-w-md text-xs text-[#1E40AF]">{notaPortal}</p>}
+        {sumber === "portal" && notaPortal && <p className="mt-1 max-w-md text-xs text-primer">{notaPortal}</p>}
       </td>
       <td className="px-4 py-3.5">
         {setSumber ? (
           <div role="radiogroup" aria-label={`Sumber ${t.tajuk}`} className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs font-medium">
             {(["fail", "portal"] as const).map((v) => (
               <button key={v} type="button" role="radio" aria-checked={(sumber || "fail") === v} onClick={() => setSumber(v)}
-                className={`rounded-md px-2.5 py-1 ${(sumber || "fail") === v ? "bg-white text-[#1E40AF] shadow-xs" : "text-slate-500 hover:text-slate-900"}`}>{v === "fail" ? "Fail" : "Portal"}</button>
+                className={`rounded-md px-2.5 py-1 ${(sumber || "fail") === v ? "bg-white text-primer shadow-xs" : "text-slate-500 hover:text-slate-900"}`}>{v === "fail" ? "Fail" : "Portal"}</button>
             ))}
           </div>
         ) : <span className="text-xs text-slate-400">Fail sahaja</span>}
@@ -266,7 +266,7 @@ export function TabData({ data, setData, simulasi, hasil, peraturan, namaSekolah
               <Input className="mt-3 max-w-md" placeholder="Contoh: G0012, YEE3501 atau SMK DALAT" value={cari} onChange={(e) => setCari(e.target.value)} aria-label="Cari guru atau sekolah" />
               <div className="mt-4 space-y-3">
                 {sekolahCari.map((s) => (
-                  <div key={s.kod} className="rounded-md bg-[#13406e]/5 p-3 text-sm ring-1 ring-[#13406e]/15 ring-inset"><b>{s.nama}</b> <span className="text-gray-500">({s.kod})</span><p className="mt-1 text-gray-700">{notaSekolah(s, peraturan)}</p></div>
+                  <div key={s.kod} className="rounded-md bg-primer/5 p-3 text-sm ring-1 ring-primer/15 ring-inset"><b>{s.nama}</b> <span className="text-gray-500">({s.kod})</span><p className="mt-1 text-gray-700">{notaSekolah(s, peraturan)}</p></div>
                 ))}
                 {guruCari.map((g) => (
                   <div key={g.id} className="rounded-md p-3 text-sm ring-1 ring-gray-200 ring-inset">

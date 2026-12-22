@@ -116,11 +116,11 @@ html,body{height:100%;font-family:var(--b);font-size:14px;line-height:1.5;backgr
 .tb-info .n{font-size:13.5px;font-weight:700;font-family:var(--h)}
 .bell-btn{position:relative;background:none;border:none;cursor:pointer;padding:7px;border-radius:10px;color:var(--t2);transition:background .15s}
 .bell-btn:hover{background:var(--border)}
-.bell-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:#ef4444;border-radius:50%;border:2px solid var(--surface)}
+.bell-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:#c73a3a;border-radius:50%;border:2px solid var(--surface)}
 .sb-portal-back{display:flex;align-items:center;gap:7px;padding:8px 16px 6px;color:rgba(255,255,255,.45);font-size:11px;font-weight:600;text-decoration:none;transition:color .15s;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:2px}
 .sb-portal-back:hover{color:rgba(255,255,255,.85)}
 .sb-portal-back svg{width:12px;height:12px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-.bell-badge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;background:#ef4444;border-radius:9px;border:2px solid var(--surface);font-size:9px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;line-height:1;padding:0 3px}
+.bell-badge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;background:#c73a3a;border-radius:9px;border:2px solid var(--surface);font-size:9px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;line-height:1;padding:0 3px}
 .notif-panel{position:fixed;top:58px;right:16px;width:340px;background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.18);z-index:9998;overflow:hidden;animation:notif-in .18s ease}
 @keyframes notif-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
 .notif-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid var(--border)}
@@ -129,8 +129,8 @@ html,body{height:100%;font-family:var(--b);font-size:14px;line-height:1.5;backgr
 .notif-item:hover{background:var(--border)}
 .notif-item:last-child{border-bottom:none}
 .notif-item.unread{background:#eff6ff}
-.notif-item.unread:hover{background:#dbeafe}
-.notif-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;flex-shrink:0;margin-top:5px}
+.notif-item.unread:hover{background:#e8eef6}
+.notif-dot{width:8px;height:8px;border-radius:50%;background:#c73a3a;flex-shrink:0;margin-top:5px}
 .notif-dot.read{background:transparent}
 .notif-empty{padding:28px 16px;text-align:center;color:var(--t3);font-size:13px}
 
@@ -139,13 +139,13 @@ html,body{height:100%;font-family:var(--b);font-size:14px;line-height:1.5;backgr
 .btn-pri{background:linear-gradient(135deg,#1d5fa0,#0b2a4a);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
 .btn-pri:hover{opacity:.92;transform:translateY(-1px);box-shadow:0 4px 14px rgba(37,99,235,.4)}
 .btn-pri:disabled{opacity:.5;cursor:default;transform:none;box-shadow:none}
-.btn-vio{background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;box-shadow:0 2px 8px rgba(109,40,217,.3)}
+.btn-vio{background:linear-gradient(135deg,#7c5cd6,#5b4b9a);color:#fff;box-shadow:0 2px 8px rgba(109,40,217,.3)}
 .btn-vio:hover{opacity:.9;transform:translateY(-1px)}
 .btn-vio:disabled{opacity:.5;transform:none}
 .btn-ghost{background:none;border:1.5px solid var(--border);color:var(--t2)}
 .btn-ghost:hover{background:var(--chip);border-color:var(--border-2)}
 .btn-ghost:disabled{opacity:.45}
-.btn-ok{background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;padding:10px 0;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;transition:all .15s;box-shadow:0 2px 8px rgba(5,150,105,.3)}
+.btn-ok{background:linear-gradient(135deg,#0b7d55,#0b7d55);color:#fff;border:none;padding:10px 0;border-radius:10px;font-weight:700;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;transition:all .15s;box-shadow:0 2px 8px rgba(5,150,105,.3)}
 .btn-ok:hover{opacity:.9;transform:translateY(-1px)}
 .btn-ok:disabled{opacity:.5;transform:none;box-shadow:none}
 .btn-danger{background:none;border:1.5px solid var(--danger);color:var(--danger);padding:10px 0;border-radius:10px;font-weight:600;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;transition:background .15s}
@@ -461,7 +461,7 @@ html,body{height:100%;font-family:var(--b);font-size:14px;line-height:1.5;backgr
 .pf-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
 .pf-badge{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:2px 10px;font-size:.75rem;font-weight:600}
 .pf-kod{font-size:.8rem;opacity:.8;font-family:monospace}
-.pf-gred{background:#f59e0b;color:#1c1917;border-radius:20px;padding:2px 10px;font-size:.75rem;font-weight:700}
+.pf-gred{background:#d4931c;color:#1c1917;border-radius:20px;padding:2px 10px;font-size:.75rem;font-weight:700}
 .pf-ppd{font-size:.82rem;opacity:.75}
 .pf-hero-actions{display:flex;gap:8px;flex-shrink:0}
 .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -516,6 +516,10 @@ body{display:flex;flex-direction:column;margin:0}
 .btn-primary{background:var(--ppd-navy-2);border-radius:8px}
 .btn-primary:hover{background:var(--ppd-navy);opacity:1}
 .stat-card,.panel,.apv-card,.school-card,.pf-card{border-radius:var(--ppd-radius);box-shadow:var(--ppd-shadow);border-color:var(--border)}
+/* .card digunakan oleh Analisis Daerah, Senarai Sekolah dll. tetapi tidak pernah ditakrifkan */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--ppd-radius);box-shadow:var(--ppd-shadow)}
+/* .content ialah flex dengan gap 20px; margin-bottom tambahan menggandakan jarak antara bahagian */
+.content>*{margin-bottom:0!important}
 .stat-card:hover,.school-card:hover{transform:none;box-shadow:var(--ppd-shadow-lg)}
 .stat-val{font-weight:800}
 .ph{background:var(--surface2);border-radius:var(--ppd-radius) var(--ppd-radius) 0 0}
@@ -576,7 +580,7 @@ body{display:flex;flex-direction:column;margin:0}
 }
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}</style>
 
-<div class="ppd-strip"><div class="ppd-strip-l"><a href="ppd-dalat.html"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Portal PPD Dalat</a><span class="ppd-strip-sep">|</span><span class="ppd-strip-app">SK@S · SKPM Kualiti@Sekolah</span></div><div class="ppd-strip-r"><span class="ppd-flag"></span><span>Portal rasmi KPM</span></div></div>
+<div class="ppd-strip"><div class="ppd-strip-l"><a href="ppd-dalat.html"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Portal PPD Dalat</a><span class="ppd-strip-sep">|</span><span class="ppd-strip-app">SK@S · SKPM Kualiti@Sekolah</span></div><div class="ppd-strip-r"></div></div>
 <div class="shell" id="app" data-theme-root></div>
 
 <script>
@@ -607,10 +611,10 @@ const IC = {
 const LEVELS = [
   { key:'INT', label:'Antarabangsa', cls:'lv-INT', tier:1, icon:'', color:'#f97316' },
   { key:'NAT', label:'Kebangsaan',   cls:'lv-NAT', tier:2, icon:'', color:'#13406e' },
-  { key:'NEG', label:'Negeri',       cls:'lv-NEG', tier:3, icon:'', color:'#10b981' },
+  { key:'NEG', label:'Negeri',       cls:'lv-NEG', tier:3, icon:'', color:'#0b7d55' },
   { key:'BAH', label:'Bahagian',     cls:'lv-BAH', tier:3, icon:'', note:'(Setaraf Negeri)', color:'#06b6d4' },
   { key:'DAE', label:'Daerah',       cls:'lv-DAE', tier:4, icon:'', color:'#7c3aed' },
-  { key:'SKL', label:'Sekolah',      cls:'lv-SKL', tier:5, icon:'', color:'#6b7280' },
+  { key:'SKL', label:'Sekolah',      cls:'lv-SKL', tier:5, icon:'', color:'#62748e' },
 ];
 const LVL = Object.fromEntries(LEVELS.map(l=>[l.key,l]));
 const lv = key => `<span class="lv ${LVL[key]?.cls||''}">${LVL[key]?.label||key}</span>`;
@@ -1123,7 +1127,7 @@ function viewDashboard() {
 
   const statCards = '<div class="stat-row">'
     + '<div class="stat-card">'
-    + '<div class="stat-ico" style="background:#dbeafe;color:#1e40af">'+i('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',22)+'</div>'
+    + '<div class="stat-ico" style="background:#e8eef6;color:#13406e">'+i('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',22)+'</div>'
     + '<div><div class="stat-lbl">Jumlah Rekod</div><div class="stat-val">'+recs.length+'</div></div>'
     + '</div>'
     + '<div class="stat-card" style="cursor:pointer;outline:'+(showLayak?'2px solid var(--ok)':'none')+'" data-tfilter="layak">'
@@ -1397,7 +1401,7 @@ function viewRecords() {
   <div class="card" style="padding:14px 16px;margin-bottom:16px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
       <div style="font-weight:700;font-size:13px">Pengisian Rekod SKPM 5.4.1</div>
-      <span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;background:#dbeafe;color:#1e40af">AI Aktif</span>
+      <span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;background:#e8eef6;color:#13406e">AI Aktif</span>
     </div>
     <div style="font-size:11px;color:var(--t3);margin-bottom:12px">Had: ${HAD_PER_PERINGKAT} rekod/peringkat &middot; Tambah rekod tanpa had &mdash; AI pilih terbaik untuk SKPM (Panduan 2026, ms. 54)</div>
     <div style="display:flex;flex-direction:column;gap:10px">
@@ -1409,26 +1413,26 @@ function viewRecords() {
       const penuh = count>=HAD_PER_PERINGKAT;
       const lebih = count>HAD_PER_PERINGKAT;
       const top20 = allLayakByLevel[k].slice(0,HAD_PER_PERINGKAT);
-      const cadangan = lebih ? `<div style="margin-top:6px;padding:7px 10px;border-radius:7px;background:#dbeafe22;border:1px solid #1d5fa044">
-        <div style="font-size:10px;font-weight:700;color:#1e40af;margin-bottom:4px">&#x2728; AI memilih ${HAD_PER_PERINGKAT} rekod terbaik untuk SKPM (daripada ${count} rekod layak):</div>
+      const cadangan = lebih ? `<div style="margin-top:6px;padding:7px 10px;border-radius:7px;background:#e8eef622;border:1px solid #1d5fa044">
+        <div style="font-size:10px;font-weight:700;color:#13406e;margin-bottom:4px">&#x2728; AI memilih ${HAD_PER_PERINGKAT} rekod terbaik untuk SKPM (daripada ${count} rekod layak):</div>
         ${top20.slice(0,3).map((r,i)=>`<div style="font-size:10px;color:var(--t2);padding:1px 0">${i+1}. ${esc(r.program||'Rekod')} &mdash; ${TAHAP_MAP[r.tahap]?.short||r.tahap}</div>`).join('')}
         ${count>HAD_PER_PERINGKAT+3?`<div style="font-size:10px;color:var(--t3);margin-top:2px">... dan ${HAD_PER_PERINGKAT-3} lagi rekod dipilih</div>`:''}
       </div>` : '';
       return `<div>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
           <span style="font-size:12px;font-weight:700;color:${count>0?col:'var(--t3)'}">${label}</span>
-          <span style="font-size:11px;font-weight:700;color:${lebih?'#1d5fa0':penuh?'#22c55e':count>0?col:'var(--t3)'}">
+          <span style="font-size:11px;font-weight:700;color:${lebih?'#1d5fa0':penuh?'#0b7d55':count>0?col:'var(--t3)'}">
             ${lebih?`${HAD_PER_PERINGKAT}/${count} (AI pilih)`:count+' / '+HAD_PER_PERINGKAT+(penuh?' &#x2713;':'')}
           </span>
         </div>
         <div style="height:6px;border-radius:3px;background:var(--bdr);overflow:hidden">
-          <div style="height:100%;width:${pct}%;background:${lebih?'#1d5fa0':penuh?'#22c55e':col};border-radius:3px;transition:width .4s"></div>
+          <div style="height:100%;width:${pct}%;background:${lebih?'#1d5fa0':penuh?'#0b7d55':col};border-radius:3px;transition:width .4s"></div>
         </div>
         ${cadangan}
       </div>`;
     }).join('')}
     </div>
-    ${recs.some(r=>['BAH','SKL'].includes(r.level)) ? `<div style="margin-top:10px;padding:8px 10px;border-radius:7px;background:#f59e0b18;border:1px solid #f59e0b44"><span style="font-size:11px;color:#92400e">&#x26A0; Rekod peringkat Bahagian/Sekolah tidak dikira dalam SKPM 5.4.1 &mdash; disimpan sebagai dalaman sahaja.</span></div>` : ''}
+    ${recs.some(r=>['BAH','SKL'].includes(r.level)) ? `<div style="margin-top:10px;padding:8px 10px;border-radius:7px;background:#d4931c18;border:1px solid #d4931c44"><span style="font-size:11px;color:#92400e">&#x26A0; Rekod peringkat Bahagian/Sekolah tidak dikira dalam SKPM 5.4.1 &mdash; disimpan sebagai dalaman sahaja.</span></div>` : ''}
   </div>`;
 
   return `<div class="pg-head"><div>
@@ -1439,7 +1443,7 @@ function viewRecords() {
   </div>
   <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
     <div style="flex:1;min-width:110px;padding:12px 16px;border-radius:10px;background:var(--card);border:1.5px solid var(--border);display:flex;align-items:center;gap:10px">
-      <div style="width:34px;height:34px;border-radius:8px;background:#dbeafe;display:flex;align-items:center;justify-content:center;color:#1e40af">${i('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',16)}</div>
+      <div style="width:34px;height:34px;border-radius:8px;background:#e8eef6;display:flex;align-items:center;justify-content:center;color:#13406e">${i('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',16)}</div>
       <div><div style="font-size:11px;color:var(--t2);font-weight:500">Jumlah Rekod</div><div style="font-size:20px;font-weight:800;color:var(--t1)">${recs.length}</div></div>
     </div>
     <div style="flex:1;min-width:110px;padding:12px 16px;border-radius:10px;background:var(--card);border:1.5px solid var(--border);display:flex;align-items:center;gap:10px">
@@ -1489,7 +1493,7 @@ function viewRecordDetail() {
 
   const failRows = actualReasons.map(r2 =>
     `<div style="display:flex;gap:8px;padding:9px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca">
-      <span style="color:#dc2626;flex-shrink:0;margin-top:1px">${i('<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',14)}</span>
+      <span style="color:#b42318;flex-shrink:0;margin-top:1px">${i('<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',14)}</span>
       <span style="font-size:12.5px;color:#991b1b;line-height:1.5">${r2}</span>
     </div>`
   ).join('');
@@ -1499,7 +1503,7 @@ function viewRecordDetail() {
   const notLayakNote = !ai.layak
     ? `<div style="margin-top:6px;padding:11px 14px;border-radius:9px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;gap:8px">
         <span style="color:#0b2a4a;flex-shrink:0;margin-top:1px">${i('<path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2"/><line x1="12" y1="8" x2="12" y2="8"/><line x1="12" y1="12" x2="12" y2="16"/>',15)}</span>
-        <span style="font-size:12px;color:#1e40af;line-height:1.5"><b>Cadangan AI:</b> Rekod ini boleh disimpan dalam sistem dalaman sekolah sebagai dokumentasi profesionalisme guru. Ia tidak dihantar ke SKPM 5.4.1 tetapi boleh menyokong komponen lain seperti <b>Kekuatan Kami (A1)</b> atau portfolio guru.</span>
+        <span style="font-size:12px;color:#13406e;line-height:1.5"><b>Cadangan AI:</b> Rekod ini boleh disimpan dalam sistem dalaman sekolah sebagai dokumentasi profesionalisme guru. Ia tidak dihantar ke SKPM 5.4.1 tetapi boleh menyokong komponen lain seperti <b>Kekuatan Kami (A1)</b> atau portfolio guru.</span>
       </div>` : '';
 
   const ragSection = refs.map((ref, idx) =>
@@ -1529,7 +1533,7 @@ function viewRecordDetail() {
       </div>
       <div style="display:flex;gap:8px;flex-shrink:0;margin-top:4px">
         <button id="btn-edit-rec" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1.5px solid var(--border-2);background:var(--surface);font-size:13px;font-weight:600;color:var(--t1);cursor:pointer">${i('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',14)} Edit</button>
-        <button id="btn-delete-rec" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1.5px solid #fecaca;background:#fef2f2;font-size:13px;font-weight:600;color:#dc2626;cursor:pointer">${i('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>',14)} Padam</button>
+        <button id="btn-delete-rec" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1.5px solid #fecaca;background:#fef2f2;font-size:13px;font-weight:600;color:#b42318;cursor:pointer">${i('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>',14)} Padam</button>
       </div>
     </div>
 
@@ -1540,7 +1544,7 @@ function viewRecordDetail() {
         <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:20px">Rekod <b>${esc(r.program)}</b> akan dipadam secara kekal. Tindakan ini tidak boleh dibatalkan.</div>
         <div style="display:flex;gap:10px;justify-content:flex-end">
           <button id="btn-delete-cancel" style="padding:9px 18px;border-radius:9px;border:1.5px solid var(--border-2);background:var(--surface);font-size:13px;font-weight:600;color:var(--t1);cursor:pointer">Batal</button>
-          <button id="btn-delete-confirm" style="padding:9px 18px;border-radius:9px;border:none;background:#dc2626;font-size:13px;font-weight:600;color:#fff;cursor:pointer">Ya, Padam</button>
+          <button id="btn-delete-confirm" style="padding:9px 18px;border-radius:9px;border:none;background:#b42318;font-size:13px;font-weight:600;color:#fff;cursor:pointer">Ya, Padam</button>
         </div>
       </div>
     </div>
@@ -2772,8 +2776,8 @@ function viewForm() {
           ? `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`
           : `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#854d0e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
         const allPoints = [
-          ...aiDraft.reasons.map(r=>`<div style="display:flex;gap:6px;align-items:flex-start;margin-bottom:4px"><span style="color:#ef4444;flex-shrink:0;margin-top:1px">&#x2715;</span><span>${r}</span></div>`),
-          ...aiDraft.passes.map(r=>`<div style="display:flex;gap:6px;align-items:flex-start;margin-bottom:4px"><span style="color:#22c55e;flex-shrink:0;margin-top:1px">&#x2713;</span><span>${r}</span></div>`),
+          ...aiDraft.reasons.map(r=>`<div style="display:flex;gap:6px;align-items:flex-start;margin-bottom:4px"><span style="color:#c73a3a;flex-shrink:0;margin-top:1px">&#x2715;</span><span>${r}</span></div>`),
+          ...aiDraft.passes.map(r=>`<div style="display:flex;gap:6px;align-items:flex-start;margin-bottom:4px"><span style="color:#0b7d55;flex-shrink:0;margin-top:1px">&#x2713;</span><span>${r}</span></div>`),
         ].join('');
         return `<div style="border-radius:10px;border:1.5px solid ${bdr};background:${bg};padding:14px 16px">
           <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
@@ -3004,7 +3008,7 @@ function viewSchoolAdmin() {
         ${r._teacherName?`<div class="ach-row-meta" style="color:var(--accent);font-size:11px;margin-top:2px;font-weight:600">${i('<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',11)} ${esc(r._teacherName)}</div>`:''}
         ${!r.ai.layak?`<div class="ach-row-meta" style="color:var(--danger);font-size:11px;margin-top:2px">${r.ai.reasons[0]||''}</div>`:''}
       </div>
-      <span class="badge" style="${r.ai.layak?'background:#d1fae5;color:#065f46':'background:#fee2e2;color:#b91c1c'};font-size:10px;flex-shrink:0">
+      <span class="badge" style="${r.ai.layak?'background:#dcf3e6;color:#065f46':'background:#fdecea;color:#b91c1c'};font-size:10px;flex-shrink:0">
         ${r.ai.layak?'&#10003; Layak 5.4.1':'&#10007; Tidak Layak'}
       </span>
     </div>`;
@@ -3021,7 +3025,7 @@ function viewSchoolAdmin() {
         ${th?`<div class="ach-row-meta" style="color:var(--t2);margin-top:1px">${th.short}</div>`:''}
         ${!r.ai.layak?`<div class="ach-row-meta" style="color:var(--danger);font-size:11px;margin-top:2px">${r.ai.reasons[0]||''}</div>`:''}
       </div>
-      <span class="badge" style="${r.ai.layak?'background:#d1fae5;color:#065f46':'background:#fee2e2;color:#b91c1c'};font-size:10px;flex-shrink:0">
+      <span class="badge" style="${r.ai.layak?'background:#dcf3e6;color:#065f46':'background:#fdecea;color:#b91c1c'};font-size:10px;flex-shrink:0">
         ${r.ai.layak?'&#10003; Layak 5.4.2':'&#10007; Tidak Layak'}
       </span>
     </div>`;
@@ -3037,7 +3041,7 @@ function viewSchoolAdmin() {
     </div>
     <div class="stat-row" style="margin-bottom:12px">
       <div class="stat-card">
-        <div class="stat-ico" style="background:#dbeafe;color:#1e40af">${i('<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',20)}</div>
+        <div class="stat-ico" style="background:#e8eef6;color:#13406e">${i('<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',20)}</div>
         <div><div class="stat-lbl">Jumlah Rekod</div><div class="stat-val">${layakArr.length+tidakLayakArr.length}</div></div>
       </div>
       <div class="stat-card" style="cursor:pointer;outline:${showLayak?'2px solid var(--ok)':'none'}" data-safilter="${pfx}_layak">
@@ -3081,8 +3085,8 @@ function viewSchoolAdmin() {
       const tidakGroups  = groupByLevel(tidakLayakArr);
 
       return `
-        ${showLayak  ? collapsibleGroup(layakGroups,  '#22c55e', 'layak')  : ''}
-        ${showTidak  ? collapsibleGroup(tidakGroups,  '#ef4444', 'tidak')  : ''}
+        ${showLayak  ? collapsibleGroup(layakGroups,  '#0b7d55', 'layak')  : ''}
+        ${showTidak  ? collapsibleGroup(tidakGroups,  '#c73a3a', 'tidak')  : ''}
         ${!layakArr.length&&!tidakLayakArr.length?`<div class="panel"><div class="pb"><div class="empty">Tiada rekod pencapaian.</div></div></div>`:''}
       `;
     })()}
@@ -3178,7 +3182,7 @@ function viewSchoolAdmin() {
     <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:10px">Analisis Mengikut Peringkat</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       ${(()=>{
-        const lvlColors = {INT:'#7c3aed',NAT:'#13406e',NEG:'#0891b2',BAH:'#0891b2',DAE:'#059669',SKL:'#94a3b8'};
+        const lvlColors = {INT:'#7c3aed',NAT:'#13406e',NEG:'#0891b2',BAH:'#0891b2',DAE:'#0b7d55',SKL:'#94a3b8'};
         const barChart = (recs, klasifikasiFn, aspek, chipColor) => {
           const layakRecs = recs.filter(r=>klasifikasiFn(r).layak);
           const total = recs.length;
@@ -3235,7 +3239,7 @@ function viewSchoolAdmin() {
       <span style="font-size:11px;font-weight:500;color:var(--t3);background:var(--chip);padding:2px 8px;border-radius:99px">SKPM 5.4.2</span>
     </div>
     ${(()=>{
-      const katColors = ['#13406e','#7c3aed','#059669','#d97706','#db2777','#0891b2','#64748b'];
+      const katColors = ['#13406e','#7c3aed','#0b7d55','#d97706','#db2777','#0891b2','#64748b'];
       const katIcons  = ['&#x1F3C6;','&#x1F393;','&#x26BD;','&#x1F3A8;','&#x1F30D;','&#x1F52C;','&#x1F4CB;'];
       return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">
         ${KATEGORI.map((k,ki)=>{
@@ -3278,14 +3282,14 @@ function viewSchoolAdmin() {
     </div>
     ${(()=>{
       const MAX_SLOT = 20;
-      const lvlColors2 = {INT:'#7c3aed',NAT:'#13406e',NEG:'#0891b2',BAH:'#0891b2',DAE:'#059669',SKL:'#94a3b8'};
+      const lvlColors2 = {INT:'#7c3aed',NAT:'#13406e',NEG:'#0891b2',BAH:'#0891b2',DAE:'#0b7d55',SKL:'#94a3b8'};
       const levelOrder = ['INT','NAT','NEG','BAH','DAE','SKL'];
       const sorted   = [...sRecs].sort((a,b)=>levelOrder.indexOf(a.level)-levelOrder.indexOf(b.level));
       const counted  = sorted.slice(0,MAX_SLOT);
       const overflow = sorted.slice(MAX_SLOT);
       const used     = counted.length;
       const pct      = Math.round(used/MAX_SLOT*100);
-      const col      = pct>=90?'#dc2626':pct>=60?'#f59e0b':'#059669';
+      const col      = pct>=90?'#b42318':pct>=60?'#d4931c':'#0b7d55';
       const breakdown= LEVELS.filter(l=>LEVELS_SEKOLAH.includes(l.key)).map(l=>({...l,cnt:counted.filter(r=>r.level===l.key).length})).filter(l=>l.cnt>0);
 
       // 20 slot boxes
@@ -3327,7 +3331,7 @@ function viewSchoolAdmin() {
           </div>`:''}
 
           ${overflow.length
-            ?`<div style="padding:10px 14px;background:#fef2f2;border-radius:10px;border:1px solid #fecaca;font-size:12px;color:#dc2626">
+            ?`<div style="padding:10px 14px;background:#fef2f2;border-radius:10px;border:1px solid #fecaca;font-size:12px;color:#b42318">
                 <b>&#x26A0; ${overflow.length} rekod melebihi had slot</b> — tidak dikira dalam SKPM 5.4.2:<br>
                 <span style="opacity:.8">${overflow.map(r=>`${r.program} (${LVL[r.level]?.label||r.level})`).join(', ')}</span>
               </div>`
@@ -3346,7 +3350,7 @@ function viewSchoolAdmin() {
       <span style="font-size:11px;font-weight:500;color:var(--t3);background:var(--chip);padding:2px 8px;border-radius:99px">SKPM 5.4.1</span>
     </div>
     ${(()=>{
-      const perananColors = ['#13406e','#7c3aed','#059669','#d97706','#db2777'];
+      const perananColors = ['#13406e','#7c3aed','#0b7d55','#d97706','#db2777'];
       const perananIcons  = ['&#x1F947;','&#x1F3BD;','&#x1F468;&#x200D;&#x1F3EB;','&#x1F3AF;','&#x1F3C5;'];
       const maxP = Math.max(1,...PERANAN.map(p=>allTeacherRecs.filter(r=>r.peranan===p.val).length));
       const rows = PERANAN.map((p,pi)=>{
@@ -3371,25 +3375,25 @@ function viewSchoolAdmin() {
           </div>
           <div style="display:flex;flex-direction:column;gap:4px">
             <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:10px;color:#059669;font-weight:600;min-width:42px">Layak</span>
+              <span style="font-size:10px;color:#0b7d55;font-weight:600;min-width:42px">Layak</span>
               <div style="flex:1;background:var(--border);border-radius:99px;height:7px;overflow:hidden">
-                <div style="height:100%;width:${wLayak}%;background:#059669;border-radius:99px"></div>
+                <div style="height:100%;width:${wLayak}%;background:#0b7d55;border-radius:99px"></div>
               </div>
-              <span style="font-size:11px;font-weight:700;color:#059669;min-width:18px;text-align:right">${layakP}</span>
+              <span style="font-size:11px;font-weight:700;color:#0b7d55;min-width:18px;text-align:right">${layakP}</span>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
-              <span style="font-size:10px;color:#dc2626;font-weight:600;min-width:42px">Tidak</span>
+              <span style="font-size:10px;color:#b42318;font-weight:600;min-width:42px">Tidak</span>
               <div style="flex:1;background:var(--border);border-radius:99px;height:7px;overflow:hidden">
                 <div style="height:100%;width:${wTidak}%;background:#fca5a5;border-radius:99px"></div>
               </div>
-              <span style="font-size:11px;font-weight:700;color:#dc2626;min-width:18px;text-align:right">${tidakP}</span>
+              <span style="font-size:11px;font-weight:700;color:#b42318;min-width:18px;text-align:right">${tidakP}</span>
             </div>
           </div>
         </div>`;
       }).join('');
       const kira = p => allTeacherRecs.filter(r=>r.peranan===p.val).length, kiraL = p => tLayak.filter(r=>r.peranan===p.val).length;
       return `<div${cartaAttr({ id: 'skas-peranan-guru', tajuk: 'Analisis Peranan Guru (SKPM 5.4.1)', sub: `${allTeacherRecs.length} rekod guru · ${SEKOLAH_SAYA}`, jenis: 'hbar', tindan: true, paksiLabel: 'Peranan',
-          label: PERANAN.map(p=>p.val), siri: [{ nama: 'Layak', data: PERANAN.map(kiraL), warna: '#059669' }, { nama: 'Tidak layak', data: PERANAN.map(p=>kira(p)-kiraL(p)), warna: '#f87171' }] })}>
+          label: PERANAN.map(p=>p.val), siri: [{ nama: 'Layak', data: PERANAN.map(kiraL), warna: '#0b7d55' }, { nama: 'Tidak layak', data: PERANAN.map(p=>kira(p)-kiraL(p)), warna: '#f87171' }] })}>
         <div style="display:flex;justify-content:flex-end;margin:-34px 0 8px"><span data-carta-slot style="display:inline-flex"></span></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">
         ${rows}
@@ -3426,11 +3430,11 @@ function viewSchoolAchievements() {
       </div>
       <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
         ${ai.layak
-          ? '<span class="badge" style="background:#d1fae5;color:#065f46;font-size:10px">&#10003; Layak 5.4.2</span>'
-          : '<span class="badge" style="background:#fee2e2;color:#b91c1c;font-size:10px">&#10007; Tidak Layak</span>'}
+          ? '<span class="badge" style="background:#dcf3e6;color:#065f46;font-size:10px">&#10003; Layak 5.4.2</span>'
+          : '<span class="badge" style="background:#fdecea;color:#b91c1c;font-size:10px">&#10007; Tidak Layak</span>'}
         <div style="display:flex;gap:5px">
           <button class="skl-edit-btn" data-srid="${r.id}" style="padding:4px 10px;border-radius:7px;border:1.5px solid var(--border-2);background:var(--surface);font-size:11px;font-weight:600;color:var(--t1);cursor:pointer">${i('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',11)} Edit</button>
-          <button class="skl-del-btn" data-srid="${r.id}" data-srname="${esc(r.program)}" style="padding:4px 10px;border-radius:7px;border:1.5px solid #fecaca;background:#fef2f2;font-size:11px;font-weight:600;color:#dc2626;cursor:pointer">${i('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',11)} Padam</button>
+          <button class="skl-del-btn" data-srid="${r.id}" data-srname="${esc(r.program)}" style="padding:4px 10px;border-radius:7px;border:1.5px solid #fecaca;background:#fef2f2;font-size:11px;font-weight:600;color:#b42318;cursor:pointer">${i('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',11)} Padam</button>
         </div>
       </div>
     </div>`;
@@ -3446,7 +3450,7 @@ function viewSchoolAchievements() {
 
   <div class="stat-row">
     <div class="stat-card">
-      <div class="stat-ico" style="background:#dbeafe;color:#1e40af">${i('<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',22)}</div>
+      <div class="stat-ico" style="background:#e8eef6;color:#13406e">${i('<rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>',22)}</div>
       <div><div class="stat-lbl">Jumlah Rekod</div><div class="stat-val">${recs.length}</div></div>
     </div>
     <div class="stat-card">
@@ -3463,7 +3467,7 @@ function viewSchoolAchievements() {
   <div class="card" style="padding:14px 16px;margin-bottom:16px">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2px">
       <div style="font-weight:700;font-size:13px">Pengisian Rekod SKPM 5.4.2</div>
-      <span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;background:#dbeafe;color:#1e40af">AI Aktif</span>
+      <span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;background:#e8eef6;color:#13406e">AI Aktif</span>
     </div>
     <div style="font-size:11px;color:var(--t3);margin-bottom:12px">Had: 20 rekod/peringkat &middot; Tambah rekod tanpa had &mdash; AI pilih terbaik untuk SKPM (Panduan 2026, ms. 54)</div>
     <div style="display:flex;flex-direction:column;gap:10px">
@@ -3481,20 +3485,20 @@ function viewSchoolAchievements() {
         const pct = Math.min(count/20*100,100);
         const penuh = count>=20;
         const lebih = count>20;
-        const cadangan = lebih ? `<div style="margin-top:6px;padding:7px 10px;border-radius:7px;background:#dbeafe22;border:1px solid #1d5fa044">
-          <div style="font-size:10px;font-weight:700;color:#1e40af;margin-bottom:4px">&#x2728; AI memilih 20 rekod terbaik untuk SKPM (daripada ${count} rekod layak):</div>
+        const cadangan = lebih ? `<div style="margin-top:6px;padding:7px 10px;border-radius:7px;background:#e8eef622;border:1px solid #1d5fa044">
+          <div style="font-size:10px;font-weight:700;color:#13406e;margin-bottom:4px">&#x2728; AI memilih 20 rekod terbaik untuk SKPM (daripada ${count} rekod layak):</div>
           ${top20S.slice(0,3).map((r,i)=>`<div style="font-size:10px;color:var(--t2);padding:1px 0">${i+1}. ${esc(r.program||'Rekod')} &mdash; ${TAHAP_MAP[r.tahap]?.short||r.tahap}</div>`).join('')}
           ${count>23?`<div style="font-size:10px;color:var(--t3);margin-top:2px">... dan ${17} lagi rekod dipilih</div>`:''}
         </div>` : '';
         return `<div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
             <span style="font-size:12px;font-weight:700;color:${count>0?col:'var(--t3)'}">${label}</span>
-            <span style="font-size:11px;font-weight:700;color:${lebih?'#1d5fa0':penuh?'#22c55e':count>0?col:'var(--t3)'}">
+            <span style="font-size:11px;font-weight:700;color:${lebih?'#1d5fa0':penuh?'#0b7d55':count>0?col:'var(--t3)'}">
               ${lebih?`20/${count} (AI pilih)`:count+' / 20'+(penuh?' &#x2713;':'')}
             </span>
           </div>
           <div style="height:6px;border-radius:3px;background:var(--bdr);overflow:hidden">
-            <div style="height:100%;width:${pct}%;background:${lebih?'#1d5fa0':penuh?'#22c55e':col};border-radius:3px;transition:width .4s"></div>
+            <div style="height:100%;width:${pct}%;background:${lebih?'#1d5fa0':penuh?'#0b7d55':col};border-radius:3px;transition:width .4s"></div>
           </div>
           ${cadangan}
         </div>`;
@@ -3561,7 +3565,7 @@ function viewSchoolAchievementDetail() {
 
   const failRows = ai.reasons.map(r2 =>
     `<div style="display:flex;gap:8px;padding:9px 12px;border-radius:8px;background:#fef2f2;border:1px solid #fecaca">
-      <span style="color:#dc2626;flex-shrink:0;margin-top:1px">${i('<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',14)}</span>
+      <span style="color:#b42318;flex-shrink:0;margin-top:1px">${i('<circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/>',14)}</span>
       <span style="font-size:12.5px;color:#991b1b;line-height:1.5">${r2}</span>
     </div>`
   ).join('');
@@ -3571,7 +3575,7 @@ function viewSchoolAchievementDetail() {
   const notLayakNote = !ai.layak
     ? `<div style="margin-top:6px;padding:11px 14px;border-radius:9px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;gap:8px">
         <span style="color:#0b2a4a;flex-shrink:0;margin-top:1px">${i('<path d="M12 2a10 10 0 0 1 10 10c0 5.52-4.48 10-10 10S2 17.52 2 12 6.48 2 12 2"/><line x1="12" y1="8" x2="12" y2="8"/><line x1="12" y1="12" x2="12" y2="16"/>',15)}</span>
-        <span style="font-size:12px;color:#1e40af;line-height:1.5"><b>Cadangan AI:</b> Rekod ini boleh disimpan sebagai dokumentasi pencapaian sekolah secara dalaman. Semak semula peringkat, tahap pencapaian, dan pastikan eviden disertakan sebelum dihantar ke SKPM 5.4.2.</span>
+        <span style="font-size:12px;color:#13406e;line-height:1.5"><b>Cadangan AI:</b> Rekod ini boleh disimpan sebagai dokumentasi pencapaian sekolah secara dalaman. Semak semula peringkat, tahap pencapaian, dan pastikan eviden disertakan sebelum dihantar ke SKPM 5.4.2.</span>
       </div>` : '';
 
   // RAG references for SKPM 5.4.2
@@ -3637,7 +3641,7 @@ function viewSchoolAchievementDetail() {
       </div>
       <div style="display:flex;gap:8px;flex-shrink:0;margin-top:32px">
         <button id="btn-sfdetail-edit" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1.5px solid var(--border-2);background:var(--surface);font-size:13px;font-weight:600;color:var(--t1);cursor:pointer">${i('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',14)} Edit</button>
-        <button id="btn-sfdetail-delete" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1.5px solid #fecaca;background:#fef2f2;font-size:13px;font-weight:600;color:#dc2626;cursor:pointer">${i('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>',14)} Padam</button>
+        <button id="btn-sfdetail-delete" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;border:1.5px solid #fecaca;background:#fef2f2;font-size:13px;font-weight:600;color:#b42318;cursor:pointer">${i('<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/>',14)} Padam</button>
       </div>
     </div>
 
@@ -3648,7 +3652,7 @@ function viewSchoolAchievementDetail() {
         <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:20px">Rekod <b>${esc(r.program)}</b> akan dipadam secara kekal. Tindakan ini tidak boleh dibatalkan.</div>
         <div style="display:flex;gap:10px;justify-content:flex-end">
           <button id="btn-sfdetail-del-cancel" style="padding:9px 18px;border-radius:9px;border:1.5px solid var(--border-2);background:var(--surface);font-size:13px;font-weight:600;color:var(--t1);cursor:pointer">Batal</button>
-          <button id="btn-sfdetail-del-confirm" style="padding:9px 18px;border-radius:9px;border:none;background:#dc2626;font-size:13px;font-weight:600;color:#fff;cursor:pointer">Ya, Padam</button>
+          <button id="btn-sfdetail-del-confirm" style="padding:9px 18px;border-radius:9px;border:none;background:#b42318;font-size:13px;font-weight:600;color:#fff;cursor:pointer">Ya, Padam</button>
         </div>
       </div>
     </div>
@@ -3683,7 +3687,7 @@ function viewSchoolAchievementDetail() {
     ${(()=>{
       const guru = r.guruId ? S.teachers.find(t=>t.id===r.guruId) : null;
       if(!guru) return '';
-      const avColors=['#13406e','#7c3aed','#059669','#d97706','#db2777'];
+      const avColors=['#13406e','#7c3aed','#0b7d55','#d97706','#db2777'];
       const avC = avColors[S.teachers.indexOf(guru)%avColors.length];
       const pengalaman = guru.tahunMula ? (new Date().getFullYear()-guru.tahunMula)+' tahun' : '--';
       return `<div class="panel">
@@ -3970,8 +3974,8 @@ function viewTeacherDetail() {
       </div>
       <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:6px">
         ${ai.layak
-          ? '<span class="badge" style="background:#d1fae5;color:#065f46;font-size:10px">&#10003; Layak 5.4.1</span>'
-          : '<span class="badge" style="background:#fee2e2;color:#b91c1c;font-size:10px">&#10007; Tidak Layak</span>'}      </div>
+          ? '<span class="badge" style="background:#dcf3e6;color:#065f46;font-size:10px">&#10003; Layak 5.4.1</span>'
+          : '<span class="badge" style="background:#fdecea;color:#b91c1c;font-size:10px">&#10007; Tidak Layak</span>'}      </div>
     </div>`;
   };
 
@@ -4017,7 +4021,7 @@ function viewTeacherDetail() {
 
   <div class="stat-row">
     <div class="stat-card">
-      <div class="stat-ico" style="background:#dbeafe;color:#1e40af">${i('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',22)}</div>
+      <div class="stat-ico" style="background:#e8eef6;color:#13406e">${i('<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',22)}</div>
       <div><div class="stat-lbl">Jumlah Rekod</div><div class="stat-val">${recs.length}</div></div>
     </div>
     <div class="stat-card">
@@ -4149,9 +4153,9 @@ function viewPPDCharts() {
   <!-- KPI tiles -->
   <div class="chart-kpi-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
     ${statTile('Jumlah Rekod',totalRecs,'guru + sekolah','linear-gradient(135deg,#13406e,#0b2a4a)','<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>')}
-    ${statTile('Rekod Guru',allTRecs.length,'SKPM 5.4.1','linear-gradient(135deg,#7c3aed,#6d28d9)','<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>')}
+    ${statTile('Rekod Guru',allTRecs.length,'SKPM 5.4.1','linear-gradient(135deg,#7c3aed,#5b4b9a)','<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>')}
     ${statTile('Rekod Sekolah',allSRecs.length,'SKPM 5.4.2','linear-gradient(135deg,#0891b2,#0e7490)','<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M18 5v17"/><path d="m4 6 8-4 8 4"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/></svg>')}
-    ${statTile('Bilangan Sekolah',totalSchools,'dalam daerah','linear-gradient(135deg,#059669,#047857)','<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>')}
+    ${statTile('Bilangan Sekolah',totalSchools,'dalam daerah','linear-gradient(135deg,#0b7d55,#047857)','<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>')}
   </div>
 
   <!-- Trend chart -->
@@ -4278,7 +4282,7 @@ function viewPPDAnalysis() {
       </div>
       <div style="min-width:80px;flex:1">
         <div style="font-size:10px;color:var(--t3)">Guru: ${tL}/${tR.length}</div>
-        ${bar(tP,'#22c55e')}
+        ${bar(tP,'#0b7d55')}
       </div>
       <div style="min-width:80px;flex:1">
         <div style="font-size:10px;color:var(--t3)">Sekolah: ${sL}/${sR.length}</div>
@@ -4329,7 +4333,7 @@ function viewPPDAnalysis() {
     const diff = cur - prev;
     if (diff === 0) return `<span style="font-size:11px;color:var(--t3);margin-left:6px">= sama</span>`;
     const up = diff > 0;
-    return `<span style="font-size:11px;font-weight:700;color:${up?'#22c55e':'#ef4444'};margin-left:6px">${up?'&#9650;':'&#9660;'} ${Math.abs(diff)}% vs tahun lepas</span>`;
+    return `<span style="font-size:11px;font-weight:700;color:${up?'#0b7d55':'#c73a3a'};margin-left:6px">${up?'&#9650;':'&#9660;'} ${Math.abs(diff)}% vs tahun lepas</span>`;
   };
 
   return `
@@ -4363,14 +4367,14 @@ function viewPPDAnalysis() {
     <div class="stat-card" style="flex-direction:column;align-items:flex-start;gap:6px;padding:16px 18px">
       <div style="font-size:10px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.05em">5.4.1 Pencapaian Guru</div>
       <div style="display:flex;align-items:baseline;gap:8px;flex-wrap:wrap">
-        <span style="font-size:32px;font-weight:800;color:#22c55e">${tLayakAll.length}</span>
+        <span style="font-size:32px;font-weight:800;color:var(--navy-2)">${tLayakAll.length}</span>
         <span style="font-size:13px;color:var(--t3)">/ ${allTRecs.length} rekod</span>
       </div>
       <div style="width:100%;height:6px;border-radius:3px;background:var(--bdr);overflow:hidden">
-        <div style="height:100%;width:${tPct}%;background:#22c55e;border-radius:3px"></div>
+        <div style="height:100%;width:${tPct}%;background:#0b7d55;border-radius:3px"></div>
       </div>
       <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px">
-        <span style="font-size:12px;font-weight:700;color:#22c55e">${tPct}%</span>
+        <span style="font-size:12px;font-weight:700;color:#0b7d55">${tPct}%</span>
         <span style="font-size:11px;color:var(--t3)">layak &middot; ${tTidakAll.length} tidak layak</span>
         ${trend(tPct, tPctLastYear)}
       </div>
@@ -4393,26 +4397,26 @@ function viewPPDAnalysis() {
   </div>
 
   <!-- Cadangan C: Sekolah perlu perhatian (<50%) -->
-  ${schoolsWeak.length ? `<div class="card" style="padding:16px 18px;margin-bottom:16px;border:1.5px solid #ef444444;background:#ef44440a">
+  ${schoolsWeak.length ? `<div class="card" style="padding:16px 18px;margin-bottom:16px;border:1.5px solid #c73a3a44;background:#c73a3a0a">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
       <span style="font-size:16px">&#x26A0;&#xFE0F;</span>
       <div>
-        <div style="font-weight:700;font-size:13px;color:#ef4444">Sekolah Perlu Perhatian</div>
+        <div style="font-weight:700;font-size:13px;color:#c73a3a">Sekolah Perlu Perhatian</div>
         <div style="font-size:11px;color:var(--t3)">Pencapaian &lt; 50% &mdash; ${schoolsWeak.length} sekolah memerlukan tindakan susulan</div>
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:8px">
       ${schoolsWeak.map(({sch,tP,sP,tTotal,sTotal})=>`
-        <button data-school="${sch.id}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1.5px solid #ef444433;background:var(--card);cursor:pointer;text-align:left;width:100%;transition:border-color .15s" onmouseover="this.style.borderColor='#ef4444'" onmouseout="this.style.borderColor='#ef444433'">
-          <div style="width:38px;height:38px;border-radius:9px;background:#ef44441a;display:flex;align-items:center;justify-content:center;color:#ef4444;font-weight:800;font-size:13px;flex-shrink:0">${sch.av}</div>
+        <button data-school="${sch.id}" style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:10px;border:1.5px solid #c73a3a33;background:var(--card);cursor:pointer;text-align:left;width:100%;transition:border-color .15s" onmouseover="this.style.borderColor='#c73a3a'" onmouseout="this.style.borderColor='#c73a3a33'">
+          <div style="width:38px;height:38px;border-radius:9px;background:#c73a3a1a;display:flex;align-items:center;justify-content:center;color:#c73a3a;font-weight:800;font-size:13px;flex-shrink:0">${sch.av}</div>
           <div style="flex:1;min-width:0">
             <div style="font-weight:700;font-size:13px;color:var(--t1)">${sch.name}</div>
             <div style="display:flex;gap:12px;margin-top:4px;flex-wrap:wrap">
-              ${tP!==null?`<span style="font-size:11px;color:${tP<50?'#ef4444':'var(--t3)'}">Guru: <b>${tP}%</b> (${tTotal} rekod)</span>`:''}
-              ${sP!==null?`<span style="font-size:11px;color:${sP<50?'#ef4444':'var(--t3)'}">Sekolah: <b>${sP}%</b> (${sTotal} rekod)</span>`:''}
+              ${tP!==null?`<span style="font-size:11px;color:${tP<50?'#c73a3a':'var(--t3)'}">Guru: <b>${tP}%</b> (${tTotal} rekod)</span>`:''}
+              ${sP!==null?`<span style="font-size:11px;color:${sP<50?'#c73a3a':'var(--t3)'}">Sekolah: <b>${sP}%</b> (${sTotal} rekod)</span>`:''}
             </div>
           </div>
-          <span style="color:#ef4444;font-size:16px">&rsaquo;</span>
+          <span style="color:#c73a3a;font-size:16px">&rsaquo;</span>
         </button>`).join('')}
     </div>
   </div>` : ''}
@@ -4449,7 +4453,7 @@ function viewPPDAnalysis() {
           return {sch,tL,pct};
         }).sort((a,b)=>b.pct-a.pct||b.tL-a.tL);
         return ranked.map((d,i)=>{
-          const col = d.pct>=80?'#22c55e':d.pct>=50?'#f59e0b':'#ef4444';
+          const col = d.pct>=80?'#0b7d55':d.pct>=50?'#d4931c':'#c73a3a';
           return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;${i<ranked.length-1?'border-bottom:1px solid var(--bdr);':''}">
             <div style="font-size:18px;width:28px;text-align:center;flex-shrink:0">${medal(i)}</div>
             <div style="flex:1;min-width:0">
@@ -4472,27 +4476,27 @@ function viewPPDAnalysis() {
   </div>
 
   <!-- Tidak layak summary -->
-  ${tTidakAll.length || sTidakAll.length ? `<div class="card" style="padding:18px 20px;border:1.5px solid #ef444433">
-    <div style="font-weight:700;font-size:13px;color:#ef4444;margin-bottom:2px">Rekod Tidak Layak -- Daerah</div>
+  ${tTidakAll.length || sTidakAll.length ? `<div class="card" style="padding:18px 20px;border:1.5px solid #c73a3a33">
+    <div style="font-weight:700;font-size:13px;color:#c73a3a;margin-bottom:2px">Rekod Tidak Layak -- Daerah</div>
     <div style="font-size:11px;color:var(--t3);margin-bottom:14px">Memerlukan perhatian${SRC}</div>
     ${tTidakAll.length ? `<div style="font-size:12px;font-weight:600;color:var(--t2);margin-bottom:8px">Pencapaian Guru (${tTidakAll.length} rekod)</div>
     <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
-      ${tTidakAll.map(r=>`<div style="padding:10px 14px;border-radius:8px;background:#ef44440d;border:1px solid #ef444422;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      ${tTidakAll.map(r=>`<div style="padding:10px 14px;border-radius:8px;background:#c73a3a0d;border:1px solid #c73a3a22;display:flex;justify-content:space-between;align-items:center;gap:8px">
         <div style="min-width:0">
           <div style="font-size:12px;font-weight:600;color:var(--t1)">${r.program}</div>
           <div style="font-size:10px;color:var(--t3);margin-top:1px">${r._school}</div>
-          <div style="font-size:10px;color:#ef4444;margin-top:2px">${aiKlasifikasi(r).reasons[0]||''}</div>
+          <div style="font-size:10px;color:#c73a3a;margin-top:2px">${aiKlasifikasi(r).reasons[0]||''}</div>
         </div>
         <span style="padding:2px 8px;border-radius:5px;background:${LVL[r.level]?.color||'#888'};color:#fff;font-size:10px;font-weight:700;flex-shrink:0">${LVL[r.level]?.label||r.level}</span>
       </div>`).join('')}
     </div>` : ''}
     ${sTidakAll.length ? `<div style="font-size:12px;font-weight:600;color:var(--t2);margin-bottom:8px">Pencapaian Sekolah (${sTidakAll.length} rekod)</div>
     <div style="display:flex;flex-direction:column;gap:6px">
-      ${sTidakAll.map(r=>`<div style="padding:10px 14px;border-radius:8px;background:#ef44440d;border:1px solid #ef444422;display:flex;justify-content:space-between;align-items:center;gap:8px">
+      ${sTidakAll.map(r=>`<div style="padding:10px 14px;border-radius:8px;background:#c73a3a0d;border:1px solid #c73a3a22;display:flex;justify-content:space-between;align-items:center;gap:8px">
         <div style="min-width:0">
           <div style="font-size:12px;font-weight:600;color:var(--t1)">${r.program}</div>
           <div style="font-size:10px;color:var(--t3);margin-top:1px">${r._school}</div>
-          <div style="font-size:10px;color:#ef4444;margin-top:2px">${aiKlasifikasiSekolah(r).reasons[0]||''}</div>
+          <div style="font-size:10px;color:#c73a3a;margin-top:2px">${aiKlasifikasiSekolah(r).reasons[0]||''}</div>
         </div>
         <span style="padding:2px 8px;border-radius:5px;background:${LVL[r.level]?.color||'#888'};color:#fff;font-size:10px;font-weight:700;flex-shrink:0">${LVL[r.level]?.label||r.level}</span>
       </div>`).join('')}
@@ -4502,7 +4506,7 @@ function viewPPDAnalysis() {
 
 function viewPPDSchools() {
   const jenisBadge = j => {
-    const col = j==='SMK'?'#1d5fa0':'#8b5cf6';
+    const col = j==='SMK'?'#1d5fa0':'#7c5cd6';
     return `<span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;background:${col}22;color:${col};border:1px solid ${col}44">${j}</span>`;
   };
   const search = (S.ppdSchoolSearch||'').toLowerCase();
@@ -4555,15 +4559,15 @@ function viewPPDSchools() {
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <span style="font-size:11px;color:var(--t3);font-weight:600">Status:</span>
-        ${chipStatus('all','Semua','')}${chipStatus('lemah','Lemah &lt;50%','#ef4444')}${chipStatus('baik','Baik &ge;80%','#22c55e')}
+        ${chipStatus('all','Semua','')}${chipStatus('lemah','Lemah &lt;50%','#c73a3a')}${chipStatus('baik','Baik &ge;80%','#0b7d55')}
       </div>
     </div>
     <div style="display:flex;flex-direction:column;gap:10px">
       ${filtered.length === 0 ? `<div style="text-align:center;padding:40px 20px;color:var(--t3);font-size:14px">Tiada sekolah dijumpai.</div>` : filtered.map(({sch, tLayak, sLayak, tTotal, sTotal, tPct, sPct})=>{
         const bar = (pct,col) => `<div style="height:4px;border-radius:2px;background:var(--bdr);margin-top:5px;overflow:hidden">
           <div style="height:100%;width:${pct}%;background:${col};border-radius:2px;transition:width .3s"></div></div>`;
-        const statusDot = (tPct<50||sPct<50) ? `<span style="width:8px;height:8px;border-radius:50%;background:#ef4444;flex-shrink:0;display:inline-block"></span>`
-          : (tPct>=80&&sPct>=80) ? `<span style="width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0;display:inline-block"></span>` : '';
+        const statusDot = (tPct<50||sPct<50) ? `<span style="width:8px;height:8px;border-radius:50%;background:#c73a3a;flex-shrink:0;display:inline-block"></span>`
+          : (tPct>=80&&sPct>=80) ? `<span style="width:8px;height:8px;border-radius:50%;background:#0b7d55;flex-shrink:0;display:inline-block"></span>` : '';
         return `<button data-school="${sch.id}" class="ppd-school-card" style="display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:12px;border:1.5px solid var(--bdr);background:var(--card);cursor:pointer;text-align:left;width:100%;transition:border-color .15s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--bdr)'">
           <div style="width:46px;height:46px;border-radius:11px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:15px;flex-shrink:0">${sch.av}</div>
           <div style="flex:1;min-width:0">
@@ -4577,13 +4581,13 @@ function viewPPDSchools() {
           <div class="ppd-sc-stats" style="display:flex;gap:20px;flex-shrink:0">
             <div style="min-width:70px">
               <div style="font-size:10px;color:var(--t3);white-space:nowrap">Guru</div>
-              <div style="font-size:13px;font-weight:700;color:${tPct<50?'#ef4444':'var(--t1)'};margin-top:1px">${tLayak}<span style="font-size:11px;color:var(--t3);font-weight:400"> / ${tTotal}</span></div>
-              ${bar(tPct, tPct<50?'#ef4444':tPct>=80?'#22c55e':'var(--ok)')}
+              <div style="font-size:13px;font-weight:700;color:${tPct<50?'#c73a3a':'var(--t1)'};margin-top:1px">${tLayak}<span style="font-size:11px;color:var(--t3);font-weight:400"> / ${tTotal}</span></div>
+              ${bar(tPct, tPct<50?'#c73a3a':tPct>=80?'#0b7d55':'var(--ok)')}
             </div>
             <div style="min-width:70px">
               <div style="font-size:10px;color:var(--t3);white-space:nowrap">Sekolah</div>
-              <div style="font-size:13px;font-weight:700;color:${sPct<50?'#ef4444':'var(--t1)'};margin-top:1px">${sLayak}<span style="font-size:11px;color:var(--t3);font-weight:400"> / ${sTotal}</span></div>
-              ${bar(sPct, sPct<50?'#ef4444':sPct>=80?'#22c55e':'#13406e')}
+              <div style="font-size:13px;font-weight:700;color:${sPct<50?'#c73a3a':'var(--t1)'};margin-top:1px">${sLayak}<span style="font-size:11px;color:var(--t3);font-weight:400"> / ${sTotal}</span></div>
+              ${bar(sPct, sPct<50?'#c73a3a':sPct>=80?'#0b7d55':'#13406e')}
             </div>
           </div>
           <div class="ppd-sc-chevron" style="color:var(--t3);flex-shrink:0;font-size:16px">&rsaquo;</div>
@@ -4615,7 +4619,7 @@ function viewPPDSchoolLanding() {
         <div style="font-size:12px;color:var(--t3);line-height:1.5">Lihat rekod SKPM, trend prestasi dan butiran pencapaian sekolah</div>
       </button>
       <button data-goto-pv="school_users" style="background:var(--card);border:1.5px solid var(--bdr);border-radius:16px;padding:24px 20px;text-align:left;cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--bdr)'">
-        <div style="width:40px;height:40px;background:#8b5cf6;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px">
+        <div style="width:40px;height:40px;background:#7c5cd6;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:14px">
           ${i('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>','20')}
         </div>
         <div style="font-size:15px;font-weight:700;color:var(--t1);margin-bottom:4px">Senarai &amp; Peranan Pengguna</div>
@@ -4693,13 +4697,13 @@ function viewPPDSchoolDetail() {
       <div style="font-weight:700;font-size:15px;margin-bottom:2px">${label}</div>
       <div style="font-size:12px;color:var(--t3);margin-bottom:16px">${aspek}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:${showLayak||showTidak?'16px':'0'}">
-        <button data-ppd-filter="${pfx}_layak" style="flex:1;min-width:120px;padding:16px 18px;border-radius:12px;border:none;background:${showLayak?'#22c55e':'#22c55e18'};cursor:pointer;text-align:left;transition:background .15s">
-          <div style="font-size:26px;font-weight:800;color:${showLayak?'#fff':'#22c55e'}">${layakArr.length}</div>
-          <div style="font-size:11px;color:${showLayak?'#d1fae5':'#22c55e'};margin-top:3px;font-weight:600">Layak &#8599;</div>
+        <button data-ppd-filter="${pfx}_layak" style="flex:1;min-width:120px;padding:16px 18px;border-radius:12px;border:none;background:${showLayak?'#0b7d55':'#0b7d5518'};cursor:pointer;text-align:left;transition:background .15s">
+          <div style="font-size:26px;font-weight:800;color:${showLayak?'#fff':'#0b7d55'}">${layakArr.length}</div>
+          <div style="font-size:11px;color:${showLayak?'#dcf3e6':'#0b7d55'};margin-top:3px;font-weight:600">Layak &#8599;</div>
         </button>
-        <button data-ppd-filter="${pfx}_tidak" style="flex:1;min-width:120px;padding:16px 18px;border-radius:12px;border:none;background:${showTidak?'#ef4444':'#ef444418'};cursor:pointer;text-align:left;transition:background .15s">
-          <div style="font-size:26px;font-weight:800;color:${showTidak?'#fff':'#ef4444'}">${tidakArr.length}</div>
-          <div style="font-size:11px;color:${showTidak?'#fee2e2':'#ef4444'};margin-top:3px;font-weight:600">Tidak Layak &#8600;</div>
+        <button data-ppd-filter="${pfx}_tidak" style="flex:1;min-width:120px;padding:16px 18px;border-radius:12px;border:none;background:${showTidak?'#c73a3a':'#c73a3a18'};cursor:pointer;text-align:left;transition:background .15s">
+          <div style="font-size:26px;font-weight:800;color:${showTidak?'#fff':'#c73a3a'}">${tidakArr.length}</div>
+          <div style="font-size:11px;color:${showTidak?'#fdecea':'#c73a3a'};margin-top:3px;font-weight:600">Tidak Layak &#8600;</div>
         </button>
       </div>
       ${showLayak ? `<div style="display:flex;flex-direction:column;gap:8px">${layakArr.map((r,i)=>{
@@ -4735,27 +4739,27 @@ function viewPPDSchoolDetail() {
         const th=TAHAP_MAP[r.tahap];
         const reasons=(pfx==='guru'?aiKlasifikasi(r):aiKlasifikasiSekolah(r)).reasons;
         return `<button data-ppd-rec="${key}" style="display:block;width:100%;text-align:left;padding:0;border:none;background:none;cursor:pointer">
-          <div style="border-radius:10px;border:1.5px solid ${open?'#ef4444':'#ef444444'};background:#ef44440d;overflow:hidden;transition:border-color .15s">
+          <div style="border-radius:10px;border:1.5px solid ${open?'#c73a3a':'#c73a3a44'};background:#c73a3a0d;overflow:hidden;transition:border-color .15s">
             <div style="padding:12px 14px;display:flex;align-items:center;gap:10px;justify-content:space-between">
               <div style="min-width:0">
                 <div style="font-weight:700;font-size:13px;color:var(--t1)">${r.program}</div>
                 ${r._tname?`<div style="font-size:11px;color:var(--t3);margin-top:2px">${r._tname}</div>`:''}
-                <div style="font-size:10px;color:#ef4444;margin-top:3px">${reasons[0]||''}</div>
+                <div style="font-size:10px;color:#c73a3a;margin-top:3px">${reasons[0]||''}</div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
                 ${lvlBadge(r.level)}
-                <span style="font-size:14px;color:#ef4444;transition:transform .2s;display:inline-block;transform:rotate(${open?'90':'0'}deg)">&rsaquo;</span>
+                <span style="font-size:14px;color:#c73a3a;transition:transform .2s;display:inline-block;transform:rotate(${open?'90':'0'}deg)">&rsaquo;</span>
               </div>
             </div>
-            ${open?`<div style="padding:0 14px 14px;border-top:1px solid #ef444433">
+            ${open?`<div style="padding:0 14px 14px;border-top:1px solid #c73a3a33">
               <div style="padding-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
                 ${r.tarikh?`<div><div style="font-size:10px;color:var(--t3);margin-bottom:2px">Tarikh</div><div style="font-size:12px;font-weight:600;color:var(--t1)">${r.tarikh}</div></div>`:''}
                 ${th?`<div><div style="font-size:10px;color:var(--t3);margin-bottom:2px">Tahap</div><div style="font-size:12px;font-weight:600;color:var(--t1)">${th.short||th.label}</div></div>`:''}
                 ${r.kategori?`<div><div style="font-size:10px;color:var(--t3);margin-bottom:2px">Kategori</div><div style="font-size:12px;font-weight:600;color:var(--t1)">${r.kategori}</div></div>`:''}
                 ${r.peranan?`<div><div style="font-size:10px;color:var(--t3);margin-bottom:2px">Peranan</div><div style="font-size:12px;font-weight:600;color:var(--t1)">${r.peranan}</div></div>`:''}
               </div>
-              ${reasons.length?`<div style="margin-top:10px;padding:8px 10px;border-radius:6px;background:#ef44441a"><div style="font-size:10px;color:#ef4444;margin-bottom:4px;font-weight:600">Sebab Tidak Layak</div>${reasons.map(rs=>`<div style="font-size:11px;color:var(--t1);margin-top:2px">&bull; ${rs}</div>`).join('')}</div>`:''}
-              ${r.pautanEviden?`<div style="margin-top:8px"><div style="font-size:10px;color:var(--t3);margin-bottom:2px">Pautan Evidens</div><div style="font-size:11px;color:#ef4444;word-break:break-all">${r.pautanEviden}</div></div>`:''}
+              ${reasons.length?`<div style="margin-top:10px;padding:8px 10px;border-radius:6px;background:#c73a3a1a"><div style="font-size:10px;color:#c73a3a;margin-bottom:4px;font-weight:600">Sebab Tidak Layak</div>${reasons.map(rs=>`<div style="font-size:11px;color:var(--t1);margin-top:2px">&bull; ${rs}</div>`).join('')}</div>`:''}
+              ${r.pautanEviden?`<div style="margin-top:8px"><div style="font-size:10px;color:var(--t3);margin-bottom:2px">Pautan Evidens</div><div style="font-size:11px;color:#c73a3a;word-break:break-all">${r.pautanEviden}</div></div>`:''}
             </div>`:''}
           </div>
         </button>`;
@@ -4783,9 +4787,9 @@ function viewPPDSchoolDetail() {
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px">
       <div class="card" style="padding:14px 16px">
         <div style="font-size:10px;color:var(--t3);font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Guru (5.4.1)</div>
-        <div style="font-size:28px;font-weight:800;color:#22c55e">${tPct}%</div>
+        <div style="font-size:28px;font-weight:800;color:#0b7d55">${tPct}%</div>
         <div style="font-size:11px;color:var(--t3);margin-top:1px">${tLayak.length} / ${tTotal} layak</div>
-        ${progBar(tPct,'#22c55e')}
+        ${progBar(tPct,'#0b7d55')}
         ${Object.keys(tByLevel).length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:8px">${lvlChips(tByLevel)}</div>` : ''}
       </div>
       <div class="card" style="padding:14px 16px">
@@ -4854,7 +4858,7 @@ function buildApp() {
     ]);
     const notifCount = S.ppdNotifSeen ? 0 : allNewRecs.length;
     const bellBadge = notifCount>0
-      ? `<span style="position:absolute;top:4px;right:4px;min-width:16px;height:16px;background:#ef4444;border-radius:8px;border:2px solid var(--surface);font-size:9px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;line-height:1;padding:0 2px">${notifCount>9?'9+':notifCount}</span>`
+      ? `<span style="position:absolute;top:4px;right:4px;min-width:16px;height:16px;background:#c73a3a;border-radius:8px;border:2px solid var(--surface);font-size:9px;font-weight:800;color:#fff;display:flex;align-items:center;justify-content:center;line-height:1;padding:0 2px">${notifCount>9?'9+':notifCount}</span>`
       : `<span class="bell-dot"></span>`;
     return `${sidebarAdmin()}
     <div class="main">
@@ -5125,7 +5129,7 @@ function bind() {
         return{sch,layak,pct};
       }).sort((a,b)=>b.pct-a.pct||b.layak-a.layak);
       rankBody.innerHTML=ranked.map((d,i)=>{
-        const col=d.pct>=80?'#22c55e':d.pct>=50?'#f59e0b':'#ef4444';
+        const col=d.pct>=80?'#0b7d55':d.pct>=50?'#d4931c':'#c73a3a';
         return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;${i<ranked.length-1?'border-bottom:1px solid var(--bdr);':''}">
           <div style="font-size:18px;width:28px;text-align:center;flex-shrink:0">${medal(i)}</div>
           <div style="flex:1;min-width:0">
@@ -5249,7 +5253,7 @@ function bind() {
       <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:20px">Rekod <b>${srname}</b> akan dipadam secara kekal. Tindakan ini tidak boleh dibatalkan.</div>
       <div style="display:flex;gap:10px;justify-content:flex-end">
         <button id="skl-del-cancel" style="padding:9px 18px;border-radius:9px;border:1.5px solid var(--border-2);background:var(--surface);font-size:13px;font-weight:600;color:var(--t1);cursor:pointer">Batal</button>
-        <button id="skl-del-confirm" style="padding:9px 18px;border-radius:9px;border:none;background:#dc2626;font-size:13px;font-weight:600;color:#fff;cursor:pointer">Ya, Padam</button>
+        <button id="skl-del-confirm" style="padding:9px 18px;border-radius:9px;border:none;background:#b42318;font-size:13px;font-weight:600;color:#fff;cursor:pointer">Ya, Padam</button>
       </div>
     </div>`;
     document.body.appendChild(ov);

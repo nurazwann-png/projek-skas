@@ -97,7 +97,7 @@ export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, data
         <TajukBahagian tajuk="Peraturan JPN yang digunakan" sub={disahkan?.disahkan ? <>Versi aktif disahkan oleh {disahkan.disahkan.nama} pada {new Date(disahkan.disahkan.t).toLocaleDateString("ms-MY")} · {disahkan.sumber}</> : "Belum ada peraturan disahkan. Superadmin akan menyemak dan mengesahkannya."} />
         {disahkan && (
           <div className="mt-4 rounded-xl bg-[#6941c6]/[0.06] p-4 text-sm leading-relaxed text-gray-700 ring-1 ring-[#6941c6]/15 ring-inset">
-            <b className="text-[#13406e]">Cara peraturan ini berfungsi:</b> setiap guru diberi <b>skor keperluan</b> 0–100 bagi setiap domain daripada data (contohnya skor PdPc rendah menaikkan keperluan Pedagogi). Jika skor itu mencapai <b>ambang</b>, domain itu <b>kritikal</b> dan guru dicadangkan untuk kursus berkaitan. <b>Pemberat</b> menentukan kepentingan domain dalam skor keutamaan keseluruhan. Tekan ⓘ di mana-mana bahagian aplikasi untuk penerangan lanjut.
+            <b className="text-primer">Cara peraturan ini berfungsi:</b> setiap guru diberi <b>skor keperluan</b> 0–100 bagi setiap domain daripada data (contohnya skor PdPc rendah menaikkan keperluan Pedagogi). Jika skor itu mencapai <b>ambang</b>, domain itu <b>kritikal</b> dan guru dicadangkan untuk kursus berkaitan. <b>Pemberat</b> menentukan kepentingan domain dalam skor keutamaan keseluruhan. Tekan ⓘ di mana-mana bahagian aplikasi untuk penerangan lanjut.
           </div>
         )}
         {disahkan && (
@@ -107,7 +107,7 @@ export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, data
                 <div className="flex items-start justify-between gap-3"><h3 className="text-sm font-semibold text-gray-900">{d.nama}</h3><span className="flex items-center gap-0.5"><Badge variant="neutral">Pemberat {d.pemberat}%</Badge><Info k="pemberat" /></span></div>
                 <p className="mt-1 text-xs text-gray-500">Kritikal apabila skor keperluan ≥ <b className="text-gray-800">{d.ambang}</b> · {KATEGORI[d.kategori]?.label}</p>
                 <p className="mt-2 text-sm text-gray-700">{d.kursus}</p>
-                {d.klausa && <p className="mt-2 border-l-2 border-[#c8962a] pl-2 text-xs text-gray-500 italic">{d.klausa}</p>}
+                {d.klausa && <p className="mt-2 border-l-2 border-emas pl-2 text-xs text-gray-500 italic">{d.klausa}</p>}
               </li>
             ))}
           </ul>

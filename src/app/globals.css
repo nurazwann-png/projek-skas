@@ -14,12 +14,60 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+}
+
+/* ── Token reka bentuk Portal PPD Dalat (dikongsi semua aplikasi React) ──────────────
+   Sepadan dengan public/assets/ppd-theme.css yang digunakan halaman HTML lama. */
+@theme {
+  /* Warna utama: satu navy dan satu emas untuk semua aplikasi */
+  --color-primer: #13406e;
+  --color-primer-gelap: #0b2a4a;
+  --color-primer-lembut: #e8eef6;
+  --color-emas: #c8962a;
+
+  /* Satu skala neutral: kelas gray-* mengikut slate (kelabu berona navy) */
+  --color-gray-50: var(--color-slate-50);
+  --color-gray-100: var(--color-slate-100);
+  --color-gray-200: var(--color-slate-200);
+  --color-gray-300: var(--color-slate-300);
+  --color-gray-400: var(--color-slate-400);
+  --color-gray-500: var(--color-slate-500);
+  --color-gray-600: var(--color-slate-600);
+  --color-gray-700: var(--color-slate-700);
+  --color-gray-800: var(--color-slate-800);
+  --color-gray-900: var(--color-slate-900);
+  --color-gray-950: var(--color-slate-950);
+
+  /* Tiga saiz bucu: kawalan dan kad 8px (md = lg), panel besar 12px, pil penuh */
+  --radius-md: 0.5rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
+  /* Dua aras bayang */
+  --shadow-xs: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-md: 0 1px 2px rgb(16 24 40 / 0.05), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-lg: 0 4px 8px rgb(16 24 40 / 0.06), 0 12px 24px rgb(16 24 40 / 0.08);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
 }
+
+/* ── Gerakan halus (150–200 ms). Dimatikan bagi pengguna yang memilih "kurangkan gerakan". ── */
+@keyframes ppd-pudar { from { opacity: 0 } to { opacity: 1 } }
+/* Modal diletak di tengah dengan sifat `translate` (Tailwind 4); animasi hanya guna `transform` supaya tidak bertindih */
+@keyframes ppd-muncul { from { opacity: 0; transform: translateY(6px) scale(.98) } to { opacity: 1; transform: none } }
+@keyframes ppd-turun { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
+[data-ppd-overlay][data-state="open"] { animation: ppd-pudar .15s ease-out }
+[data-ppd-modal][data-state="open"] { animation: ppd-muncul .18s cubic-bezier(.2, .8, .2, 1) }
+[role="menu"], [role="listbox"] { animation: ppd-turun .14s ease-out }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important }
+}
+

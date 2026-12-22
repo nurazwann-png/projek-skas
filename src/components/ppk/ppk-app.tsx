@@ -4,7 +4,7 @@
 // Seni bina hibrid: AI hanya untuk garis panduan JPN dan ulasan tanpa nama; semua data guru/sekolah diproses di pelayar.
 import { BookOpen, CircleHelp, ClipboardList, Home, Inbox, Library, PanelLeftClose, PanelLeftOpen, ListTodo, Eye, EyeOff, GraduationCap, LayoutDashboard, Lock, Route, ScrollText, ShieldCheck, TrendingUp, UploadCloud, UsersRound, BookOpenCheck, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Callout, Input } from "@/components/tremor/ui";
+import { Button, Callout, Input, RangkaHalaman } from "@/components/tremor/ui";
 import { mulaLawatan, type Langkah as LangkahLawatan } from "@/lib/portal/lawatan";
 import { semakKualiti } from "@/lib/ppk/kualiti";
 import { LaciPembekal, LaciProfil, type Sasaran } from "./laci";
@@ -414,7 +414,7 @@ export function PpkApp() {
   const halamanAnalisis = tab === "strategik" || tab === "pembelajaran" || tab === "pembangunan";
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900" style={{ fontFamily: "var(--ppd-font, system-ui, sans-serif)", ["--aksen" as string]: "#1E40AF", ["--aksen-gelap" as string]: "#1E3A8A", ["--kad-radius" as string]: "0.75rem", ["--kad-sempadan" as string]: "#e2e8f0" }}>
+    <div className="min-h-screen bg-[#F8FAFC] text-slate-900" style={{ fontFamily: "var(--ppd-font, system-ui, sans-serif)", ["--aksen" as string]: "#13406e", ["--aksen-gelap" as string]: "#0b2a4a", ["--kad-radius" as string]: "0.75rem", ["--kad-sempadan" as string]: "#e2e8f0" }}>
       <link rel="stylesheet" href="/assets/ppd-theme.css" precedence="default" />
       <div className="ppd-strip">
         <div className="ppd-strip-l">
@@ -422,7 +422,7 @@ export function PpkApp() {
           <span className="ppd-strip-sep">|</span>
           <span className="ppd-strip-app">Analisis PPK</span>
         </div>
-        <div className="ppd-strip-r"><span className="ppd-flag" /><span>Portal rasmi KPM</span></div>
+        <div className="ppd-strip-r"></div>
       </div>
 
       <LaciPembekal buka={setLaci}>
@@ -430,7 +430,7 @@ export function PpkApp() {
         {/* ── Sidebar kiri ── */}
         <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex" aria-label="Navigasi Analisis PPK">
           <div className="flex items-center gap-3 px-5 pt-5 pb-4">
-            <span className="grid size-9 place-items-center rounded-lg bg-[#1E40AF] text-white"><GraduationCap className="size-5" aria-hidden /></span>
+            <span className="grid size-9 place-items-center rounded-lg bg-primer text-white"><GraduationCap className="size-5" aria-hidden /></span>
             <div className="min-w-0"><div className="text-sm font-semibold text-slate-900">Analisis PPK</div><div className="truncate text-xs text-slate-500">Keperluan Latihan Guru</div></div>
           </div>
           <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-4" role="tablist" aria-label="Modul">
@@ -444,10 +444,10 @@ export function PpkApp() {
                     return (
                       <li key={x.id}>
                         <button type="button" role="tab" aria-selected={on} data-tab={x.id} onClick={() => setTab(x.id)}
-                          className={`group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#1E40AF] ${on ? "bg-[#1E40AF]/[0.08]" : "hover:bg-slate-50"}`}>
-                          <Ikon className={`size-[18px] shrink-0 ${on ? "text-[#1E40AF]" : "text-slate-400 group-hover:text-slate-600"}`} aria-hidden />
+                          className={`group flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-primer ${on ? "bg-primer/[0.08]" : "hover:bg-slate-50"}`}>
+                          <Ikon className={`size-[18px] shrink-0 ${on ? "text-primer" : "text-slate-400 group-hover:text-slate-600"}`} aria-hidden />
                           <span className="min-w-0">
-                            <span className={`block truncate text-sm ${on ? "font-semibold text-[#1E40AF]" : "font-medium text-slate-700"}`}>{x.label}</span>
+                            <span className={`block truncate text-sm ${on ? "font-semibold text-primer" : "font-medium text-slate-700"}`}>{x.label}</span>
                             <span className={`block truncate text-[11px] ${x.amaran ? "text-amber-700" : "text-slate-400"}`}>{x.status}</span>
                           </span>
                         </button>
@@ -469,7 +469,7 @@ export function PpkApp() {
           <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
             <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
               <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#1E40AF] text-white lg:hidden"><GraduationCap className="size-5" aria-hidden /></span>
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primer text-white lg:hidden"><GraduationCap className="size-5" aria-hidden /></span>
                 <div className="min-w-0">
                   <h1 className="truncate text-lg leading-tight font-semibold text-slate-900">{sedia ? JUDUL[tab].tajuk : "Analisis PPK"}</h1>
                   <p className="hidden truncate text-sm text-slate-500 sm:block">{sedia ? JUDUL[tab].ket : "Memuatkan…"}</p>
@@ -481,7 +481,7 @@ export function PpkApp() {
                   {adminPpk && !ringkas && <ButangPengumuman app="ppk" />}
                   {adminPpk && (
                     <button type="button" onClick={tukarRingkas} aria-pressed={ringkas} title={ringkas ? "Kembali ke paparan penuh Admin" : "Paparan ringkas (seperti pegawai biasa)"}
-                      className={`grid size-9 place-items-center rounded-lg border ${ringkas ? "border-[#1E40AF]/40 bg-blue-50 text-[#1E40AF]" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
+                      className={`grid size-9 place-items-center rounded-lg border ${ringkas ? "border-primer/40 bg-blue-50 text-primer" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
                       {ringkas ? <PanelLeftOpen className="size-4" aria-hidden /> : <PanelLeftClose className="size-4" aria-hidden />}<span className="sr-only">{ringkas ? "Paparan penuh" : "Paparan ringkas"}</span>
                     </button>
                   )}
@@ -495,8 +495,8 @@ export function PpkApp() {
                     </button>
                     {menuBantuan && (
                       <div role="menu" className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-1.5 text-sm shadow-lg" onMouseLeave={() => setMenuBantuan(false)}>
-                        <button type="button" role="menuitem" onClick={() => { setMenuBantuan(false); mulaLawatan("ppk-utama", lawatan, true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-50"><Route className="size-4 text-[#1E40AF]" aria-hidden /> Panduan langkah demi langkah</button>
-                        <button type="button" role="menuitem" onClick={() => { setMenuBantuan(false); setGlosari(true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-50"><BookOpen className="size-4 text-[#1E40AF]" aria-hidden /> Glosari istilah</button>
+                        <button type="button" role="menuitem" onClick={() => { setMenuBantuan(false); mulaLawatan("ppk-utama", lawatan, true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-50"><Route className="size-4 text-primer" aria-hidden /> Panduan langkah demi langkah</button>
+                        <button type="button" role="menuitem" onClick={() => { setMenuBantuan(false); setGlosari(true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-50"><BookOpen className="size-4 text-primer" aria-hidden /> Glosari istilah</button>
                         <button type="button" role="menuitem" onClick={() => { setMenuBantuan(false); setPrivasi(true); }} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-slate-50"><ShieldCheck className="size-4 text-emerald-700" aria-hidden /> Bagaimana data dilindungi</button>
                       </div>
                     )}
@@ -512,7 +512,7 @@ export function PpkApp() {
                     const on = g.item.some((x) => x.id === tab);
                     return (
                       <button key={g.k} type="button" data-kumpulan-m={g.k} aria-pressed={on} onClick={() => { if (!on) setTab(g.item[0].id); }}
-                        className={`min-h-9 rounded-md px-2 text-sm ${on ? "bg-white font-semibold text-[#1E40AF] shadow-sm" : "text-slate-600"}`}>
+                        className={`min-h-9 rounded-md px-2 text-sm ${on ? "bg-white font-semibold text-primer shadow-sm" : "text-slate-600"}`}>
                         {g.k}
                       </button>
                     );
@@ -525,7 +525,7 @@ export function PpkApp() {
                 const Ikon = x.ikon;
                 return (
                   <button key={x.id} type="button" data-tab-m={x.id} onClick={() => setTab(x.id)} aria-current={tab === x.id}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${tab === x.id ? "border-[#1E40AF] bg-[#1E40AF] font-semibold text-white" : "border-slate-200 bg-white text-slate-700"}`}>
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm ${tab === x.id ? "border-primer bg-primer font-semibold text-white" : "border-slate-200 bg-white text-slate-700"}`}>
                     <Ikon className="size-4" aria-hidden />{x.label}
                   </button>
                 );
@@ -535,7 +535,7 @@ export function PpkApp() {
           </header>
 
           <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            {k.status === "memuat" && <div className="h-64 animate-pulse rounded-xl bg-slate-200/60" />}
+            {k.status === "memuat" && <RangkaHalaman />}
             {k.status === "ralat" && <Callout variant="error" tajuk="Data portal tidak dapat dimuatkan">{k.mesej}</Callout>}
             {sedia && privasi && (
               <Callout variant="success" tajuk="Seni bina hibrid: privasi data dan ketepatan pengiraan">
@@ -548,9 +548,9 @@ export function PpkApp() {
               </Callout>
             )}
             {sedia && peti.ada && !peti.kunci && !tutupPeti && (
-              <form className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[#1E40AF]/20 bg-[#1E40AF]/[0.05] px-4 py-3 text-sm text-slate-800"
+              <form className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-primer/20 bg-primer/[0.05] px-4 py-3 text-sm text-slate-800"
                 onSubmit={async (e) => { e.preventDefault(); setRalatPin(""); try { await petiApi.buka(pinBuka); setPinBuka(""); } catch (err) { setRalatPin((err as Error).message); } }}>
-                <Lock className="size-4 shrink-0 text-[#1E40AF]" aria-hidden />
+                <Lock className="size-4 shrink-0 text-primer" aria-hidden />
                 <span className="min-w-0 basis-[calc(100%-2rem)] sm:flex-1 sm:basis-auto">Data tersimpan anda ({new Date(peti.ada.t).toLocaleDateString("ms-MY")}) dikunci. Masukkan PIN untuk membukanya.</span>
                 <span className="flex shrink-0 items-center gap-2">
                   <Input type="password" inputMode="numeric" autoComplete="off" aria-label="PIN" placeholder="PIN" value={pinBuka} onChange={(e) => setPinBuka(e.target.value)} className="h-9 w-32" />

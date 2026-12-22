@@ -35,7 +35,7 @@ function muatTurunCsv(nama: string, csv: string) {
 }
 
 /* ── Laporan sekolah ── */
-export function TabLaporanSekolah({ k, makluman }: PropTabSekolah) {
+export function TabLaporanSekolah({ k, makluman, pengguna }: PropTabSekolah) {
   const [buka, setBuka] = useState<{ jenis: JenisLaporan; tarikh: string } | null>(null);
   const laporan = buka ? binaLaporan(buka.jenis, k) : null;
   const tarikh = buka?.tarikh ?? "";
@@ -49,7 +49,7 @@ export function TabLaporanSekolah({ k, makluman }: PropTabSekolah) {
           return (
             <li key={l.jenis}>
               <Card className="flex h-full flex-wrap items-center gap-3 p-4 sm:p-5">
-                <span className="grid size-10 shrink-0 place-items-center rounded-md bg-[#13406e]/10 text-[#13406e]"><Ikon className="size-5" aria-hidden /></span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primer/10 text-primer"><Ikon className="size-5" aria-hidden /></span>
                 <div className="min-w-0 flex-1 basis-40">
                   <h3 className="text-sm font-semibold text-gray-900">{l.tajuk}</h3>
                   <p className="mt-0.5 text-sm text-gray-500">{l.sub}</p>
@@ -75,7 +75,7 @@ export function TabLaporanSekolah({ k, makluman }: PropTabSekolah) {
             >
               <Download className="size-4" aria-hidden /> Muat turun CSV
             </Button>
-            <Button onClick={() => cetak(laporanKeHtml(laporan, tarikh))}><Printer className="size-4" aria-hidden /> Cetak / simpan PDF</Button>
+            <Button onClick={() => cetak(laporanKeHtml(laporan, tarikh, pengguna.nama))}><Printer className="size-4" aria-hidden /> Cetak / simpan PDF</Button>
           </div>
         </Modal>
       )}

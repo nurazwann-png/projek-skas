@@ -308,7 +308,7 @@ export function KadCarta({
           <h3 className="text-sm font-semibold text-gray-900">{tajuk}</h3>
           {sub && <p className="mt-0.5 text-sm text-gray-500">{sub}</p>}
         </div>
-        <button type="button" onClick={() => setBesar(true)} className="-mt-1 -mr-1 shrink-0 rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-[#c8962a]" aria-label={`Besarkan carta: ${tajuk}`} title="Besarkan & lihat penerangan">
+        <button type="button" onClick={() => setBesar(true)} className="-mt-1 -mr-1 shrink-0 rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-emas" aria-label={`Besarkan carta: ${tajuk}`} title="Besarkan & lihat penerangan">
           <Maximize2 className="size-4" aria-hidden />
         </button>
       </div>

@@ -29,13 +29,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap">
 <style>
 :root {
-  --bg:        #f3f5f8;
+  --bg:        #f1f5f9;
   --surface:   #ffffff;
   --surface-2: #f8fafc;
-  --border:    #dde3eb;
-  --t1:        #1a2433;
-  --t2:        #475467;
-  --t3:        #6b7686;
+  --border:    #e2e8f0;
+  --t1:        #1d293d;
+  --t2:        #45556c;
+  --t3:        #62748e;
   --navy:      #0b2a4a;
   --navy-2:    #13406e;
   --gold:      #c8962a;
@@ -72,11 +72,6 @@ img { max-width: 100%; }
 .gov-strip { background: #071c33; color: #c9d4e2; font-size: 12px; }
 .gov-strip .container { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 6px; flex-wrap: wrap; }
 .gov-strip-l { display: flex; align-items: center; gap: 8px; }
-.flag {
-  width: 20px; height: 10px; border-radius: 1px; flex-shrink: 0;
-  background: url('assets/jalur-gemilang.svg') center / 100% 100% no-repeat;
-  box-shadow: 0 0 0 1px rgba(255,255,255,.15);
-}
 .gov-strip b { color: #fff; font-weight: 600; }
 .gov-date { color: #9fb0c5; }
 
@@ -625,6 +620,15 @@ a.notice { text-decoration: none; color: inherit; }
   .palet-kaki { display: none; }
   .footer-grid { grid-template-columns: 1fr; }
 }
+
+/* Gerakan halus modal; dimatikan bagi "kurangkan gerakan" */
+@keyframes ppd-pudar { from { opacity: 0 } to { opacity: 1 } }
+@keyframes ppd-naik { from { opacity: 0; transform: translateY(8px) scale(.98) } to { opacity: 1; transform: none } }
+.modal-ov:not([hidden]) { animation: ppd-pudar .15s ease-out; }
+.modal-ov:not([hidden]) .modal-box { animation: ppd-naik .18s cubic-bezier(.2,.8,.2,1); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+/* Butang dan medan borang mewarisi fon portal (pelayar lalai kepada Arial) */
+button, input, select, textarea { font-family: inherit; }
 </style>
 </head>
 <body>

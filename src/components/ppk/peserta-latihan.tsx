@@ -74,7 +74,7 @@ export function PanelPeserta({ l, ctx, ubah }: { l: Latihan; ctx: KonteksLatihan
   return (
     <section className="rounded-lg ring-1 ring-slate-200 ring-inset">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-lg bg-slate-50 px-4 py-2.5">
-        <h4 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><School className="size-4 text-[#1E40AF]" aria-hidden /> Peserta</h4>
+        <h4 className="flex items-center gap-1.5 text-sm font-semibold text-slate-900"><School className="size-4 text-primer" aria-hidden /> Peserta</h4>
         <span className="flex items-center gap-1 text-[11px] text-slate-500"><ShieldCheck className="size-3.5 text-emerald-700" aria-hidden /> Nama guru tidak disimpan bersama latihan</span>
       </div>
       <div className="space-y-3 px-4 py-3 text-sm">
@@ -94,7 +94,7 @@ export function PanelPeserta({ l, ctx, ubah }: { l: Latihan; ctx: KonteksLatihan
               <Button variant="secondary" className="py-1.5 text-xs" onClick={() => ubah({ kuota: kumpulan.map(({ kod, sekolah, bil }) => ({ kod, nama: sekolah, bil })), kuotaT: Date.now() })} disabled={!kumpulan.length}>
                 <School className="size-4" aria-hidden /> {kuota.length ? "Kemas kini kuota sekolah" : "Jana kuota sekolah"}
               </Button>
-              <ButangDok kecil ikon={<FileSignature className="size-4 text-[#1E40AF]" aria-hidden />} label={`Surat panggilan (${kumpulan.length} sekolah)`} jana={(f) => muatTurunSuratPanggilan(l, kumpulan, sertaNama, f)} disabled={!kumpulan.length} />
+              <ButangDok kecil ikon={<FileSignature className="size-4 text-primer" aria-hidden />} label={`Surat panggilan (${kumpulan.length} sekolah)`} jana={(f) => muatTurunSuratPanggilan(l, kumpulan, sertaNama, f)} disabled={!kumpulan.length} />
               <label className="flex items-center gap-1.5 text-xs text-slate-700"><input type="checkbox" checked={sertaNama} onChange={(e) => setSertaNama(e.target.checked)} /> Lampirkan nama calon</label>
             </div>
             <div className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-950 ring-1 ring-amber-600/20 ring-inset">
@@ -135,7 +135,7 @@ export function PanelPeserta({ l, ctx, ubah }: { l: Latihan; ctx: KonteksLatihan
             </div>
             <ol className="max-h-56 list-decimal space-y-0.5 overflow-y-auto py-2 pr-3 pl-8 text-xs">{senarai.senarai.map((x, i) => <li key={i}>{x.nama} <span className="text-slate-500">· {x.sekolah}</span></li>)}</ol>
             <div className="flex justify-end gap-2 border-t border-slate-100 px-3 py-2">
-              <ButangDok kecil ikon={<FileSignature className="size-4 text-[#1E40AF]" aria-hidden />} label="Senarai kehadiran" jana={(f) => muatTurunSenaraiPeserta(l, senarai.senarai, senarai.dilihatOleh, f)} />
+              <ButangDok kecil ikon={<FileSignature className="size-4 text-primer" aria-hidden />} label="Senarai kehadiran" jana={(f) => muatTurunSenaraiPeserta(l, senarai.senarai, senarai.dilihatOleh, f)} />
               <Button variant="ghost" className="py-1 text-xs" onClick={() => setSenarai(null)}>Tutup</Button>
             </div>
           </div>

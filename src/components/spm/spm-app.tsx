@@ -2,7 +2,7 @@
 
 // Analitik SPM (React + komponen gaya Tremor).
 // Menggantikan public/spm-analytics.html: paparan Admin PPD, Pentadbir Sekolah dan Guru.
-import { CheckCircle2, LineChart as IkonCarta } from "lucide-react";
+import { CheckCircle2, LineChart as IkonCarta, School } from "lucide-react";
 import { ButangPengumuman } from "@/components/ui/butang-pengumuman";
 import { PilihPeranan } from "@/components/ui/pilih-peranan";
 import { ButangPanduan } from "@/components/ui/butang-panduan";
@@ -10,7 +10,7 @@ import { mulaLawatan, type Langkah } from "@/lib/portal/lawatan";
 import { ButangTetapanPeperiksaan } from "./tetapan-peperiksaan";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SkopCartaKonteks } from "@/components/tremor/charts";
-import { TabNavigation } from "@/components/tremor/ui";
+import { Kosong, TabNavigation, RangkaHalaman } from "@/components/tremor/ui";
 import { muatSkrip, muatStorPortal, type PPDAuthApi, type PPDDataApi, type Pengguna, type PerananApp, type Sesi } from "@/lib/portal/stor";
 import { analisisDaerah } from "@/lib/spm/analitik";
 import type { PropTab } from "./kongsi";
@@ -143,8 +143,6 @@ export function SpmApp() {
           <span className="ppd-strip-app">Analitik SPM</span>
         </div>
         <div className="ppd-strip-r">
-          <span className="ppd-flag" />
-          <span>Portal rasmi KPM</span>
         </div>
       </div>
 
@@ -178,11 +176,11 @@ export function SpmApp() {
 
       <SkopCartaKonteks.Provider value={sedia ? { peranan: admin ? "ppd_admin" : k.peranan === "school_admin" ? "school_admin" : "teacher", label: admin ? "Daerah Dalat" : k.pengguna.org } : null}>
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        {k.status === "memuat" && <Rangka />}
+        {k.status === "memuat" && <RangkaHalaman />}
         {k.status === "ralat" && <div role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-900 ring-1 ring-red-600/20 ring-inset">Data portal tidak dapat dimuatkan ({k.mesej}). Muat semula halaman, atau kembali ke Portal PPD Dalat.</div>}
         {sedia && k.peranan === "teacher" && <PaparanGuru data={k.data} pengguna={k.pengguna} segar={segar} makluman={setToast} versi={versi} />}
         {sedia && k.peranan === "school_admin" && <PaparanPentadbir data={k.data} pengguna={k.pengguna} segar={segar} makluman={setToast} versi={versi} />}
-        {sedia && admin && d && (d.sekolah.length === 0 ? <div className="rounded-md bg-white p-8 text-center text-sm text-gray-500 ring-1 ring-gray-200 ring-inset">Belum ada kelas atau markah direkodkan oleh mana-mana sekolah.</div> : <Kandungan tab={tab} prop={{ d, data: k.data, pengguna: k.pengguna, amaran, segar, makluman: setToast }} />)}
+        {sedia && admin && d && (d.sekolah.length === 0 ? <Kosong ikon={School} tajuk="Belum ada kelas atau markah direkodkan oleh mana-mana sekolah" teks="Analitik daerah dipaparkan sebaik guru mendaftar kelas dan mengisi markah. Tetapkan peperiksaan dan tempoh pengisian melalui butang Peperiksaan." /> : <Kandungan tab={tab} prop={{ d, data: k.data, pengguna: k.pengguna, amaran, segar, makluman: setToast }} />)}
       </main>
       </SkopCartaKonteks.Provider>
 
@@ -210,18 +208,4 @@ function Kandungan({ tab, prop }: { tab: TabId; prop: PropTab }) {
     case "headcount": return <PanelHeadcount kelas={prop.data.spm.kelas()} marks={prop.data.spm.marks()} tajuk="Headcount daerah" />;
     case "laporan": return <TabLaporan />;
   }
-}
-
-function Rangka() {
-  return (
-    <div className="animate-pulse space-y-6" aria-busy="true" aria-label="Memuatkan data">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => <div key={i} className="h-28 rounded-lg bg-gray-200/70" />)}
-      </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
-        <div className="h-80 rounded-lg bg-gray-200/70" />
-        <div className="h-80 rounded-lg bg-gray-200/70" />
-      </div>
-    </div>
-  );
 }

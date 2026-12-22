@@ -3,9 +3,9 @@
 // Rekod PPD: semua latihan yang telah dihantar atau diluluskan di seluruh PPD (baca sahaja), supaya pegawai
 // tidak merancang latihan yang sama. Paparan senarai atau kalendar tempoh pelaksanaan (jadual Admin).
 import { TindakanDokumen } from "./laporan-latihan";
-import { CalendarDays, List, Pencil, Search } from "lucide-react";
+import { CalendarDays, Library, List, Pencil, Search } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Button, Input, Label, Modal, Select } from "@/components/tremor/ui";
+import { Button, Input, Kosong, Label, Modal, Select } from "@/components/tremor/ui";
 import { SEKTOR, type SektorId } from "@/lib/ppk/jenis";
 import { tetingkap } from "@/lib/ppk/kpm";
 import { ALIRAN, ALIRAN_JPN, kodLatihan, kosLatihan, tajukLatihan, urlGambar, type Aliran, type Latihan } from "@/lib/ppk/latihan";
@@ -225,7 +225,9 @@ export function TabRekod({ ctx, latihan, buka, semua }: { ctx: KonteksLatihan; l
 
       {paparan === "kalendar" ? <Kalendar senarai={tapis} buka={setLihat} /> : tapis.length ? (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">{tapis.map((l) => <KadLatihan key={l.id} l={l} ctx={ctx} buka={() => setLihat(l)} tunjukPemilik />)}</div>
-      ) : <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">{rekod.length ? "Tiada latihan bagi penapis ini." : semua ? "Belum ada latihan yang dihantar dalam PPD." : "Belum ada latihan yang diluluskan dalam PPD."}</p>}
+      ) : rekod.length
+        ? <Kosong ikon={Search} tajuk="Tiada latihan bagi penapis ini" teks="Ubah carian, sektor atau status untuk melihat latihan lain." />
+        : <Kosong ikon={Library} tajuk={semua ? "Belum ada latihan yang dihantar dalam PPD" : "Belum ada latihan yang diluluskan dalam PPD"} teks="Latihan yang dihantar oleh pegawai akan dipaparkan di sini, dalam senarai atau kalendar." />}
       {lihat && <ButiranLatihan l={lihat} ctx={ctx} tutup={() => setLihat(null)} sunting={bolehSunting(lihat) ? () => { const x = lihat; setLihat(null); buka(x); } : undefined} />}
     </div>
   );

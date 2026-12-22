@@ -8,7 +8,7 @@ import { muatSkrip } from "@/lib/portal/stor";
 
 declare global { interface Window { PPDPeranan?: { buka(b: HTMLElement): void; bilangan(): number } } }
 
-const GAYA = "min-h-8 rounded-full bg-[#13406e]/10 px-2.5 py-1.5 text-xs font-semibold text-[#13406e]";
+const GAYA = "min-h-8 rounded-full bg-primer/10 px-2.5 py-1.5 text-xs font-semibold text-primer";
 
 export function PilihPeranan({ label, className = "" }: { label: string; className?: string }) {
   const [boleh, setBoleh] = useState(false);
@@ -20,7 +20,7 @@ export function PilihPeranan({ label, className = "" }: { label: string; classNa
   if (!boleh) return <span className={`${GAYA} ${className}`}>{label}</span>;
   return (
     <button type="button" aria-haspopup="true" aria-expanded="false" title="Tukar peranan" onClick={(e) => window.PPDPeranan?.buka(e.currentTarget)}
-      className={`${GAYA} inline-flex items-center gap-1 hover:bg-[#13406e]/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13406e] ${className}`}>
+      className={`${GAYA} inline-flex items-center gap-1 hover:bg-primer/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primer ${className}`}>
       {label} <ChevronDown className="size-3.5" aria-hidden /><span className="sr-only">, tukar peranan</span>
     </button>
   );

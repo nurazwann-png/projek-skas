@@ -103,7 +103,7 @@ function Gambar({ senarai, tajuk, label }: { senarai: string[]; tajuk: string; l
       <ul className="grid grid-cols-3 gap-2 sm:max-w-md">
         {senarai.map((src, k) => (
           <li key={k}>
-            <button type="button" onClick={() => setPilih(k)} className="block w-full overflow-hidden rounded-md border border-gray-200 bg-gray-100 transition hover:border-[#13406e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8962a]" aria-label={`Besarkan gambar ${k + 1} daripada ${n}`}>
+            <button type="button" onClick={() => setPilih(k)} className="block w-full overflow-hidden rounded-md border border-gray-200 bg-gray-100 transition hover:border-primer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emas" aria-label={`Besarkan gambar ${k + 1} daripada ${n}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={src} alt={`Gambar ${k + 1}: ${tajuk}`} className="aspect-square w-full object-cover" />
             </button>

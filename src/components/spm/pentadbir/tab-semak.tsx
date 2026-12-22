@@ -40,7 +40,7 @@ export function TabSemakPengisian({ k, data, pengguna, segar, makluman }: PropTa
           <li key={g.guru}>
             <Card className="p-4 sm:p-5">
               <div className="flex items-center gap-3">
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#13406e]/10 text-sm font-semibold text-[#13406e]" aria-hidden>{inisial(g.guru)}</span>
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primer/10 text-sm font-semibold text-primer" aria-hidden>{inisial(g.guru)}</span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-sm font-semibold text-gray-900">{g.guru}</div>
                   <div className="text-xs text-gray-500">{g.subjek.join(", ")} · {g.kelas.length} kelas · {g.jumlah} murid</div>

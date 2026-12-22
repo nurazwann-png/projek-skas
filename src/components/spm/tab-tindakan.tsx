@@ -227,7 +227,7 @@ export function TabLaporan() {
       <TajukBahagian tajuk="Laporan daerah" sub="Laporan intensif PPD Dalat: analisis daerah dan semua sekolah dalam satu dokumen" />
       <Card className="mx-auto max-w-2xl">
         <div className="flex items-start gap-3">
-          <span className="grid size-10 shrink-0 place-items-center rounded-md bg-[#13406e]/10 text-[#13406e]"><FileText className="size-5" aria-hidden /></span>
+          <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primer/10 text-primer"><FileText className="size-5" aria-hidden /></span>
           <div>
             <h3 className="text-sm font-semibold text-gray-900">Jana Laporan Intensif Daerah</h3>
             <p className="mt-0.5 text-sm text-gray-500">Penjana laporan masih menggunakan versi asal aplikasi dan akan dipindahkan ke paparan baharu ini pada fasa seterusnya.</p>
@@ -236,12 +236,12 @@ export function TabLaporan() {
         <ul className="mt-5 space-y-2">
           {KANDUNGAN.map(([sek, tajuk, sub]) => (
             <li key={sek} className="flex items-start gap-3 rounded-md bg-gray-50 px-3 py-2.5">
-              <span className="grid size-6 shrink-0 place-items-center rounded bg-[#13406e] text-xs font-bold text-white">{sek}</span>
+              <span className="grid size-6 shrink-0 place-items-center rounded bg-primer text-xs font-bold text-white">{sek}</span>
               <span><span className="block text-sm font-medium text-gray-900">{tajuk}</span><span className="block text-xs text-gray-500">{sub}</span></span>
             </li>
           ))}
         </ul>
-        <a href="/spm-analytics.html?tab=ppd-laporan" className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-[#13406e] px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-[#0b2a4a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c8962a]">
+        <a href="/spm-analytics.html?tab=ppd-laporan" className="mt-5 inline-flex items-center gap-1.5 rounded-md bg-primer px-4 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-primer-gelap focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emas">
           Buka penjana laporan <ExternalLink className="size-4" aria-hidden />
         </a>
       </Card>

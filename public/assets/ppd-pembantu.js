@@ -14,37 +14,37 @@
 .pb-btn:hover{transform:translateY(-2px)}
 .pb-btn:focus-visible,.pb-x:focus-visible,.pb-hantar:focus-visible{outline:3px solid #c8962a;outline-offset:2px}
 .pb-btn svg{width:20px;height:20px;fill:none;stroke:#f3d68a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.pb-panel{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:901;width:min(420px,calc(100vw - 24px));height:min(620px,calc(100dvh - 36px));display:flex;flex-direction:column;background:#fff;border:1px solid #dde3eb;border-radius:18px;box-shadow:0 28px 70px rgba(2,12,27,.38);overflow:hidden;font:14px/1.55 'Public Sans',system-ui,sans-serif;color:#1a2433}
+.pb-panel{position:fixed;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));z-index:901;width:min(420px,calc(100vw - 24px));height:min(620px,calc(100dvh - 36px));display:flex;flex-direction:column;background:#fff;border:1px solid #e2e8f0;border-radius:18px;box-shadow:0 28px 70px rgba(2,12,27,.38);overflow:hidden;font:14px/1.55 'Public Sans',system-ui,sans-serif;color:#1a2433}
 .pb-kepala{display:flex;align-items:center;gap:10px;padding:14px 16px;color:#fff;background:radial-gradient(90% 140% at 100% 0%,rgba(229,192,102,.25),transparent 60%),linear-gradient(150deg,#0b2a4a,#071c33)}
 .pb-kepala b{display:block;font-size:14.5px}.pb-kepala small{display:block;font-size:11.5px;color:#c3d0df}
 .pb-x{margin-left:auto;width:34px;height:34px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:18px;line-height:1}
 .pb-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:#f6f8fb}
 .pb-m{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13.5px}
 .pb-m.saya{align-self:flex-end;background:#13406e;color:#fff;border-bottom-right-radius:4px}
-.pb-m.ai{align-self:flex-start;background:#fff;border:1px solid #dde3eb;border-bottom-left-radius:4px}
+.pb-m.ai{align-self:flex-start;background:#fff;border:1px solid #e2e8f0;border-bottom-left-radius:4px}
 .pb-m.info{align-self:flex-start;background:#fbf3e1;color:#7a5410;border:1px solid #e5c066}
 .pb-m.ralat{align-self:flex-start;background:#fdecea;color:#8a1c12;border:1px solid #f3c2bc}
 .pb-fikir{align-self:flex-start;color:#6b7686;font-size:12.5px;padding:4px 6px}
 .pb-cadang{align-self:stretch;background:#fbf3e1;border:1px solid #ecd9a6;border-radius:14px;padding:12px 13px;font-size:13px}
 .pb-cadang b{display:block;margin-bottom:6px}.pb-cadang ul{margin:0 0 10px 18px;padding:0}.pb-cadang li{margin:2px 0}
 .pb-cadang button{border:0;border-radius:8px;padding:8px 14px;font:700 12.5px/1 inherit;cursor:pointer;margin-right:8px}
-.pb-ya{background:#0b2a4a;color:#fff}.pb-tak{background:#fff;color:#475467;box-shadow:inset 0 0 0 1px #dde3eb}
+.pb-ya{background:#0b2a4a;color:#fff}.pb-tak{background:#fff;color:#475467;box-shadow:inset 0 0 0 1px #e2e8f0}
 .pb-pautan{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px}
 .pb-pautan a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;background:#0b2a4a;color:#fff;border-radius:999px;padding:8px 14px;font:700 12.5px/1.2 inherit}
 .pb-pautan a:hover{background:#13406e}.pb-pautan a:focus-visible{outline:3px solid #c8962a;outline-offset:2px}
 .pb-cth{display:flex;flex-wrap:wrap;gap:6px}
-.pb-cth button{border:1px solid #dde3eb;background:#fff;border-radius:999px;padding:7px 12px;font:600 12.5px/1.2 inherit;color:#13406e;cursor:pointer;text-align:left}
+.pb-cth button{border:1px solid #e2e8f0;background:#fff;border-radius:999px;padding:7px 12px;font:600 12.5px/1.2 inherit;color:#13406e;cursor:pointer;text-align:left}
 .pb-cth button:hover{border-color:#13406e;background:#e6eef7}
-.pb-borang{display:flex;gap:8px;padding:12px;border-top:1px solid #dde3eb;background:#fff}
-.pb-borang textarea{flex:1;min-height:44px;max-height:120px;resize:none;border:1px solid #dde3eb;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;color:inherit}
+.pb-borang{display:flex;gap:8px;padding:12px;border-top:1px solid #e2e8f0;background:#fff}
+.pb-borang textarea{flex:1;min-height:44px;max-height:120px;resize:none;border:1px solid #e2e8f0;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;color:inherit}
 .pb-borang textarea:focus{outline:2px solid #c8962a;border-color:#c8962a}
 .pb-hantar{width:46px;border:0;border-radius:12px;background:#0b2a4a;color:#fff;cursor:pointer}.pb-hantar:disabled{opacity:.5;cursor:default}
 .pb-hantar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.pb-lampir{width:44px;border:1px solid #dde3eb;border-radius:12px;background:#fff;color:#13406e;cursor:pointer;display:grid;place-items:center}
+.pb-lampir{width:44px;border:1px solid #e2e8f0;border-radius:12px;background:#fff;color:#13406e;cursor:pointer;display:grid;place-items:center}
 .pb-lampir:hover{background:#e6eef7}.pb-lampir:focus-visible{outline:3px solid #c8962a;outline-offset:2px}
 .pb-lampir svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .pb-pratonton{display:flex;align-items:center;gap:10px;padding:10px 12px 0;background:#fff}
-.pb-pratonton img{height:56px;max-width:120px;object-fit:cover;border-radius:8px;border:1px solid #dde3eb}
+.pb-pratonton img{height:56px;max-width:120px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0}
 .pb-pratonton span{flex:1;font-size:12px;color:#475467}
 .pb-pratonton button{border:0;background:#f2f4f7;border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:16px;color:#475467}
 .pb-m.saya img{display:block;max-width:100%;max-height:160px;border-radius:8px;margin-bottom:6px}
@@ -56,18 +56,18 @@ body{padding-bottom:max(84px,env(safe-area-inset-bottom,0px))}
 /* Sembunyikan butang semasa menaip di telefon supaya tidak menutup medan */
 body:has(input:focus,textarea:focus,select:focus) .pb-btn:not(:focus){display:none}}
 /* Analisis PPK: data yang dihantar oleh alat yang dijalankan di pelayar */
-.pb-jejak{align-self:stretch;font-size:12px;background:#f7f9fc;border:1px solid #dde3eb;border-radius:10px;padding:7px 10px}
+.pb-jejak{align-self:stretch;font-size:12px;background:#f7f9fc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 10px}
 .pb-jejak summary{cursor:pointer;font-weight:600;color:#344054}
 .pb-jejak ol{margin:6px 0 0;padding-left:18px}
 .pb-jejak pre{margin:3px 0 6px;max-height:150px;overflow:auto;background:#fff;border:1px solid #e4e7ec;border-radius:6px;padding:6px;font:10.5px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap}
 .pb-mb{align-self:flex-start;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 2px;font-size:12px;color:#5b6b7f}
-.pb-mb>button{display:inline-grid;place-items:center;min-width:36px;min-height:32px;border:1px solid #dde3eb;background:#fff;color:#5b6b7f;border-radius:8px;cursor:pointer;line-height:1}
+.pb-mb>button{display:inline-grid;place-items:center;min-width:36px;min-height:32px;border:1px solid #e2e8f0;background:#fff;color:#5b6b7f;border-radius:8px;cursor:pointer;line-height:1}
 .pb-mb>button:hover{background:#f1f5f9}.pb-mb>button:focus-visible,.pb-mb-borang :focus-visible{outline:3px solid #c8962a;outline-offset:2px}
 .pb-mb>button[aria-pressed=true]{background:#e8eef6;border-color:#13406e;color:#13406e}
-.pb-mb-borang{align-self:stretch;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #dde3eb;border-radius:12px;padding:10px;font-size:13px}
+.pb-mb-borang{align-self:stretch;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px;font-size:13px}
 .pb-mb-borang fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .pb-mb-borang legend{font-weight:600;margin-bottom:4px}
-.pb-mb-borang label.pil{display:inline-flex;align-items:center;gap:4px;border:1px solid #dde3eb;border-radius:999px;padding:4px 10px;cursor:pointer}
+.pb-mb-borang label.pil{display:inline-flex;align-items:center;gap:4px;border:1px solid #e2e8f0;border-radius:999px;padding:4px 10px;cursor:pointer}
 .pb-mb-borang textarea{font:inherit;font-size:16px;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;min-height:52px;resize:vertical}
 @media (pointer:fine){.pb-mb-borang textarea{font-size:13px}}
 .pb-mb-borang .tb{display:flex;gap:6px;justify-content:flex-end}

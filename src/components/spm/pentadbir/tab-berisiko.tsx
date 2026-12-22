@@ -35,7 +35,7 @@ export function TabBerisiko({ k }: PropTabSekolah) {
 
       <Card>
         <div className="flex items-start gap-2">
-          <ScrollText className="mt-0.5 size-4 shrink-0 text-[#13406e]" aria-hidden />
+          <ScrollText className="mt-0.5 size-4 shrink-0 text-primer" aria-hidden />
           <div>
             <h3 className="text-sm font-semibold text-gray-900">Layak Menerima Sijil (LMS)</h3>
             <p className="mt-0.5 text-sm text-gray-500">Murid mesti lulus (markah {LULUS_MIN} ke atas, gred E) dalam <b>Bahasa Melayu</b> dan <b>Sejarah</b> untuk layak menerima sijil SPM.</p>
@@ -107,7 +107,7 @@ export function TabBerisiko({ k }: PropTabSekolah) {
             <ul className="divide-y divide-gray-100">
               {papar.map((r) => (
                 <li key={r.id}>
-                  <button type="button" onClick={() => setPilih(r.id)} className="group flex w-full flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3 text-left hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#c8962a] sm:px-5">
+                  <button type="button" onClick={() => setPilih(r.id)} className="group flex w-full flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-3 text-left hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-emas sm:px-5">
                     <span className="min-w-0 flex-1 basis-56">
                       <span className="block truncate text-sm font-medium text-gray-900">{r.nama}</span>
                       <span className="block truncate text-xs text-gray-500">{r.subjek} · {r.kelas} · {r.guru}</span>

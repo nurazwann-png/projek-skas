@@ -76,12 +76,12 @@ export function Info({ k, teks, label }: { k?: keyof typeof GLOSARI; teks?: Reac
   return (
     <span ref={ref} className="relative inline-flex align-middle normal-case">
       <button ref={butang} type="button" aria-expanded={buka} aria-controls={id} aria-label={`Apa maksud ${label || g?.istilah || "ini"}?`} onClick={bukaTutup}
-        className="-m-1 grid size-7 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-[#6941c6] focus-visible:outline-2 focus-visible:outline-[#c8962a]">
+        className="-m-1 grid size-7 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-[#6941c6] focus-visible:outline-2 focus-visible:outline-emas">
         <IkonInfo className="size-3.5" aria-hidden />
       </button>
       {kedudukan && (
         <span id={id} role="tooltip" style={{ top: kedudukan.top, left: kedudukan.left, width: Math.min(LEBAR_INFO, innerWidth - 16) }}
-          className="fixed z-[60] rounded-lg bg-[#0b2a4a] p-3 text-left text-xs leading-relaxed font-normal tracking-normal whitespace-normal text-white normal-case shadow-xl">
+          className="fixed z-[60] rounded-lg bg-primer-gelap p-3 text-left text-xs leading-relaxed font-normal tracking-normal whitespace-normal text-white normal-case shadow-xl">
           {g && <span className="mb-1 block text-[13px] font-semibold text-[#e5c066]">{g.istilah}</span>}
           {teks ?? g?.maksud}
           {g?.contoh && <span className="mt-1.5 block text-white/75">Contoh: {g.contoh}</span>}
@@ -95,9 +95,9 @@ export function Info({ k, teks, label }: { k?: keyof typeof GLOSARI; teks?: Reac
 export function RingkasanMudah({ ayat, tanya, soalan }: { ayat: ReactNode[]; tanya?: (q: string) => void; soalan?: string }) {
   if (!ayat.length) return null;
   return (
-    <section aria-label="Ringkasan" className="rounded-xl bg-gradient-to-br from-[#6941c6]/[0.07] to-[#13406e]/[0.05] p-4 ring-1 ring-[#6941c6]/15 ring-inset sm:p-5">
+    <section aria-label="Ringkasan" className="rounded-xl bg-gradient-to-br from-[#6941c6]/[0.07] to-primer/[0.05] p-4 ring-1 ring-[#6941c6]/15 ring-inset sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-[#13406e]"><Sparkles className="size-4 text-[#6941c6]" aria-hidden /> Apa maksudnya</h2>
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-primer"><Sparkles className="size-4 text-[#6941c6]" aria-hidden /> Apa maksudnya</h2>
         {tanya && soalan && (
           <button type="button" onClick={() => tanya(soalan)} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#6941c6] ring-1 ring-[#6941c6]/30 ring-inset hover:bg-[#6941c6]/5">
             <Bot className="size-3.5" aria-hidden /> Tanya Pembantu tentang ini

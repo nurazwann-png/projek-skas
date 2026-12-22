@@ -2,7 +2,7 @@
 
 import { BellRing } from "lucide-react";
 import type { ReactNode } from "react";
-import { Badge, Button, Callout, Modal } from "@/components/tremor/ui";
+import { Badge, Button, Callout, Kosong as KosongUi, Modal } from "@/components/tremor/ui";
 import type { Kelas, Marks, PPDDataApi, Pengguna, UjianKey } from "@/lib/portal/stor";
 import { gredBagi, infoUjian, kiraIsi, labelKelas, type Cadangan, type StatusUjian, type TahapCadangan } from "@/lib/spm/guru";
 import { tarikhMs } from "../kongsi";
@@ -28,14 +28,9 @@ export function LencanaGred({ markah }: { markah: number }) {
 
 export const VARIAN_STATUS: Record<StatusUjian, "neutral" | "warning" | "success"> = { tiada: "neutral", belum: "neutral", separa: "warning", lengkap: "success" };
 
+// Keadaan kosong seragam (komponen kongsi)
 export function Kosong({ tajuk, children, tindakan }: { tajuk: string; children?: ReactNode; tindakan?: ReactNode }) {
-  return (
-    <div className="rounded-lg border border-dashed border-gray-300 bg-white px-6 py-10 text-center">
-      <p className="text-sm font-semibold text-gray-900">{tajuk}</p>
-      {children && <p className="mx-auto mt-1 max-w-md text-sm text-gray-500">{children}</p>}
-      {tindakan && <div className="mt-4 flex justify-center">{tindakan}</div>}
-    </div>
-  );
+  return <KosongUi tajuk={tajuk} teks={children} tindakan={tindakan} />;
 }
 
 export function DialogSah({ buka, tajuk, butiran, labelSah, sah, tutup }: { buka: boolean; tajuk: string; butiran: string; labelSah: string; sah: () => void; tutup: () => void }) {

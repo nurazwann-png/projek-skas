@@ -40,7 +40,7 @@ export function KadKpi({ ikon, label, nilai, nota, info, banding }: {
     <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-5">
       <div className="flex items-start justify-between gap-3">
         <span className="flex items-center gap-1 text-sm font-medium text-slate-500">{label}{info}</span>
-        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#1E40AF]/[0.08] text-[#1E40AF]" aria-hidden>{ikon}</span>
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primer/[0.08] text-primer" aria-hidden>{ikon}</span>
       </div>
       <div className="text-3xl leading-none font-semibold tracking-tight text-slate-900 tabular-nums">{nilai}</div>
       <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
@@ -68,7 +68,7 @@ export function BarKemajuan({ nilai, ambang, tahap, label }: { nilai: number | n
   const v = nilai == null ? 0 : Math.max(0, Math.min(100, nilai));
   return (
     <div className="relative h-2 w-full overflow-visible rounded-full bg-slate-100" role="img" aria-label={`${label}: ${nilai ?? "tiada data"}${ambang != null ? `, ambang ${ambang}` : ""}`}>
-      <div className={cn("h-full rounded-full", tahap ? warnaBarTahap(tahap) : "bg-[#1E40AF]")} style={{ width: `${v}%` }} />
+      <div className={cn("h-full rounded-full", tahap ? warnaBarTahap(tahap) : "bg-primer")} style={{ width: `${v}%` }} />
       {ambang != null && <span aria-hidden className="absolute -top-1 h-4 w-0.5 rounded bg-slate-700" style={{ left: `calc(${ambang}% - 1px)` }} title={`Ambang ${ambang}`} />}
     </div>
   );

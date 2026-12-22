@@ -1,6 +1,7 @@
 // Pengiraan paparan Pentadbir Sekolah (Analitik SPM). Semua angka daripada stor kongsi
 // (kelas + markah yang diisi guru) dan rekod GPS tahun lepas yang diisi sendiri oleh pentadbir.
 // Tiada angka contoh atau data tahun lepas yang direka.
+import { CSS_SURAT, kepalaSuratHtml } from "@/lib/portal/kepala-surat";
 import type { Kelas, Marks, Markah, PPDDataApi, Pengguna, Peperiksaan, Peringatan, SekolahInduk, UjianKey } from "@/lib/portal/stor";
 import { GRED_SPM, LULUS_MIN, UJIAN, analisisDaerah, fmtGps, gpsBagi, type AnalisisDaerah, type AnalisisSekolah, type StatusLMS } from "./analitik";
 
@@ -362,11 +363,14 @@ export function laporanKeCsv(l: Laporan): string {
 const esc = (v: string | number) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 // Dokumen HTML ringkas untuk dicetak / disimpan sebagai PDF
-export function laporanKeHtml(l: Laporan, tarikh: string): string {
+// oleh: nama pengguna yang mencetak (untuk kepala surat)
+export function laporanKeHtml(l: Laporan, tarikh: string, oleh?: string): string {
   const th = l.lajur.map((c) => `<th${c.kanan ? ' class="k"' : ""}>${esc(c.tajuk)}</th>`).join("");
   const tr = l.baris.map((b) => `<tr>${b.map((v, i) => `<td${l.lajur[i]?.kanan ? ' class="k"' : ""}>${esc(v)}</td>`).join("")}</tr>`).join("");
   return `<!doctype html><html lang="ms"><head><meta charset="utf-8"><title>${esc(l.tajuk)}</title><style>
-*{box-sizing:border-box}body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#111827;margin:24px;font-size:12px}
+${CSS_SURAT}
+*{box-sizing:border-box}body{font-family:'Public Sans',system-ui,-apple-system,"Segoe UI",sans-serif;color:#111827;margin:0;font-size:12px;font-variant-numeric:tabular-nums}
+@media screen{body{margin:24px}}
 h1{font-size:18px;margin:0 0 2px}p.sub{margin:0;color:#4b5563}p.tarikh{margin:2px 0 0;color:#6b7280;font-size:11px}
 .kpi{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.kpi div{flex:1 1 120px;border:1px solid #e5e7eb;border-radius:6px;padding:8px 10px}
 .kpi b{display:block;font-size:18px}.kpi span{color:#6b7280;font-size:10px}.kpi em{display:block;font-style:normal;font-size:10px;color:#374151;text-transform:uppercase;letter-spacing:.04em}
@@ -374,7 +378,7 @@ table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #e5e7eb;
 th{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:#4b5563;background:#f9fafb}.k{text-align:right}
 p.nota{margin-top:14px;color:#6b7280;font-size:10px}tr{page-break-inside:avoid}
 </style></head><body>
-<h1>${esc(l.tajuk)}</h1><p class="sub">${esc(l.sub)}</p><p class="tarikh">Dijana pada ${esc(tarikh)}</p>
+${kepalaSuratHtml({ tajuk: l.tajuk, sub: `${l.sub} · data pada ${tarikh}`, jenis: "SPM", oleh }, typeof location !== "undefined" ? location.origin : "")}
 <div class="kpi">${l.kpi.map((x) => `<div><em>${esc(x.label)}</em><b>${esc(x.nilai)}</b><span>${esc(x.nota)}</span></div>`).join("")}</div>
 ${l.baris.length ? `<table><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table>` : `<p>${esc(l.kosong)}</p>`}
 <p class="nota">${esc(l.nota)}</p>

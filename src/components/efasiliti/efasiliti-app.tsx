@@ -9,7 +9,7 @@ import { ButangPanduan } from "@/components/ui/butang-panduan";
 import { mulaLawatan, type Langkah } from "@/lib/portal/lawatan";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { TabNavigation } from "@/components/tremor/ui";
+import { TabNavigation, RangkaHalaman } from "@/components/tremor/ui";
 import { STATUS_PRASYARAT, TINDAKAN_SEKOLAH, binaTiket, bolehLihat, bolehSahkan, kenaTindakan, mesejTindakan, semakInput, skopTiket } from "@/lib/efasiliti/bantu";
 import type { BorangAduan, DataEfasiliti, InputTindakan, JenisMakluman, ModDialog, PropPaparan, TindakanTiket } from "@/lib/efasiliti/jenis";
 import { muatSkrip, muatStorPortal, type PPDAuthApi, type Pengguna, type PerananApp, type Sesi } from "@/lib/portal/stor";
@@ -216,8 +216,6 @@ export function EfasilitiApp() {
             <span className="ppd-strip-app">e-Fasiliti · Pengurusan Fasiliti</span>
           </div>
           <div className="ppd-strip-r">
-            <span className="ppd-flag" />
-            <span>Portal rasmi KPM</span>
           </div>
         </div>
 
@@ -236,7 +234,7 @@ export function EfasilitiApp() {
                 {admin ? (
                   <span className="hidden truncate text-gray-600 sm:inline">{k.pengguna.nama}</span>
                 ) : (
-                  <span className="flex min-w-0 items-center gap-1.5 text-gray-700"><School className="size-4 shrink-0 text-[#13406e]" aria-hidden /><span className="truncate font-medium">{sekolahSaya}</span></span>
+                  <span className="flex min-w-0 items-center gap-1.5 text-gray-700"><School className="size-4 shrink-0 text-primer" aria-hidden /><span className="truncate font-medium">{sekolahSaya}</span></span>
                 )}
                 {admin && <ButangPengumuman app="efasiliti" className="shrink-0" />}
                 <ButangPanduan />
@@ -249,7 +247,7 @@ export function EfasilitiApp() {
         </header>
 
         <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-          {k.status === "memuat" && <Rangka />}
+          {k.status === "memuat" && <RangkaHalaman kad={3} panel={1} />}
           {k.status === "ralat" && <div role="alert" className="rounded-md bg-red-50 p-4 text-sm text-red-900 ring-1 ring-red-600/20 ring-inset">Data portal tidak dapat dimuatkan ({k.mesej}). Muat semula halaman, atau kembali ke Portal PPD Dalat.</div>}
           {prop && (tab === "pj" && admin ? <PaparanPJ {...prop} /> : tab === "ppd" && admin ? <PaparanPPD {...prop} /> : <PaparanSekolah {...prop} tab={tab === "saya" ? "saya" : "baru"} hantar={hantar} />)}
         </main>
@@ -266,18 +264,6 @@ export function EfasilitiApp() {
 
       <DialogTiket tiket={tiketDialog} mod={dialog?.mod ?? "lihat"} admin={admin} bolehSah={!!(tiketDialog && pengguna && peranan && bolehSahkan(tiketDialog, peranan, sekolahSaya, pengguna.id))} tutup={() => setDialog(null)} laksana={laksana} makluman={makluman} />
       <RingkasanCetak cetakan={cetakan} />
-    </div>
-  );
-}
-
-function Rangka() {
-  return (
-    <div className="animate-pulse space-y-5" aria-busy="true" aria-label="Memuatkan data">
-      <div className="h-16 rounded-lg bg-gray-200/70" />
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        {[0, 1, 2, 3].map((i) => <div key={i} className="h-24 rounded-lg bg-gray-200/70" />)}
-      </div>
-      <div className="h-80 rounded-lg bg-gray-200/70" />
     </div>
   );
 }

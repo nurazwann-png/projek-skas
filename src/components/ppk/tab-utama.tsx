@@ -13,7 +13,7 @@ import { fmtTarikh } from "./tab-pol";
 function Kpi({ ikon: Ikon, label, nilai, ket, nada }: { ikon: typeof Target; label: string; nilai: React.ReactNode; ket?: React.ReactNode; nada?: "amaran" | "baik" }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="flex items-center justify-between gap-2 text-sm text-slate-600">{label}<Ikon className={`size-4 ${nada === "amaran" ? "text-rose-600" : nada === "baik" ? "text-emerald-600" : "text-[#1E40AF]"}`} aria-hidden /></div>
+      <div className="flex items-center justify-between gap-2 text-sm text-slate-600">{label}<Ikon className={`size-4 ${nada === "amaran" ? "text-rose-600" : nada === "baik" ? "text-emerald-600" : "text-primer"}`} aria-hidden /></div>
       <div className="mt-2 text-2xl font-semibold text-slate-900 tabular-nums">{nilai}</div>
       {ket && <div className="mt-0.5 text-xs text-slate-500">{ket}</div>}
     </div>
@@ -61,7 +61,7 @@ export function TabUtama({ ctx, latihan, sumber, buka, rancang, keTab }: {
               <li key={d.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
                 <div className="min-w-0 flex-1 basis-60">
                   <div className="flex items-baseline justify-between gap-2"><span className="font-medium text-slate-900">{d.nama}</span><span className="text-sm text-slate-600 tabular-nums">{n} guru</span></div>
-                  <div className="mt-1.5 h-2 rounded-full bg-slate-100" aria-hidden><div className="h-2 rounded-full bg-[#1E40AF]" style={{ width: `${(n / maks) * 100}%` }} /></div>
+                  <div className="mt-1.5 h-2 rounded-full bg-slate-100" aria-hidden><div className="h-2 rounded-full bg-primer" style={{ width: `${(n / maks) * 100}%` }} /></div>
                 </div>
                 <div className="flex w-full items-center justify-between gap-2 sm:w-64">
                   {ada.length
