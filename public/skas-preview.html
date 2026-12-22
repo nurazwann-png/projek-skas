@@ -14,6 +14,8 @@
 <script>PPDAuth.guard();</script>
 <script src="assets/ppd-data.js"></script>
 <script src="assets/ppd-ui.js"></script>
+<script src="assets/ppd-profil.js"></script>
+<script src="assets/ppd-umum.js"></script>
 <script src="assets/ppd-lawatan.js"></script>
 <script src="assets/skas-pps.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -746,7 +748,7 @@ function binaSekolah() {
       const p = PPDData.skas.profil(u.id); // profil tersimpan (ppd_profil)
       return {
         id: u.id, uid: u.id, name: u.nama, jawatan: p.jawatan || 'Guru', av: PPDAuth.initials(u.nama),
-        mataPelajaran: p.mataPelajaran || '', emel: u.emel, tahunMula: p.tahunMula || null,
+        mataPelajaran: p.mataPelajaran || '', emel: u.emel, tahunMula: p.tahunMula || null, gred: PPDProfil.gredBaharu(p.gred),
         records: rekod[u.id] || [],
       };
     }),
@@ -788,25 +790,12 @@ function simpanAutoSkas(dariInput) {
 }
 // Penanda carta HTML untuk paparan besar (assets/ppd-carta.js)
 const cartaAttr = spec => ` data-carta="${esc(JSON.stringify(spec))}"`;
+// Jawatan dan gred guru: komponen bersama Profil Saya portal (assets/ppd-profil.js)
 // Profil guru yang log masuk: padan ikut akaun portal, bukan guru pertama dalam senarai
 function profilSaya() {
   const p = PPDData.skas.profil(ME.id);
   return S.teachers.find(t => t.uid === ME.id) || S.profilSaya || { id: 'me', uid: ME.id, name: ME.nama, jawatan: p.jawatan || 'Guru',
-    av: PPDAuth.initials(ME.nama), mataPelajaran: p.mataPelajaran || '', emel: ME.emel, tahunMula: p.tahunMula || null, records: [] };
-}
-// Betulkan nama sendiri dalam akaun portal (pelayan membenarkan perubahan nama sahaja untuk akaun sendiri)
-async function simpanNamaSendiri(nama) {
-  try {
-    const j = await (await fetch('/api/stor', { cache: 'no-store' })).json();
-    const saya = (j.stor?.ppd_users || []).find(u => u.id === ME.id);
-    if (!saya) return { ok: false, mesej: 'Akaun anda tidak dijumpai.' };
-    const res = await fetch('/api/stor', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ops: [{ k: 'ppd_users', set: { [ME.id]: { ...saya, nama } } }] }) });
-    const h = await res.json().catch(() => ({}));
-    if (!res.ok || (h.ditolak || []).length) return { ok: false, mesej: (h.ditolak || [])[0]?.sebab || 'Pelayan menolak perubahan nama.' };
-    if (window.PPDSegerak) await PPDSegerak.muat();
-    return { ok: true, nama: (PPDAuth.users().find(u => u.id === ME.id) || {}).nama || nama };
-  } catch { return { ok: false, mesej: 'Tidak dapat menghubungi pelayan. Cuba lagi.' }; }
+    av: PPDAuth.initials(ME.nama), mataPelajaran: p.mataPelajaran || '', emel: ME.emel, tahunMula: p.tahunMula || null, gred: PPDProfil.gredBaharu(p.gred), records: [] };
 }
 function buangDraf() { try { localStorage.removeItem(DRAF_KEY); } catch {} S._drafMasa = null; }
 
@@ -1120,7 +1109,7 @@ function viewDashboard() {
         <div style="font-size:12px;color:var(--t2);margin-top:2px">${esc(me.jawatan||'--')} &middot; ${esc(me.mataPelajaran||'--')}</div>
         <div style="font-size:11.5px;color:var(--t3);margin-top:2px">${esc(me.emel||'Emel belum diisi')}</div>
       </div>
-      <button id="btn-dash-edit-profile" style="padding:7px 14px;border-radius:9px;border:1.5px solid var(--border-2);background:var(--surface);font-size:12px;font-weight:600;color:var(--t1);cursor:pointer;display:flex;align-items:center;gap:6px;flex-shrink:0">${i('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',13)} Edit Profil</button>
+      <button id="btn-dash-edit-profile" style="padding:7px 14px;border-radius:9px;border:1.5px solid var(--border-2);background:var(--surface);font-size:12px;font-weight:600;color:var(--t1);cursor:pointer;display:flex;align-items:center;gap:6px;flex-shrink:0">${i('<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',13)} Profil Saya</button>
     </div>
   </div>`;
 
@@ -2258,6 +2247,7 @@ async function aktifkanPanduan(id) {
   if (!(await PPDUI.confirm(p ? 'Aktifkan panduan ini?' : 'Guna peraturan terbina dalam?', teks, { ok: 'Aktifkan' }))) return;
   const t = PPDData.skas.tetapan();
   PPDData.skas.saveTetapan(p ? { ...t, panduanAktif: p.id, tahunPenilaian: p.tahun } : { ...t, panduanAktif: null });
+  if (p) umumkanSkas(`Panduan SK@S "${p.nama}" kini aktif bagi penilaian SKPM Kualiti@Sekolah ${p.tahun}. Rekod pencapaian disemak mengikut panduan ini.`);
   setTimeout(() => location.reload(), 700); // tahun & panduan dibaca semasa halaman dimuatkan
 }
 async function padamPanduan(id) {
@@ -2269,7 +2259,12 @@ async function padamPanduan(id) {
 function simpanTahunPenilaian(tahun) {
   const t = PPDData.skas.tetapan();
   PPDData.skas.saveTetapan({ ...t, tahunPenilaian: tahun });
+  if (tahun !== t.tahunPenilaian) umumkanSkas(`Tahun penilaian SK@S ditetapkan kepada ${tahun}. Guru boleh merekod pencapaian SKPM 5.4 bagi tahun ${tahun}.`);
   setTimeout(() => location.reload(), 700);
+}
+// Tindakan Admin SK@S diumumkan di kad Pengumuman dashboard portal (semua pengguna)
+function umumkanSkas(teks) {
+  PPDData.umumkan({ id: 'auto_skas_tetapan', tag: 'SK@S', teks, tarikhAkhir: PPDData.tambahHari(30), url: '/skas-preview.html', dari: `Admin SK@S · ${ME.nama}` });
 }
 function viewPPDPanduan() {
   const senarai = PPDData.skas.panduan();
@@ -2847,6 +2842,7 @@ function sidebarAdmin() {
           const active = S.ppdView===n.pv || (['school_detail','school_landing','school_users'].includes(S.ppdView)&&n.pv==='schools');
           return `<button class="sb-btn${active?' active':''}" data-ppdview="${n.pv}">${n.icon}<span>${n.label}</span></button>`;
         }).join('')}
+        <button class="sb-btn" onclick="PPDUmum.buka({app:'skas'})" title="Terbitkan pengumuman di dashboard Portal PPD Dalat">${i('<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>')}<span>Pengumuman</span></button>
       </div>
       <div class="sb-footer">
         <div class="av">PA</div>
@@ -3821,7 +3817,7 @@ function viewUsers() {
             <div class="av" style="width:40px;height:40px;font-size:14px;background:var(--navy-hi);flex-shrink:0">${t.av}</div>
             <div style="min-width:0">
               <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.name}</div>
-              <div style="font-size:11.5px;color:var(--t3)">${t.jawatan}</div>
+              <div style="font-size:11.5px;color:var(--t3)">${esc(PPDProfil.teks(t))}</div>
             </div>
           </div>
           ${recs.length===0
@@ -3897,7 +3893,7 @@ function viewTeacherDetail() {
         <div class="av" style="width:56px;height:56px;font-size:18px;background:var(--navy-hi);flex-shrink:0">${t.av}</div>
         <div style="flex:1;min-width:0">
           <div style="font-weight:800;font-size:16px">${esc(t.name)}</div>
-          <div style="font-size:12.5px;color:var(--t3);margin-top:2px">${esc(t.jawatan)}</div>
+          <div style="font-size:12.5px;color:var(--t3);margin-top:2px">${esc(PPDProfil.teks(t))}</div>
         </div>
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
@@ -4806,56 +4802,15 @@ function bind() {
   // dashboard status panel — click row → record_detail
   document.querySelectorAll('[data-rdid-dash]').forEach(b=>b.addEventListener('click',()=>setState({view:'record_detail',selectedRecordId:b.dataset.rdidDash})));
 
-  // teacher: edit own profile from dashboard
+  // Edit profil sendiri: Profil Saya portal (satu profil untuk semua aplikasi; assets/ppd-profil.js)
   const bdep=document.getElementById('btn-dash-edit-profile');
-  if(bdep)bdep.addEventListener('click',()=>{
+  if(bdep)bdep.addEventListener('click',()=>PPDProfil.buka({selepas:()=>{
+    const p=PPDData.skas.profil(ME.id), nama=(PPDAuth.findById(ME.id)||{}).nama||ME.nama;
+    const kemas=t=>({...t,name:nama,av:PPDAuth.initials(nama),jawatan:p.jawatan||'Guru',gred:PPDProfil.gredBaharu(p.gred),mataPelajaran:p.mataPelajaran||'',tahunMula:p.tahunMula||null});
     const me=profilSaya();
-    if(!me)return;
-    let ov=document.getElementById('modal-my-profile');
-    if(ov)ov.remove();
-    ov=document.createElement('div');
-    ov.id='modal-my-profile';
-    ov.style.cssText='position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.45)';
-    ov.innerHTML=`<div style="background:var(--surface);border-radius:16px;padding:24px;max-width:460px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto">
-      <div style="font-size:16px;font-weight:800;color:var(--t1);margin-bottom:4px">Edit Profil Saya</div>
-      <div style="font-size:12px;color:var(--t2);margin-bottom:20px">Maklumat ini akan dipaparkan kepada Pentadbir Sekolah</div>
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="fg"><label class="fl">Nama Penuh</label><input class="fi" id="myp-name" value="${esc(me.name||'')}" placeholder="cth. AZMAN BIN HARUN" style="text-transform:uppercase"></div>
-        <div class="fg"><label class="fl">Jawatan</label><input class="fi" id="myp-jawatan" value="${esc(me.jawatan||'')}" placeholder="cth. Guru Cemerlang Matematik"></div>
-        <div class="fg"><label class="fl">Mata Pelajaran</label><input class="fi" id="myp-mp" value="${esc(me.mataPelajaran||'')}" placeholder="cth. Matematik, Sains"></div>
-        <div class="fg"><label class="fl">E-mel</label><input class="fi" type="email" id="myp-emel" value="${esc(me.emel||'')}" readonly style="opacity:.7"><div class="level-note">Emel ialah akaun log masuk Google anda dan tidak boleh diubah di sini.</div></div>
-        <div class="fg"><label class="fl">Tahun Mula Berkhidmat</label><input class="fi" type="number" id="myp-tahun" value="${me.tahunMula||''}" min="1970" max="2026" placeholder="cth. 2015"></div>
-      </div>
-      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px">
-        <button id="myp-cancel" style="padding:9px 18px;border-radius:9px;border:1.5px solid var(--border-2);background:var(--surface);font-size:13px;font-weight:600;color:var(--t1);cursor:pointer">Batal</button>
-        <button id="myp-save" style="padding:9px 18px;border-radius:9px;border:none;background:var(--accent);font-size:13px;font-weight:600;color:#fff;cursor:pointer">Simpan Profil</button>
-      </div>
-    </div>`;
-    document.body.appendChild(ov);
-    document.getElementById('myp-cancel').addEventListener('click',()=>ov.remove());
-    ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
-    document.getElementById('myp-save').addEventListener('click',async()=>{
-      const btn=document.getElementById('myp-save');
-      const name=PPDAuth.besar(document.getElementById('myp-name').value.trim()||me.name);
-      const jawatan=document.getElementById('myp-jawatan').value.trim()||me.jawatan;
-      const mp=document.getElementById('myp-mp').value.trim();
-      const tahunMula=parseInt(document.getElementById('myp-tahun').value)||me.tahunMula||null;
-      btn.disabled=true; btn.textContent='Menyimpan…';
-      // Jawatan, mata pelajaran dan tahun mula: ppd_profil (disegerakkan ke pelayan)
-      PPDData.skas.saveProfil(ME.id,{...PPDData.skas.profil(ME.id),jawatan,mataPelajaran:mp,tahunMula});
-      // Nama: akaun pengguna di pelayan (pengguna boleh membetulkan nama sendiri sahaja)
-      let namaAkhir=me.name;
-      if(name!==me.name){
-        const r=await simpanNamaSendiri(name);
-        if(r.ok) namaAkhir=r.nama; else PPDUI.alert('Nama tidak dikemas kini', r.mesej);
-      }
-      const av=PPDAuth.initials(namaAkhir)||me.av;
-      const baru={...me,name:namaAkhir,jawatan,mataPelajaran:mp,tahunMula,av};
-      if (S.teachers.some(t=>t.id===me.id)) setState({teachers:S.teachers.map(t=>t.id===me.id?baru:t)});
-      else setState({profilSaya:baru});
-      ov.remove();
-    });
-  });
+    if(S.teachers.some(t=>t.id===me.id)) setState({teachers:S.teachers.map(t=>t.id===me.id?kemas(t):t)});
+    else setState({profilSaya:kemas(me)});
+  }}));
 
   // new btn
   const nb=document.getElementById('btn-new');
@@ -4908,10 +4863,7 @@ function bind() {
           <label style="font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px">Nama *</label>
           <input id="tcm-name" type="text" class="input" value="${esc(teacher?teacher.name:'')}" placeholder="Nama penuh guru" style="width:100%;box-sizing:border-box${teacher?';opacity:.7':''}"${teacher?' readonly title="Nama diurus oleh pemilik akaun atau Superadmin"':''}>
         </div>
-        <div>
-          <label style="font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px">Jawatan</label>
-          <input id="tcm-jawatan" type="text" class="input" value="${esc(teacher?teacher.jawatan:'')}" placeholder="Contoh: Guru Kelas" style="width:100%;box-sizing:border-box">
-        </div>
+        ${PPDProfil.medan('tcm', teacher?teacher.jawatan:'', teacher?teacher.gred:'', {cls:'input', gayaLabel:'font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px'})}
         <div>
           <label style="font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px">Mata Pelajaran</label>
           <input id="tcm-mp" type="text" class="input" value="${esc(teacher&&teacher.mataPelajaran?teacher.mataPelajaran:'')}" placeholder="Contoh: Matematik" style="width:100%;box-sizing:border-box">
@@ -4932,26 +4884,27 @@ function bind() {
     </div>`;
     document.body.appendChild(ov);
     ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});
+    PPDProfil.pasang('tcm');
     document.getElementById('tcm-cancel').addEventListener('click',()=>ov.remove());
     document.getElementById('tcm-save').addEventListener('click',()=>{
       const name=PPDAuth.besar(document.getElementById('tcm-name').value.trim());
       if(!name){PPDUI.alert('Nama diperlukan','Sila masukkan nama guru.');return;}
-      const jawatan=document.getElementById('tcm-jawatan').value.trim();
+      const {jawatan,gred}=PPDProfil.baca('tcm');
       const mp=document.getElementById('tcm-mp').value.trim();
       const emel=document.getElementById('tcm-emel').value.trim();
       const tahunVal=document.getElementById('tcm-tahun').value.trim();
       const tahunMula=tahunVal?parseInt(tahunVal):undefined;
       if(teacher){
         // Edit profil guru: disimpan ke ppd_profil (nama & emel diurus melalui akaun)
-        if(teacher.uid) PPDData.skas.saveProfil(teacher.uid,{...PPDData.skas.profil(teacher.uid),jawatan,mataPelajaran:mp,tahunMula:tahunMula||null});
-        const updated=S.teachers.map(x=>x.id===tid?{...x,jawatan,mataPelajaran:mp,tahunMula}:x);
+        if(teacher.uid) PPDData.skas.saveProfil(teacher.uid,{...PPDData.skas.profil(teacher.uid),jawatan,gred,mataPelajaran:mp,tahunMula:tahunMula||null});
+        const updated=S.teachers.map(x=>x.id===tid?{...x,jawatan,gred,mataPelajaran:mp,tahunMula}:x);
         ov.remove();
         setState({teachers:updated});
       } else {
         // Add new
         const parts=name.split(' ');
         const av=(parts[0]?parts[0][0]:'')+(parts.length>1?parts[parts.length-1][0]:'');
-        const newT={id:'t'+Date.now(),name,jawatan,mataPelajaran:mp,emel,tahunMula,av:av.toUpperCase(),records:[]};
+        const newT={id:'t'+Date.now(),name,jawatan,gred,mataPelajaran:mp,emel,tahunMula,av:av.toUpperCase(),records:[]};
         ov.remove();
         setState({teachers:[...S.teachers,newT]});
       }

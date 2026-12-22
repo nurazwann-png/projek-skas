@@ -271,11 +271,11 @@ form { display: flex; flex-direction: column; gap: 5px; }
 @keyframes draw2 { to { stroke-dashoffset: 0; } }
 
 .c-nav { display: flex; align-items: center; gap: 12px; position: relative; }
-.segs { display: flex; gap: 6px; flex: 1; }
-.seg { flex: 1; height: 18px; padding: 8px 0; border: 0; background: none; cursor: pointer; }
+.segs { display: flex; gap: 6px; flex: 1; min-width: 0; }
+.seg { flex: 1 1 0; min-width: 0; height: 18px; padding: 8px 0; border: 0; background: none; cursor: pointer; }
 .seg span { display: block; height: 2px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; }
 .seg i { display: block; height: 100%; background: var(--c); transform: scaleX(0); transform-origin: left; }
-.seg.done i { transform: scaleX(1); }
+.seg.lalu i { transform: scaleX(1); }
 .seg.on i { animation: seg 5.5s linear forwards; }
 .ccard:hover .seg.on i, .ccard:focus-within .seg.on i { animation-play-state: paused; }
 .ccard.static .seg.on i { animation: none; transform: scaleX(1); }
@@ -340,7 +340,7 @@ form { display: flex; flex-direction: column; gap: 5px; }
           </div>
         </div>
         <h1>Portal Pengurusan Digital<br><em>PPD Dalat</em></h1>
-        <p class="lede">Pemantauan kualiti sekolah, analitik SPM dan pengurusan fasiliti — semuanya di bawah satu log masuk, mengikut peranan anda.</p>
+        <p class="lede">Pemantauan kualiti sekolah, analitik SPM, pengurusan fasiliti, analisis latihan guru dan PBPPP — semuanya di bawah satu log masuk, mengikut peranan anda.</p>
       </div>
       <div class="hubspot" id="hubspot" aria-hidden="true"></div>
     </header>
@@ -410,7 +410,7 @@ form { display: flex; flex-direction: column; gap: 5px; }
       </section>
 
       <section class="ccard" id="ccard" aria-roledescription="carousel" aria-label="Aplikasi dalam portal">
-        <div class="c-label"><span>Aplikasi dalam portal</span><span class="c-count" id="c-count"><b>01</b> / 03</span></div>
+        <div class="c-label"><span>Aplikasi dalam portal</span><span class="c-count" id="c-count"><b>01</b> / 05</span></div>
 
         <div class="slides">
           <article class="sl on" data-c="#2fd1c4">
@@ -420,9 +420,9 @@ form { display: flex; flex-direction: column; gap: 5px; }
                 <span class="sl-tag">Kualiti Sekolah</span>
               </div>
               <div class="sl-name">SK@S</div>
-              <div class="sl-full">Sistem Kualiti @Sekolah</div>
-              <p class="sl-desc">Pemantauan SKPM Kualiti@Sekolah standard 5.4 untuk 47 sekolah daerah Dalat. Pantau pencapaian, kenal pasti jurang dan jana laporan dalam satu paparan.</p>
-              <div class="sl-chips"><span>Pemantauan SKPM</span><span>Laporan Guru</span><span>Standard 5.4</span></div>
+              <div class="sl-full">SKPM Kualiti@Sekolah</div>
+              <p class="sl-desc">Pemantauan pencapaian guru dan sekolah berdasarkan Standard Kualiti Pendidikan Malaysia (SKPM 5.4), dengan semakan kelayakan oleh AI dan agihan Pasukan Pelaksana Standard.</p>
+              <div class="sl-chips"><span>Pencapaian Guru 5.4.1</span><span>Pencapaian Sekolah 5.4.2</span><span>Agihan PPS</span></div>
             </div>
             <div class="sl-viz" aria-hidden="true">
               <svg viewBox="0 0 100 100">
@@ -432,7 +432,6 @@ form { display: flex; flex-direction: column; gap: 5px; }
               </svg>
             </div>
           </article>
-
           <article class="sl" data-c="#5aa9e6">
             <div>
               <div class="sl-head">
@@ -440,9 +439,9 @@ form { display: flex; flex-direction: column; gap: 5px; }
                 <span class="sl-tag">Infrastruktur</span>
               </div>
               <div class="sl-name">e-Fasiliti</div>
-              <div class="sl-full">Pengurusan Fasiliti &amp; Infrastruktur</div>
-              <p class="sl-desc">Urus aduan kerosakan, permohonan bajet dan kelulusan infrastruktur sekolah secara digital. Jejak status dari sekolah hingga peringkat PPD.</p>
-              <div class="sl-chips"><span>Aduan Kerosakan</span><span>Permohonan Bajet</span><span>Kelulusan PPD</span></div>
+              <div class="sl-full">Pengurusan Fasiliti</div>
+              <p class="sl-desc">Sistem aduan dan pemantauan kerosakan infrastruktur sekolah, dari laporan dan semakan Penolong Jurutera hingga kelulusan bajet PPD dan pengesahan kerja siap.</p>
+              <div class="sl-chips"><span>Aduan Kerosakan</span><span>Semakan PJ</span><span>Kelulusan Bajet</span></div>
             </div>
             <div class="sl-viz" aria-hidden="true">
               <svg viewBox="0 0 100 100">
@@ -452,7 +451,45 @@ form { display: flex; flex-direction: column; gap: 5px; }
               </svg>
             </div>
           </article>
-
+          <article class="sl" data-c="#8fb4ff">
+            <div>
+              <div class="sl-head">
+                <div class="sl-ic"><svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/><path d="M22 10v6"/></svg></div>
+                <span class="sl-tag">Latihan Guru</span>
+              </div>
+              <div class="sl-name">Analisis PPK</div>
+              <div class="sl-full">Keperluan Latihan Guru (TNA)</div>
+              <p class="sl-desc">Analisis keperluan latihan guru daripada 7 set data PPD mengikut peraturan JPN. Pegawai merancang latihan, Admin menyemak dan menjana Pelan Operasi Latihan.</p>
+              <div class="sl-chips"><span>7 Set Data PPD</span><span>Latihan Saya</span><span>Pelan Operasi Latihan</span></div>
+            </div>
+            <div class="sl-viz" aria-hidden="true">
+              <svg viewBox="0 0 100 100">
+                <line class="dim" x1="14" y1="86" x2="86" y2="86"/>
+                <rect class="fill" x="18" y="52" width="12" height="34"/><rect class="fill" x="38" y="36" width="12" height="50"/><rect class="fill" x="58" y="60" width="12" height="26"/>
+                <path class="draw" d="M24 46L44 30L64 54L82 22"/>
+                <circle class="dot" cx="82" cy="22" r="4"/>
+              </svg>
+            </div>
+          </article>
+          <article class="sl" data-c="#b69cff">
+            <div>
+              <div class="sl-head">
+                <div class="sl-ic"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+                <span class="sl-tag">Pegawai PPD</span>
+              </div>
+              <div class="sl-name">MyKeberhasilan</div>
+              <div class="sl-full">PBPPP · Borang Keberhasilan</div>
+              <p class="sl-desc">Rancang sasaran keberhasilan, rekod aktiviti dan evidens, jana OPR serta Borang Keberhasilan PBPPP mengikut format KPM. Untuk pegawai PPD Dalat.</p>
+              <div class="sl-chips"><span>Sasaran Keberhasilan</span><span>Log Evidens</span><span>PP1 &amp; PP2</span></div>
+            </div>
+            <div class="sl-viz" aria-hidden="true">
+              <svg viewBox="0 0 100 100">
+                <circle class="dim" cx="50" cy="50" r="32"/>
+                <path class="draw" d="M50 18A32 32 0 0 1 82 50"/><path class="draw" d="M82 50A32 32 0 0 1 50 82"/><path class="draw" d="M50 82A32 32 0 0 1 18 50"/>
+                <circle class="dot" cx="50" cy="18" r="4"/><circle class="dot" cx="82" cy="50" r="4"/><circle class="dot" cx="50" cy="82" r="4"/><circle class="dot" cx="18" cy="50" r="4"/>
+              </svg>
+            </div>
+          </article>
           <article class="sl" data-c="#e2b04a">
             <div>
               <div class="sl-head">
@@ -460,9 +497,9 @@ form { display: flex; flex-direction: column; gap: 5px; }
                 <span class="sl-tag">Peperiksaan</span>
               </div>
               <div class="sl-name">Analitik SPM</div>
-              <div class="sl-full">Analisis Prestasi Peperiksaan SPM</div>
-              <p class="sl-desc">Pantau trend GPS, jurang SES, jantina dan lokasi, serta kenal pasti pelajar berisiko merentas sekolah daerah Dalat.</p>
-              <div class="sl-chips"><span>Trend GPS</span><span>Jurang SES</span><span>Pelajar Berisiko</span></div>
+              <div class="sl-full">Analitik Sijil Pelajaran Malaysia</div>
+              <p class="sl-desc">Analitik pencapaian SPM daerah: trend GPS, jurang SES, jantina dan lokasi, pengisian markah oleh guru, serta pemantauan pelajar berisiko.</p>
+              <div class="sl-chips"><span>Trend GPS</span><span>Pengisian Markah</span><span>Pelajar Berisiko</span></div>
             </div>
             <div class="sl-viz" aria-hidden="true">
               <svg viewBox="0 0 100 100">
@@ -480,6 +517,8 @@ form { display: flex; flex-direction: column; gap: 5px; }
           <div class="segs" id="segs">
             <button class="seg on" type="button" aria-label="SK@S"><span><i></i></span></button>
             <button class="seg" type="button" aria-label="e-Fasiliti"><span><i></i></span></button>
+            <button class="seg" type="button" aria-label="Analisis PPK"><span><i></i></span></button>
+            <button class="seg" type="button" aria-label="MyKeberhasilan PBPPP"><span><i></i></span></button>
             <button class="seg" type="button" aria-label="Analitik SPM"><span><i></i></span></button>
           </div>
           <button class="arr" id="c-next" type="button" aria-label="Seterusnya"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
@@ -696,9 +735,9 @@ pasangGoogle();
     cur = (idx + total) % total;
     slides.forEach((s, i) => s.classList.toggle('on', i === cur));
     segs.forEach((s, i) => {
-      s.classList.remove('on', 'done');
+      s.classList.remove('on', 'lalu');
       void s.offsetWidth;
-      if (i < cur) s.classList.add('done');
+      if (i < cur) s.classList.add('lalu');
       if (i === cur) s.classList.add('on');
     });
     card.style.setProperty('--c', slides[cur].dataset.c);

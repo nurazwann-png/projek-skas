@@ -14,7 +14,25 @@
     { key: 'ar2',       label: 'AR2',       full: 'Ujian Akhir Tahun' },
     { key: 'percubaan', label: 'Percubaan', full: 'Percubaan SPM' },
   ];
-  const PEPERIKSAAN_SEMASA = { key: 'percubaan', label: 'Percubaan SPM 2026', buka: '2026-10-28', tarikhAkhir: '2026-11-13' };
+  // Peperiksaan semasa: ditetapkan oleh Admin SPM (ppd_spm_tetapan); lalai jika belum ditetapkan
+  const PEPERIKSAAN_LALAI = { key: 'percubaan', label: 'Percubaan SPM 2026', tahun: 2026, buka: '2026-10-28', tarikhAkhir: '2026-11-13' };
+  const LABEL_UJIAN = { ar1: 'AR1', ar2: 'AR2', percubaan: 'Percubaan SPM' };
+  const TARIKH = /^\d{4}-\d{2}-\d{2}$/;
+  function peperiksaanSemasa() {
+    const p = (read('ppd_spm_tetapan') || {}).peperiksaan;
+    if (!p || !LABEL_UJIAN[p.key] || !TARIKH.test(p.buka || '') || !TARIKH.test(p.tarikhAkhir || '')) return PEPERIKSAAN_LALAI;
+    const tahun = Number(p.tahun) || Number(p.tarikhAkhir.slice(0, 4));
+    return { key: p.key, tahun, label: `${LABEL_UJIAN[p.key]} ${tahun}`, buka: p.buka, tarikhAkhir: p.tarikhAkhir };
+  }
+  // Tempoh pengisian: belum dibuka, dibuka, lewat (hingga LEWAT_HARI selepas tarikh akhir), atau tamat
+  const LEWAT_HARI = 7;
+  function tempohPeperiksaan(pe = peperiksaanSemasa()) {
+    const kini = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuching' });
+    if (kini < pe.buka) return 'belum';
+    if (kini <= pe.tarikhAkhir) return 'buka';
+    return hari(pe.tarikhAkhir) <= LEWAT_HARI ? 'lewat' : 'tamat';
+  }
+  const tempohAktif = () => ['buka', 'lewat'].includes(tempohPeperiksaan());
 
   const besar = v => String(v ?? '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('ms-MY');
 
@@ -197,6 +215,8 @@
     kelasGuru: uid => spm.kelas().filter(k => k.guruId === uid),
     kelasSekolah: nama => spm.kelas().filter(k => k.sekolah === besar(nama)),
     // Bil. murid yang belum diisi bagi ujian (undefined = belum; null = TH dikira selesai)
+    tetapan: () => read('ppd_spm_tetapan') || {},
+    saveTetapan: t => write('ppd_spm_tetapan', t),
     belumIsi(k, key, marks = spm.marks()) { return (k.pelajar || []).filter(p => !marks[p.id] || marks[p.id][key] === undefined).length; },
   };
   const skas = {
@@ -248,8 +268,8 @@
     if (!u) return [];
     const out = [];
     const marks = spm.marks();
-    const pe = PEPERIKSAAN_SEMASA, baki = -hari(pe.tarikhAkhir);
-    spm.kelasGuru(u.id).forEach(k => {
+    const pe = peperiksaanSemasa(), baki = -hari(pe.tarikhAkhir), aktif = tempohAktif();
+    if (aktif) spm.kelasGuru(u.id).forEach(k => {
       const belum = spm.belumIsi(k, pe.key, marks);
       if (!belum) return;
       const ing = peringatan.untukKelas(k.id);
@@ -263,6 +283,27 @@
       const sah = t.status === 'Menunggu Pengesahan'; // kerja siap: pelapor diminta mengesahkan
       out.push({ app: 'efasiliti', tahap: sah ? 'kuning' : 'abu', tajuk: sah ? `Sahkan kerja pembaikan: ${t.tajuk}` : `Aduan anda: ${t.tajuk}`, butiran: `${t.id} · status ${t.status} · ${efasiliti.bukaHari(t)} hari lalu`, url: `/e-fasiliti?tiket=${encodeURIComponent(t.id)}` });
     });
+    // Hebahan fasa MyKeberhasilan PBPPP daripada Admin PBPPP (pegawai PPD sahaja; ditapis oleh aksesApp di dashboard)
+    const pb = read('ppd_pbppp_tetapan');
+    const kini = new Date().toISOString().slice(0, 10);
+    ((pb && Array.isArray(pb.hebahan)) ? pb.hebahan : []).filter(h => h && h.tajuk && (!h.tamat || h.tamat >= kini) && (!h.mula || h.mula <= kini)).forEach(h => {
+      const baki = h.tamat ? -hari(h.tamat) : null;
+      out.push({ app: 'pbppp', tahap: baki !== null && baki <= 3 ? 'merah' : baki !== null && baki <= 7 ? 'kuning' : 'biru',
+        tajuk: h.tajuk, butiran: h.teks || 'Hebahan Admin PBPPP', tarikh: h.tamat || null, baki, url: '/pbppp/' });
+    });
+    // PYD baharu yang ditugaskan kepada pegawai ini sebagai PP1/PP2 (cache /api/pbppp/seliaan; hilang selepas
+    // pegawai membuka senarai seliaan dalam MyKeberhasilan PBPPP)
+    const seliaan = read(`ppd_pbppp_seliaan:${u.id}`) || [];
+    const dilihat = new Set(read(`pbppp_seliaan_dilihat:${u.id}`) || []);
+    const baharu = (Array.isArray(seliaan) ? seliaan : []).filter(p => p && p.kunci && !dilihat.has(p.kunci));
+    if (baharu.length) {
+      const ikut = r => baharu.filter(p => p.peranan === r).length;
+      const peranan = ['PP1', 'PP2'].filter(ikut).map(r => `${r}: ${ikut(r)}`).join(' · ');
+      out.push({ app: 'pbppp', tahap: 'kuning',
+        tajuk: baharu.length === 1 ? `Anda dilantik sebagai ${baharu[0].peranan} bagi ${baharu[0].nama}` : `Anda dilantik sebagai PP bagi ${baharu.length} PYD baharu`,
+        butiran: baharu.length === 1 ? `${baharu[0].jawatan} · ${baharu[0].tempat}` : `${peranan} · ${baharu.slice(0, 3).map(p => p.nama).join(', ')}${baharu.length > 3 ? ', …' : ''}`,
+        url: '/pbppp/#seliaan' });
+    }
     return out;
   }
   // Lencana ringkas setiap aplikasi bagi pengguna
@@ -280,7 +321,7 @@
   const GPS = m => m >= 90 ? 1 : m >= 80 ? 2 : m >= 70 ? 3 : m >= 65 ? 4 : m >= 60 ? 5 : m >= 55 ? 6 : m >= 50 ? 7 : m >= 45 ? 8 : m >= 40 ? 9 : 10;
   const num = v => typeof v === 'number';
   function ringkasanSPM() {
-    const marks = spm.marks(), pe = PEPERIKSAAN_SEMASA;
+    const marks = spm.marks(), pe = peperiksaanSemasa();
     return sekolahList().map(sk => {
       const ks = spm.kelasSekolah(sk.nama);
       const rek = ks.flatMap(k => k.pelajar.map(p => ({ p, m: marks[p.id] || {} })));
@@ -303,12 +344,12 @@
     });
   }
   function amaranSPM() {
-    const baki = -hari(PEPERIKSAAN_SEMASA.tarikhAkhir), out = [];
+    const pe = peperiksaanSemasa(), baki = -hari(pe.tarikhAkhir), aktif = tempohAktif(), out = [];
     ringkasanSPM().filter(s => s.kelas > 0).forEach(s => {
       const naik = s.gagalKini - s.gagalAR1;
       if (s.risikoPct >= 30) out.push({ tahap: 'merah', sekolah: s.nama, tajuk: `${s.risikoPct}% murid berisiko`, butiran: `Kadar gagal ${s.gagalKini}% (AR1: ${s.gagalAR1}%)${naik > 0 ? ` · naik ${naik} mata peratus` : ''}` });
       else if (naik >= 4) out.push({ tahap: 'kuning', sekolah: s.nama, tajuk: `Kadar gagal meningkat ${naik} mata peratus`, butiran: `Daripada ${s.gagalAR1}% (AR1) kepada ${s.gagalKini}% (ujian terkini)` });
-      if (s.isiPct < 70 && baki <= 14) out.push({ tahap: baki <= 7 ? 'merah' : 'kuning', sekolah: s.nama, tajuk: `Pengisian ${PEPERIKSAAN_SEMASA.label} baru ${s.isiPct}%`, butiran: `${s.kelasBelum}/${s.kelas} kelas belum lengkap · tarikh akhir ${baki} hari lagi` });
+      if (aktif && s.isiPct < 70 && baki <= 14) out.push({ tahap: baki <= 7 ? 'merah' : 'kuning', sekolah: s.nama, tajuk: `Pengisian ${pe.label} baru ${s.isiPct}%`, butiran: `${s.kelasBelum}/${s.kelas} kelas belum lengkap · ${baki >= 0 ? `tarikh akhir ${baki} hari lagi` : `lewat ${-baki} hari`}` });
     });
     return out.sort((a, b) => (a.tahap === 'merah' ? 0 : 1) - (b.tahap === 'merah' ? 0 : 1));
   }
@@ -322,6 +363,19 @@
     return out.sort((a, b) => (a.tahap === 'merah' ? 0 : 1) - (b.tahap === 'merah' ? 0 : 1));
   }
 
-  window.PPDData = { besar, sekolahList, UJIAN, PEPERIKSAAN_SEMASA, spm, skas, efasiliti, peringatan, sekolahUser, tugasan, lencana, hari, ringkasanSPM, amaranSPM, amaranEfasiliti };
+  /* Pengumuman automatik di kad Pengumuman dashboard (ppd_pengumuman, disegerakkan; Admin PPD sahaja boleh menulis).
+     Satu rekod bagi setiap sumber (id tetap): umumkan semula menggantikan rekod lama dan menaikkannya ke atas. */
+  const BULAN_MS = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+  function umumkan(n) {
+    if (!n || !n.id || !n.teks) return false;
+    const d = new Date();
+    const item = { tarikhAkhir: '', auto: true, ...n, hari: String(d.getDate()), bulan: BULAN_MS[d.getMonth()], t: Date.now() };
+    const list = read('ppd_pengumuman');
+    return write('ppd_pengumuman', [item, ...(Array.isArray(list) ? list : []).filter(x => x && x.id !== n.id)]);
+  }
+  const tambahHari = n => new Date(Date.now() + n * 86400000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kuching' });
+
+  window.PPDData = { besar, sekolahList, UJIAN, LABEL_UJIAN, tempohPeperiksaan, LEWAT_HARI, spm, skas, efasiliti, peringatan, sekolahUser, tugasan, lencana, hari, ringkasanSPM, amaranSPM, amaranEfasiliti, umumkan, tambahHari };
   Object.defineProperty(window.PPDData, 'SEKOLAH', { get: sekolahList, enumerable: true });
+  Object.defineProperty(window.PPDData, 'PEPERIKSAAN_SEMASA', { get: peperiksaanSemasa, enumerable: true });
 })();

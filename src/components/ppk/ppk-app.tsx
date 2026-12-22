@@ -9,6 +9,7 @@ import { mulaLawatan, type Langkah as LangkahLawatan } from "@/lib/portal/lawata
 import { semakKualiti } from "@/lib/ppk/kualiti";
 import { LaciPembekal, LaciProfil, type Sasaran } from "./laci";
 import { muatStorPortal, type PPDAuthApi, type PPDDataApi, type Pengguna } from "@/lib/portal/stor";
+import { ButangPengumuman } from "@/components/ui/butang-pengumuman";
 import { analisis, hadkanSektor, skopkanData } from "@/lib/ppk/enjin";
 import { domainSektor, PERATURAN_LALAI, SEKTOR, type DataSet, type Peraturan, type SektorId, type SetId, type SumberSet } from "@/lib/ppk/jenis";
 import { skas541DariPortal, skas542DariPortal, spmDariPortal, type RekodSkas } from "@/lib/ppk/portal";
@@ -16,7 +17,7 @@ import { skas541DariPortal, skas542DariPortal, spmDariPortal, type RekodSkas } f
 // Stor SK@S portal (ppd-data.js), seperti dalam aplikasi Laporan
 type DataPortal = PPDDataApi & { skas: { all(): Record<string, RekodSkas[]>; sekolahAll(): Record<string, RekodSkas[]> } };
 import { janaSimulasi } from "@/lib/ppk/simulasi";
-import { JADUAL_LALAI, sahJadual, tetapkanJadual, type SenaraiLayak } from "@/lib/ppk/kpm";
+import { fmtTarikhPanjang, JADUAL_LALAI, labelTempoh, sahJadual, tetapkanJadual, type Jadual, type SenaraiLayak } from "@/lib/ppk/kpm";
 import { baca, bukaPeti, infoPeti, K, kunciBaharu, padamPeti, simpanPeti, tulis, type Kehadiran, type KunciPeti, type Kitaran, type RancanganPol, type SkopPegawai, type Snapshot, type VersiPeraturan } from "@/lib/ppk/stor";
 import { TabPeraturan } from "./tab-peraturan";
 import { TabData } from "./tab-data";
@@ -149,6 +150,16 @@ export function PpkApp() {
     };
   }, [versiStor, k.status]);
   const ubahKongsi = useCallback((kunci: string, nilai: unknown) => { tulis(kunci, nilai); setVersiStor((v) => v + 1); }, []);
+  // Jadual kitaran disimpan: umumkan di kad Pengumuman dashboard (pengguna Analisis PPK; satu rekod, dikemas kini)
+  const simpanJadual = useCallback((j: Jadual) => {
+    ubahKongsi(K.jadual, j);
+    if (k.status !== "sedia") return;
+    k.data.umumkan?.({
+      id: "auto_ppk_jadual", tag: "Analisis PPK", app: "ppk", url: "/ppk", tarikhAkhir: j.tarikhAkhir,
+      dari: `Admin Analisis PPK · ${k.pengguna.nama}`,
+      teks: `Jadual ${j.label} ditetapkan: perancangan latihan PPD dihantar kepada JPN sebelum ${fmtTarikhPanjang(j.tarikhAkhir)}. Tempoh pelaksanaan kursus ${labelTempoh(j.mula, j.tamat)}.`,
+    });
+  }, [ubahKongsi, k]);
 
   // Pegawai yang ditugaskan skop (SISC+) melihat sekolah/panitianya sahaja; Admin dan pegawai tanpa skop melihat daerah
   const skopSaya = !adminPpk && uid ? kongsi.skop[uid] || null : null;
@@ -425,6 +436,7 @@ export function PpkApp() {
                   <button type="button" data-ejen onClick={() => setEjen((v) => !v)} aria-expanded={ejen} className="inline-flex min-h-9 min-w-9 items-center justify-center gap-1.5 rounded-lg bg-[#1E40AF] px-2.5 text-sm font-semibold text-white hover:bg-[#1E3A8A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1E40AF] sm:px-3.5">
                     <Bot className="size-4" aria-hidden /> <span className="sr-only sm:not-sr-only">Tanya Ejen PPK</span>
                   </button>
+                  {adminPpk && !ringkas && <ButangPengumuman app="ppk" />}
                   {adminPpk && (
                     <button type="button" onClick={tukarRingkas} aria-pressed={ringkas} title={ringkas ? "Kembali ke paparan penuh Admin" : "Paparan ringkas (seperti pegawai biasa)"}
                       className={`grid size-9 place-items-center rounded-lg border ${ringkas ? "border-[#1E40AF]/40 bg-blue-50 text-[#1E40AF]" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
@@ -520,7 +532,7 @@ export function PpkApp() {
             {sedia && tab === "utama" && <TabUtama ctx={ctxLatihan} latihan={latihanLihat} sumber={sumberKritikal} buka={bukaLatihan} rancang={rancangDomain} keTab={setTab} />}
             {sedia && tab === "latihan" && <TabLatihan ctx={ctxLatihan} latihan={latihanLihat} simpan={simpanLatihan} buka={bukaLatihan} tanya={tanyaEjen} keRekod={() => setTab("rekod")} />}
             {sedia && tab === "rekod" && <TabRekod ctx={kongsi.disahkan ? { ...ctxLatihan, peraturan: kongsi.disahkan } : ctxLatihan} latihan={latihanLihat} buka={bukaLatihan} semua={adminPpk && !ringkas} />}
-            {sedia && tab === "semak" && adminPpk && <TabSemak jadual={kongsi.jadual} simpanJadual={(j) => ubahKongsi(K.jadual, j)} ctx={ctxLatihan} latihan={kongsi.latihan} simpan={simpanLatihan} buka={bukaLatihan} versi={versiSemasa} audit={(e) => k.auth.logAudit(e)} polLama={kongsi.pol} padamPolLama={() => ubahKongsi(K.pol, {})} />}
+            {sedia && tab === "semak" && adminPpk && <TabSemak jadual={kongsi.jadual} simpanJadual={simpanJadual} ctx={ctxLatihan} latihan={kongsi.latihan} simpan={simpanLatihan} buka={bukaLatihan} versi={versiSemasa} audit={(e) => k.auth.logAudit(e)} polLama={kongsi.pol} padamPolLama={() => ubahKongsi(K.pol, {})} />}
             {sedia && tab === "impak" && hasil && peraturanPaparan && (
               <TabImpak rancangan={rancanganBerkesan} hasil={hasil} versi={versiSemasa} adminPpk={adminPpk} kitaran={kongsi.kitaran} simpanKitaran={(x) => ubahKongsi(K.kitaran, [...baca<Kitaran[]>(K.kitaran, []), x])}
                 snapshot={snapshot} setSnapshot={setSnapshot} kehadiran={kehadiran} setKehadiran={setKehadiran} petiDibuka={!!peti.kunci} keData={() => setTab("data")} samar={samar} tanya={tanyaEjen} />

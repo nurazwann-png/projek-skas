@@ -27,6 +27,7 @@ export const KOLEKSI: Record<string, TakrifKoleksi> = {
   ppd_efasiliti_tiket: { jenis: "senarai", id: ["id"] },
   ppd_peringatan: { jenis: "senarai", id: ["kelasId"] },
   ppd_spm_intervensi: { jenis: "senarai", id: ["id"] },
+  ppd_spm_tetapan: { jenis: "nilai" }, // Analitik SPM: peperiksaan semasa dan tarikh pengisian markah (Admin SPM)
   ppd_skas_maklumbalas_ai: { jenis: "senarai", id: ["t", "olehId"] },
   ppd_skas_sekolah: { jenis: "peta" }, // Pencapaian Sekolah 5.4.2, ikut kod sekolah
   ppd_skas_panduan: { jenis: "senarai", id: ["id"] }, // Panduan SKPM yang dimuat naik (peraturan + rujukan)
@@ -41,6 +42,7 @@ export const KOLEKSI: Record<string, TakrifKoleksi> = {
   ppd_ppk_sejarah: { jenis: "nilai" }, // POL tahun lepas format JPN (peringkat kursus; tanpa nama PIC)
   ppd_ppk_latihan: { jenis: "peta" }, // Latihan Saya: satu latihan setiap baris (pemilik menulis sendiri; Admin PPK meluluskan)
   ppd_ppk_jadual: { jenis: "nilai" }, // jadual kitaran: tarikh akhir JPN dan tempoh pelaksanaan (Admin PPK)
+  ppd_pbppp_tetapan: { jenis: "nilai" }, // MyKeberhasilan PBPPP: takwim PPD dan hebahan fasa (Admin PBPPP; tiada data PYD)
   ppd_ppk_kitaran: { jenis: "senarai", id: ["id"] }, // agregat daerah setiap kitaran TNA (tiada data individu) // profil sekolah ikut kod: alamat, hubungan, gred, bilangan
 };
 // Kunci berawalan (satu nilai bagi setiap akhiran)
@@ -369,6 +371,8 @@ export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> 
         const sebab = semakTiket(aktor, new Map(r.rows.map((x) => [x.id, x.nilai])), set, del);
         if (sebab) { ditolak.push({ k: op.k, sebab }); continue; }
       }
+      if (koleksi === "ppd_spm_tetapan" && !superadmin && !aktor.roles.includes("admin_spm")) { ditolak.push({ k: op.k, sebab: "Hanya Admin SPM boleh menetapkan peperiksaan semasa." }); continue; }
+      if (koleksi === "ppd_pbppp_tetapan" && !superadmin && !aktor.roles.includes("admin_pbppp")) { ditolak.push({ k: op.k, sebab: "Hanya Admin PBPPP boleh mengubah takwim dan hebahan PBPPP." }); continue; }
       const adminSkas = superadmin || aktor.roles.includes("admin_skas");
       if ((koleksi === "ppd_skas_panduan" || koleksi === "ppd_skas_tetapan") && !adminSkas) { ditolak.push({ k: op.k, sebab: "Hanya Admin SK@S boleh mengurus panduan dan tahun penilaian." }); continue; }
       // Rekod guru: setiap guru hanya menulis rekod sendiri (kunci = id pengguna)
@@ -412,6 +416,10 @@ export async function tulis(aktor: PenggunaStor, ops: Op[]): Promise<Ditolak[]> 
           const baru = v as PenggunaStor;
           if ((baru.roles || []).includes("sekolah_spm") && !(lama.get(id)?.roles || []).includes("sekolah_spm") && !bolehSpm(baru.kodSekolah)) {
             ditolak.push({ k: op.k, id, sebab: "Analitik SPM hanya untuk sekolah menengah (SMK)." }); gagal = true; continue;
+          }
+          // Admin PBPPP: pegawai di pejabat PPD sahaja (aplikasi PBPPP bukan untuk pengguna sekolah)
+          if ((baru.roles || []).includes("admin_pbppp") && !(lama.get(id)?.roles || []).includes("admin_pbppp") && orgKod.get(baru.kodSekolah)?.jenis !== "Pejabat") {
+            ditolak.push({ k: op.k, id, sebab: "Admin PBPPP hanya untuk pegawai PPD." }); gagal = true; continue;
           }
           const sebab = semakPengguna(aktor, lama.get(id), baru);
           if (sebab) { ditolak.push({ k: op.k, id, sebab }); gagal = true; }
@@ -520,6 +528,47 @@ export async function padamGambar(latihan: string, id?: string) {
 /* ── Agihan PPS SK@S (nama dan jawatan guru sekolah) ─────────────────────
    Koleksi "skas_pps" TIDAK tersenarai dalam KOLEKSI, jadi tidak dimuat turun bersama data kongsi.
    Hanya /api/skas/pps membacanya: Pentadbir SK@S sekolah itu (baca/tulis), atau Admin SK@S/Superadmin (baca sahaja). id = kod sekolah. */
+// PBPPP: penetapan PP1/PP2 ikut id PYD (pegawai PPD), dan rekod pemimpin sekolah (Pengetua/Guru Besar, Penolong Kanan)
+// yang PP-nya dilantik dalam kalangan pegawai PPD. Tidak disegerakkan ke semua pelayar (hanya melalui /api/pbppp).
+// Setiap PP ialah id pengguna portal (pegawai PPD) ATAU nama yang ditaip (pegawai di luar PPD, contohnya JPN).
+const K_PBPPP_PP = "pbppp_pp";
+const K_PBPPP_PEMIMPIN = "pbppp_pemimpin";
+const K_PBPPP_PEGAWAI = "pbppp_pegawai";
+export interface PenetapanPp {
+  pp1?: string; pp2?: string; pp1Nama?: string; pp2Nama?: string;
+  /** Jawatan dan gred PP yang ditaip (luar PPD); PP pegawai PPD guna rekod pbppp_pegawai. */
+  pp1Jawatan?: string; pp1Gred?: string; pp2Jawatan?: string; pp2Gred?: string;
+  oleh: string; t: number;
+}
+/** Jawatan dan gred pegawai PPD (untuk penentuan PP), diisi oleh Admin PBPPP. */
+export interface InfoPegawaiPbppp { jawatan?: string; gred?: string; oleh: string; t: number }
+export interface PemimpinSekolah extends PenetapanPp { id: string; kodSekolah: string; jawatan: string; nama: string; gred?: string; pydId?: string /* pengguna portal jika diambil daripada sistem */ }
+async function semuaDalam<T>(koleksi: string): Promise<Record<string, T>> {
+  const p = await db();
+  const r = await p.query<{ id: string; nilai: T }>(`SELECT id, nilai FROM stor_item WHERE koleksi = $1`, [koleksi]);
+  return Object.fromEntries(r.rows.map((x) => [x.id, x.nilai]));
+}
+async function simpanDalam(koleksi: string, id: string, v: { oleh: string } | null) {
+  const p = await db();
+  if (v) await upsert(p, koleksi, id, v, v.oleh);
+  else await p.query(`DELETE FROM stor_item WHERE koleksi = $1 AND id = $2`, [koleksi, id]);
+}
+export const semuaPenetapanPp = () => semuaDalam<PenetapanPp>(K_PBPPP_PP);
+export async function bacaPenetapanPp(id: string): Promise<PenetapanPp | undefined> {
+  const p = await db();
+  const r = await p.query<{ nilai: PenetapanPp }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_PBPPP_PP, id]);
+  return r.rows[0]?.nilai;
+}
+export const simpanPenetapanPp = (id: string, v: PenetapanPp | null) => simpanDalam(K_PBPPP_PP, id, v);
+export const semuaPemimpinSekolah = () => semuaDalam<PemimpinSekolah>(K_PBPPP_PEMIMPIN);
+export const simpanPemimpinSekolah = (id: string, v: PemimpinSekolah | null) => simpanDalam(K_PBPPP_PEMIMPIN, id, v);
+export const semuaInfoPegawai = () => semuaDalam<InfoPegawaiPbppp>(K_PBPPP_PEGAWAI);
+export const simpanInfoPegawai = (id: string, v: InfoPegawaiPbppp | null) => simpanDalam(K_PBPPP_PEGAWAI, id, v);
+export async function simpanTetapanPbppp(v: unknown, oleh: string) {
+  const p = await db();
+  await upsert(p, "ppd_pbppp_tetapan", "_", v, oleh);
+}
+
 const K_PPS = "skas_pps";
 export async function simpanPps(kod: string, v: unknown, oleh: string) {
   const p = await db();
@@ -538,4 +587,37 @@ export async function semuaPps<T>(): Promise<Record<string, T>> {
 export async function padamPps(kod: string) {
   const p = await db();
   await p.query(`DELETE FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_PPS, kod]);
+}
+
+/* ── Pengumuman automatik di dashboard portal (ppd_pengumuman) ──
+   Tindakan Admin dalam aplikasi (hebahan, takwim, pelantikan PP) diumumkan di kad Pengumuman supaya semua
+   pengguna nampak. Satu rekod bagi setiap sumber (id tetap): kemas kini menggantikan rekod lama dan naik ke atas. */
+export interface PengumumanStor {
+  id: string; hari: string; bulan: string; tag: string; teks: string; tarikhAkhir: string;
+  mula?: string; app?: string; url?: string; dari?: string; auto?: boolean; t?: number;
+}
+const BULAN_MS = ["Jan", "Feb", "Mac", "Apr", "Mei", "Jun", "Jul", "Ogo", "Sep", "Okt", "Nov", "Dis"];
+const tarikhMy = (d = new Date()) => new Date(d.getTime() + 8 * 3600_000); // waktu Malaysia (UTC+8)
+export const hariIniMy = () => tarikhMy().toISOString().slice(0, 10);
+export function tambahHariMy(n: number) { return tarikhMy(new Date(Date.now() + n * 86400_000)).toISOString().slice(0, 10); }
+
+export async function umumkan(v: Omit<PengumumanStor, "hari" | "bulan" | "auto" | "t"> & { tarikh?: string }, oleh: string) {
+  const d = v.tarikh ? new Date(`${v.tarikh}T00:00:00Z`) : tarikhMy();
+  const { tarikh: _t, ...isi } = v;
+  void _t;
+  const item: PengumumanStor = { ...isi, hari: String(d.getUTCDate()), bulan: BULAN_MS[d.getUTCMonth()], auto: true, t: Date.now() };
+  const p = await db();
+  await p.transaksi(async (q) => {
+    await upsert(q, "ppd_pengumuman", item.id, item, oleh);
+    const t = await q.query<{ nilai: string[] }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = 'ppd_pengumuman'`, [TERTIB]);
+    await upsert(q, TERTIB, "ppd_pengumuman", [item.id, ...(t.rows[0]?.nilai || []).filter((x) => x !== item.id)], oleh);
+  });
+}
+export async function tarikPengumuman(id: string) {
+  const p = await db();
+  await p.transaksi(async (q) => {
+    await q.query(`DELETE FROM stor_item WHERE koleksi = 'ppd_pengumuman' AND id = $1`, [id]);
+    const t = await q.query<{ nilai: string[] }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = 'ppd_pengumuman'`, [TERTIB]);
+    if (t.rows[0]) await upsert(q, TERTIB, "ppd_pengumuman", t.rows[0].nilai.filter((x) => x !== id), null);
+  });
 }

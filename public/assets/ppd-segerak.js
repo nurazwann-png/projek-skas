@@ -19,6 +19,7 @@
     ppd_efasiliti_tiket: { jenis: 'senarai', id: ['id'] },
     ppd_peringatan: { jenis: 'senarai', id: ['kelasId'] },
     ppd_spm_intervensi: { jenis: 'senarai', id: ['id'] },
+    ppd_spm_tetapan: { jenis: 'nilai' }, // Analitik SPM: peperiksaan semasa (Admin SPM)
     ppd_skas_maklumbalas_ai: { jenis: 'senarai', id: ['t', 'olehId'] },
     ppd_skas_sekolah: { jenis: 'peta' },
     ppd_skas_panduan: { jenis: 'senarai', id: ['id'] },
@@ -34,6 +35,7 @@
     ppd_ppk_latihan: { jenis: 'peta' },
     ppd_ppk_jadual: { jenis: 'nilai' },
     ppd_ppk_kitaran: { jenis: 'senarai', id: ['id'] },
+    ppd_pbppp_tetapan: { jenis: 'nilai' }, // MyKeberhasilan PBPPP: takwim PPD dan hebahan fasa
   };
   const AWALAN = ['skas_gps_sejarah:', 'skas_gps_sasaran:'];
   const K_BARIS = 'ppd_segerak_baris', K_SESI = 'ppd_sesi';

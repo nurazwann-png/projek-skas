@@ -9,6 +9,7 @@
     spm:       { label: 'SPM',        url: '/spm' },
     efasiliti: { label: 'e-Fasiliti', url: '/e-fasiliti' },
     ppk:       { label: 'Analisis PPK', url: '/ppk' },
+    pbppp:     { label: 'MyKeberhasilan PBPPP', url: '/pbppp/' }, // pegawai PPD sahaja; Admin PBPPP: takwim, PP1/PP2, hebahan
   };
 
   const ROLES = {
@@ -17,6 +18,7 @@
     admin_spm:         { label: 'Admin SPM',                     level: 'admin',   app: 'spm' },
     admin_efasiliti:   { label: 'Admin e-Fasiliti',              level: 'admin',   app: 'efasiliti' },
     admin_ppk:         { label: 'Admin Analisis PPK',            level: 'admin',   app: 'ppk' },
+    admin_pbppp:       { label: 'Admin PBPPP',                   level: 'admin',   app: 'pbppp' },
     sekolah_skas:      { label: 'Pentadbir Sekolah SK@S',        level: 'sekolah', app: 'skas' },
     sekolah_spm:       { label: 'Pentadbir Sekolah SPM',         level: 'sekolah', app: 'spm' },
     sekolah_efasiliti: { label: 'Pentadbir Sekolah e-Fasiliti',  level: 'sekolah', app: 'efasiliti' },
@@ -80,6 +82,8 @@
       const op = orgByKod(u.kodSekolah);
       return !!op && op.jenis === 'Pejabat';
     }
+    // MyKeberhasilan PBPPP: pegawai di pejabat PPD Dalat sahaja, bukan pengguna sekolah (disemak juga di pelayan)
+    if (u && app === 'pbppp') { const op = orgByKod(u.kodSekolah); return !!op && op.jenis === 'Pejabat'; }
     if (!u || app !== 'spm') return true;
     if ((u.roles || []).some(r => r === 'superadmin' || r.startsWith('admin_'))) return true;
     const o = orgByKod(u.kodSekolah);

@@ -1,0 +1,17 @@
+{
+  "name": "MyKeberhasilan PBPPP",
+  "short_name": "MyPBPPP",
+  "description": "Aplikasi perancangan sasaran, log evidens, OPR bergambar dan Borang Keberhasilan PBPPP KPM.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B1F3A",
+  "theme_color": "#0B1F3A",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

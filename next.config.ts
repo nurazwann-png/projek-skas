@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   // Pemacu pangkalan data dimuat terus oleh Node (tidak dibundel)
   serverExternalPackages: ["pg", "@electric-sql/pglite"],
+  // MyKeberhasilan PBPPP: aplikasi Vite statik dalam public/pbppp (dibina oleh scripts/bina-pbppp.ps1)
+  async rewrites() {
+    return [
+      { source: "/pbppp", destination: "/pbppp/index.html" },
+      { source: "/pbppp/", destination: "/pbppp/index.html" },
+    ];
+  },
   experimental: {
     // Semak Pencapaian: sijil PDF/gambar sehingga 10MB dihantar sebagai base64 (~13.4MB)
     proxyClientMaxBodySize: "16mb",

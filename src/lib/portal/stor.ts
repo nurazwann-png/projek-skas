@@ -69,6 +69,7 @@ export interface Amaran {
 export interface Peperiksaan {
   key: UjianKey;
   label: string;
+  tahun?: number;
   buka: string;
   tarikhAkhir: string;
 }
@@ -96,13 +97,23 @@ export interface PPDAuthApi {
 export interface PPDDataApi {
   sekolahList(): SekolahInduk[];
   PEPERIKSAAN_SEMASA: Peperiksaan;
-  spm: { kelas(): Kelas[]; marks(): Marks };
+  spm: {
+    kelas(): Kelas[]; marks(): Marks;
+    /** Tetapan Admin SPM: peperiksaan semasa (ppd_spm_tetapan, disegerakkan). */
+    tetapan?(): { peperiksaan?: { key: UjianKey; tahun: number; buka: string; tarikhAkhir: string }; oleh?: string; t?: number };
+    saveTetapan?(t: { peperiksaan: { key: UjianKey; tahun: number; buka: string; tarikhAkhir: string }; oleh?: string; t?: number }): boolean;
+  };
+  /** Tempoh pengisian peperiksaan semasa. */
+  tempohPeperiksaan?(): "belum" | "buka" | "lewat" | "tamat";
+  LEWAT_HARI?: number;
   peringatan: {
     hantar(kelasId: string, dari: { id: string; nama: string }): Peringatan;
     untukKelas(kelasId: string): Peringatan | null;
   };
   amaranSPM(): Amaran[];
   hari(a: string | number, b?: Date): number;
+  /** Pengumuman di kad Pengumuman dashboard portal (satu rekod bagi setiap id; Admin PPD sahaja diterima pelayan). */
+  umumkan?(n: { id: string; tag: string; teks: string; tarikhAkhir?: string; app?: string; url?: string; dari?: string; auto?: boolean }): boolean;
 }
 
 declare global {

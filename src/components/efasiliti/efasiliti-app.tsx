@@ -3,6 +3,7 @@
 // e-Fasiliti — aduan & pemantauan fasiliti sekolah (React + komponen gaya Tremor).
 // Dipindahkan daripada public/e-fasiliti.html; stor (localStorage melalui assets/ppd-data.js) kekal dikongsi dengan aplikasi HTML.
 import { CheckCircle2, CircleAlert, School, Wrench } from "lucide-react";
+import { ButangPengumuman } from "@/components/ui/butang-pengumuman";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { TabNavigation } from "@/components/tremor/ui";
@@ -212,6 +213,7 @@ export function EfasilitiApp() {
                 ) : (
                   <span className="flex min-w-0 items-center gap-1.5 text-gray-700"><School className="size-4 shrink-0 text-[#13406e]" aria-hidden /><span className="truncate font-medium">{sekolahSaya}</span></span>
                 )}
+                {admin && <ButangPengumuman app="efasiliti" className="shrink-0" />}
               </div>
             )}
           </div>

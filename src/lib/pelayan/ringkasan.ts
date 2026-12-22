@@ -2,8 +2,18 @@
 // dan laporan. Semua angka dikira daripada stor sebenar dalam PostgreSQL.
 import { bacaSemua, type PenggunaStor } from "./stor";
 
-// Mesti sepadan dengan PEPERIKSAAN_SEMASA dalam public/assets/ppd-data.js
-export const PEPERIKSAAN = { key: "percubaan" as const, label: "Percubaan SPM 2026", buka: "2026-10-28", tarikhAkhir: "2026-11-13" };
+// Peperiksaan semasa: ditetapkan oleh Admin SPM (ppd_spm_tetapan). Mesti sepadan dengan peperiksaanSemasa() dalam public/assets/ppd-data.js
+type KunciUjian = "ar1" | "ar2" | "percubaan";
+export interface Peperiksaan { key: KunciUjian; label: string; buka: string; tarikhAkhir: string }
+export const PEPERIKSAAN: Peperiksaan = { key: "percubaan", label: "Percubaan SPM 2026", buka: "2026-10-28", tarikhAkhir: "2026-11-13" };
+const LABEL_UJIAN: Record<KunciUjian, string> = { ar1: "AR1", ar2: "AR2", percubaan: "Percubaan SPM" };
+const TARIKH = /^\d{4}-\d{2}-\d{2}$/;
+export function peperiksaanDari(tetapan: unknown): Peperiksaan {
+  const p = (tetapan as { peperiksaan?: { key?: string; tahun?: number; buka?: string; tarikhAkhir?: string } } | undefined)?.peperiksaan;
+  if (!p || !(p.key && p.key in LABEL_UJIAN) || !TARIKH.test(p.buka || "") || !TARIKH.test(p.tarikhAkhir || "")) return PEPERIKSAAN;
+  const key = p.key as KunciUjian, tahun = Number(p.tahun) || Number(p.tarikhAkhir!.slice(0, 4));
+  return { key, label: `${LABEL_UJIAN[key]} ${tahun}`, buka: p.buka!, tarikhAkhir: p.tarikhAkhir! };
+}
 
 type Markah = { ar1?: number | null; ar2?: number | null; percubaan?: number | null; sasaran?: number };
 type Pelajar = { id: string; muridId?: string; nama: string };
@@ -41,6 +51,7 @@ export interface Data {
   marks: Record<string, Markah>;
   tiket: Tiket[];
   rekod: Record<string, Rekod[]>;
+  peperiksaan: Peperiksaan;
 }
 
 // Skop data ditentukan SETIAP aplikasi mengikut peranan aktif pengguna dan peranannya dalam aplikasi itu:
@@ -94,26 +105,26 @@ export async function muatData(aktor: PenggunaStor, tahapDiminta?: unknown): Pro
   const marks = Object.fromEntries(Object.entries(semuaMarks).filter(([id]) => idMurid.has(id)));
   // Senarai pengguna hanya yang relevan (untuk nama guru dalam rekod SK@S)
   const uidRekod = new Set(Object.keys(rekod));
-  return { aktor, tahap, skop, pengguna: pengguna.filter((u) => uidRekod.has(u.id) || u.id === aktor.id), kelas, marks, tiket, rekod };
+  return { aktor, tahap, skop, pengguna: pengguna.filter((u) => uidRekod.has(u.id) || u.id === aktor.id), kelas, marks, tiket, rekod, peperiksaan: peperiksaanDari(s.ppd_spm_tetapan) };
 }
 
-const belumIsi = (k: Kelas, marks: Record<string, Markah>) => (k.pelajar || []).filter((p) => !marks[p.id] || marks[p.id][PEPERIKSAAN.key] === undefined).length;
+const belumIsi = (k: Kelas, marks: Record<string, Markah>, key: KunciUjian) => (k.pelajar || []).filter((p) => !marks[p.id] || marks[p.id][key] === undefined).length;
 
 export function statusPengisian(d: Data, sekolah?: string) {
   const ks = d.kelas.filter((k) => !sekolah || k.sekolah.toUpperCase().includes(sekolah.toUpperCase()));
   const ikut = new Map<string, { jumlah: number; belum: number; kelas: number; kelasBelum: number }>();
   const belumLengkap = [];
   for (const k of ks) {
-    const b = belumIsi(k, d.marks), n = (k.pelajar || []).length;
+    const b = belumIsi(k, d.marks, d.peperiksaan.key), n = (k.pelajar || []).length;
     const s = ikut.get(k.sekolah) || { jumlah: 0, belum: 0, kelas: 0, kelasBelum: 0 };
     s.jumlah += n; s.belum += b; s.kelas++; if (b) s.kelasBelum++;
     ikut.set(k.sekolah, s);
     if (b) belumLengkap.push({ kelasId: k.id, sekolah: k.sekolah, subjek: k.subjek, kelas: `${k.tingkatan} ${k.kelas}`, guru: k.guru, belumDiisi: b, jumlahMurid: n });
   }
   return {
-    peperiksaan: PEPERIKSAAN.label,
-    tarikhAkhir: PEPERIKSAAN.tarikhAkhir,
-    bakiHari: -hariSejak(PEPERIKSAAN.tarikhAkhir),
+    peperiksaan: d.peperiksaan.label,
+    tarikhAkhir: d.peperiksaan.tarikhAkhir,
+    bakiHari: -hariSejak(d.peperiksaan.tarikhAkhir),
     sekolah: [...ikut].map(([nama, s]) => ({ sekolah: nama, peratusDiisi: s.jumlah ? Math.round(((s.jumlah - s.belum) / s.jumlah) * 100) : 0, kelasBelumLengkap: s.kelasBelum, jumlahKelas: s.kelas })),
     kelasBelumLengkap: belumLengkap.sort((a, b) => b.belumDiisi - a.belumDiisi).slice(0, 60),
   };
@@ -192,5 +203,5 @@ export function kelasBolehDiingatkan(d: Data, ids: string[]) {
   const boleh = d.skop.spm.jenis === "daerah" || d.skop.spm.jenis === "sekolah";
   if (!boleh) return [];
   const set = new Set(ids);
-  return d.kelas.filter((k) => set.has(k.id) && belumIsi(k, d.marks) > 0).map((k) => ({ kelasId: k.id, label: `${k.subjek} · ${k.tingkatan} ${k.kelas} · ${k.sekolah} (${k.guru})`, belumDiisi: belumIsi(k, d.marks) }));
+  return d.kelas.filter((k) => set.has(k.id) && belumIsi(k, d.marks, d.peperiksaan.key) > 0).map((k) => ({ kelasId: k.id, label: `${k.subjek} · ${k.tingkatan} ${k.kelas} · ${k.sekolah} (${k.guru})`, belumDiisi: belumIsi(k, d.marks, d.peperiksaan.key) }));
 }

@@ -17,6 +17,7 @@
 <script>PPDAuth.guard();</script>
 <script src="assets/ppd-data.js"></script>
 <script src="assets/ppd-ui.js"></script>
+<script src="assets/ppd-profil.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.min.css">
@@ -190,6 +191,7 @@ img { max-width: 100%; }
 .fokus-d { font-size: 12.5px; color: #c3d0df; margin-top: 2px; }
 .fokus-due { display: inline-block; margin-top: 8px; font-size: 11.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: #0b2a4a; background: #e5c066; }
 .fokus-due.merah { background: #ffd5cf; color: #8a1c12; }
+.fokus-row .n { display: block; font-size: 11px; color: #9fb4cc; font-weight: 500; margin-top: 1px; }
 .fokus-rows { display: grid; gap: 6px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.14); }
 .fokus-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; text-decoration: none; color: #fff; font-size: 13px; transition: background .15s; }
 .fokus-row:hover, .fokus-utama:hover .fokus-t { background: rgba(255,255,255,.1); }
@@ -277,6 +279,7 @@ img { max-width: 100%; }
 .app-card:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 #skpm-card      { --c: #0f9e94; }
 #ppk-card       { --c: #6941c6; }
+#pbppp-card     { --c: #0e7c4f; }
 #efasiliti-card { --c: #1d6fa5; }
 #spm-card       { --c: #b7791f; }
 #skpm-card::before { background: linear-gradient(90deg, #00c2b8, #f2d64b); }
@@ -352,6 +355,11 @@ img { max-width: 100%; }
 .notice[data-tag="SK@S"] { --n: #0b7f77; }
 .notice[data-tag="e-Fasiliti"] { --n: #1d6fa5; }
 .notice[data-tag="Peringatan"] { --n: #b42318; }
+.notice[data-tag="PBPPP"] { --n: #6941c6; }
+.notice[data-tag="Analisis PPK"] { --n: #1e40af; }
+a.notice { text-decoration: none; color: inherit; }
+.notice-dari { font-size: 11.5px; color: var(--t3); margin-top: 4px; }
+.notice-auto { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 700; color: var(--t3); letter-spacing: .03em; }
 .notice[data-tag="Makluman"], .notice[data-tag="Am"] { --n: #475467; }
 .notice-date { flex-shrink: 0; width: 52px; text-align: center; border-radius: 12px; overflow: hidden; align-self: start; background: var(--surface); box-shadow: 0 0 0 1px var(--border), 0 4px 10px rgba(16,24,40,.06); }
 .notice-date span { display: block; font-size: 10px; font-weight: 700; text-transform: uppercase; background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff; padding: 3px 0; letter-spacing: .08em; }
@@ -463,6 +471,7 @@ img { max-width: 100%; }
 .pmenu-roles { padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); }
 .pmenu-roles .lbl { width: 100%; font-size: 11px; font-weight: 700; color: var(--t3); text-transform: uppercase; letter-spacing: .05em; }
 .rchip { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; color: var(--lv); background: color-mix(in srgb, var(--lv) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--lv) 28%, transparent); }
+.pmenu .mi-perlu { margin-left: auto; padding: 1px 8px; border-radius: 99px; background: #fef0c7; color: #93370d; font-size: 10.5px; font-weight: 700; }
 .pmenu button.mi { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 16px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--t1); cursor: pointer; text-align: left; }
 .pmenu button.mi:hover { background: var(--surface-2); }
 .pmenu button.mi svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -634,7 +643,7 @@ img { max-width: 100%; }
     <div class="hero-l">
       <span class="hero-chip"><i></i><span id="hero-tarikh">Portal Pengurusan Digital</span></span>
       <h1><span class="greet" id="greet">Selamat datang,</span><span class="nama" id="greet-nama">PPD Dalat</span></h1>
-      <p><b>Portal Pengurusan Digital PPD Dalat.</b> Satu pintu masuk untuk pemantauan kualiti sekolah, analitik peperiksaan dan pengurusan fasiliti daerah.</p>
+      <p><b>Portal Pengurusan Digital PPD Dalat.</b> Satu pintu masuk untuk pemantauan kualiti sekolah, analitik peperiksaan, pengurusan fasiliti, analisis latihan guru dan PBPPP daerah.</p>
       <div class="user-banner" id="user-banner"></div>
     </div>
     <div class="fokus" id="fokus" aria-label="Fokus semasa"></div>
@@ -660,7 +669,7 @@ img { max-width: 100%; }
     <section id="aplikasi">
       <div class="sec-head" data-muncul>
         <h2 class="sec-title"><span class="sec-eyebrow">Ruang kerja</span>Aplikasi Sistem</h2>
-        <span class="sec-meta">Tiga sistem, satu log masuk</span>
+        <span class="sec-meta">Satu log masuk untuk semua sistem</span>
       </div>
       <div class="app-grid" data-muncul-anak="110">
 
@@ -706,6 +715,22 @@ img { max-width: 100%; }
           </div>
           <div class="app-desc">Analisis keperluan latihan guru daripada 7 set data PPD mengikut peraturan JPN, dengan pengiraan di pelayar dan Pelan Operasi Latihan.</div>
           <div id="ppk-role-strip"></div>
+          <div class="app-footer">
+            <span class="app-badge">Aktif</span>
+            <span class="app-open">Buka <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
+          </div>
+        </div>
+
+        <div class="app-card" id="pbppp-card" tabindex="0" role="link">
+          <div class="app-head">
+            <div class="app-icon"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+            <div>
+              <div class="app-name">MyKeberhasilan</div>
+              <div class="app-full-name">PBPPP · Borang Keberhasilan</div>
+            </div>
+          </div>
+          <div class="app-desc">Rancang sasaran keberhasilan, rekod aktiviti dan evidens, jana OPR serta Borang Keberhasilan PBPPP mengikut format KPM.</div>
+          <div id="pbppp-role-strip"></div>
           <div class="app-footer">
             <span class="app-badge">Aktif</span>
             <span class="app-open">Buka <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span>
@@ -793,6 +818,7 @@ img { max-width: 100%; }
         <li data-app="spm"><a href="/spm">Analitik SPM</a></li>
         <li data-app="efasiliti"><a href="/e-fasiliti">e-Fasiliti</a></li>
         <li data-app="ppk"><a href="/ppk">Analisis PPK</a></li>
+        <li data-app="pbppp"><a href="/pbppp/">MyKeberhasilan PBPPP</a></li>
       </ul>
     </div>
     <div>
@@ -892,6 +918,8 @@ img { max-width: 100%; }
             <option value="SPM">SPM</option>
             <option value="SK@S">SK@S</option>
             <option value="e-Fasiliti">e-Fasiliti</option>
+            <option value="Analisis PPK">Analisis PPK</option>
+            <option value="PBPPP">PBPPP</option>
             <option value="Peringatan">Peringatan</option>
             <option value="Am">Am</option>
           </select>
@@ -952,14 +980,24 @@ function isAktif(n) {
   const today = new Date(); today.setHours(0,0,0,0);
   return new Date(n.tarikhAkhir) >= today;
 }
+// Pengumuman automatik daripada aplikasi (app) hanya untuk pengguna yang boleh membuka aplikasi itu;
+// hebahan yang belum bermula (mula) disembunyikan sehingga tarikh mula
+function untukSaya(n) {
+  const u = getUser();
+  if (n.app && !(u && bolehApp(n.app, u))) return false;
+  if (n.mula) { const kini = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuching' }); if (n.mula > kini) return false; }
+  return true;
+}
 function noticeHtml(n) {
-  return `<div class="notice" data-tag="${escHtml(n.tag)}">
+  const pautan = n.url && (!n.app || bolehApp(n.app, getUser()));
+  const tag = pautan ? 'a' : 'div';
+  return `<${tag} class="notice" data-tag="${escHtml(n.tag)}"${pautan ? ` href="${escHtml(n.url)}"` : ''}>
     <div class="notice-date"><span>${escHtml(n.bulan)}</span><b>${escHtml(n.hari)}</b></div>
-    <div><div class="notice-tag">${escHtml(n.tag)}</div><div class="notice-t">${escHtml(n.teks)}</div></div>
-  </div>`;
+    <div style="min-width:0"><div class="notice-tag">${escHtml(n.tag)}</div>${n.auto ? '<span class="notice-auto">AUTOMATIK</span>' : ''}<div class="notice-t">${escHtml(n.teks)}</div>${n.dari ? `<div class="notice-dari">Daripada ${escHtml(n.dari)}</div>` : ''}</div>
+  </${tag}>`;
 }
 function renderPengumuman() {
-  const list = loadPengumuman();
+  const list = loadPengumuman().filter(untukSaya);
   const el = document.getElementById('notice-list');
   if (!el) return;
   const aktif = list.filter(isAktif);
@@ -1033,7 +1071,7 @@ function renderModalNoticeList() {
           <span style="font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;${aktif?'background:#e7f6ee;color:#067647':'background:#f3f4f6;color:#6b7280'}">${aktif?'Aktif':'Tamat'}</span>
         </div>
         <div style="font-size:12px;color:var(--t1);line-height:1.4">${escHtml(n.teks)}</div>
-        <div style="font-size:10px;color:var(--t3);margin-top:3px">${tamatLabel}</div>
+        <div style="font-size:10px;color:var(--t3);margin-top:3px">${tamatLabel}${n.dari ? ` · ${escHtml(n.dari)}` : ''}${n.auto ? ' · automatik' : ''}</div>
       </div>
       <button onclick="padamPengumuman('${escHtml(n.id)}')"
         style="flex-shrink:0;background:var(--danger-l,#fdecea);border:none;color:var(--danger,#b42318);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:11px;font-weight:700">
@@ -1054,7 +1092,8 @@ function tambahPengumuman() {
     hari: String(d.getDate()),
     bulan: BULAN_MS[d.getMonth()],
     tag, teks,
-    tarikhAkhir: tamatVal || ''
+    tarikhAkhir: tamatVal || '',
+    dari: `${activeLevel() === 'superadmin' ? 'Superadmin' : 'Admin PPD'} · ${getUser()?.nama || ''}`
   };
   const list = [newItem, ...loadPengumuman()];
   savePengumuman(list);
@@ -1075,6 +1114,7 @@ const APP_CARDS = [
   ['spm-card',       'spm',       'spm-role-strip'],
   ['efasiliti-card', 'efasiliti', 'efasiliti-role-strip'],
   ['ppk-card',       'ppk',       'ppk-role-strip'],
+  ['pbppp-card',     'pbppp',     'pbppp-role-strip'],
 ];
 const ICON_USERS = '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
 
@@ -1088,6 +1128,8 @@ function activeLevel() { const s = A.session(); return s ? s.level : 'pengguna';
 
 function roleView(u, lv, app) {
   const role = A.appRoleFor(u, lv, app);
+  // PBPPP (pegawai PPD sahaja): Admin PBPPP mengurus takwim, PP1/PP2 dan hebahan; pengguna lain ialah PYD
+  if (app === 'pbppp' && role !== 'ppd_admin') return { label: 'Pegawai Yang Dinilai (PYD)', color: A.LEVELS.pengguna.color };
   const appLbl = A.APPS[app].label;
   if (role === 'ppd_admin')    return { label: lv === 'superadmin' ? 'Superadmin' : 'Admin ' + appLbl, color: A.LEVELS[lv].color };
   if (role === 'school_admin') return { label: 'Pentadbir Sekolah ' + appLbl, color: A.LEVELS.sekolah.color };
@@ -1177,6 +1219,7 @@ const KPI_IC = {
   award: '<circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/>',
   wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
   chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  semak: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
 };
 // Nombor bulat (bukan tahun) dikira naik daripada 0 apabila kad dipaparkan
 const kpiHTML = (ic, warna, num, lbl) => `<div class="kpi" style="--k:${warna}"><div class="kpi-ic"><svg viewBox="0 0 24 24">${KPI_IC[ic]}</svg></div><div><div class="kpi-num"${typeof num === 'number' && num > 0 && num < 1900 ? ` data-kira="${num}"` : ''}>${num}</div><div class="kpi-lbl">${lbl}</div></div></div>`;
@@ -1209,35 +1252,95 @@ function skopData(u, lv) {
   }
   return { label: 'seluruh daerah', kelas: D.spm.kelas(), tiket: D.efasiliti.tiket(), rekod: Object.values(D.skas.all()).flat(), lblRekod: 'Rekod pencapaian guru SK@S', lblTiket: 'Aduan fasiliti aktif' };
 }
+/* Pegawai PPD (pejabat) sebagai pengguna biasa: Fokus Semasa ialah PBPPP dan latihan PPK, bukan kelas SPM */
+const FASA_PBPPP = [
+  { id: 'FASA_1_PENETAPAN', label: 'Fasa 1: Penetapan Sasaran', julat: 'Januari – Mac', hingga: 3, tindakan: 'Tetapkan sekurang-kurangnya 5 Sasaran Keberhasilan bersama PP1/PP2' },
+  { id: 'FASA_2_PENILAIAN_1', label: 'Fasa 2: Penilaian Pertama', julat: 'April – Jun', hingga: 6, tindakan: 'Rekod evidens dan penilaian pertama' },
+  { id: 'FASA_3_SEMAKAN', label: 'Fasa 3: Semakan Sasaran', julat: 'Julai – Ogos', hingga: 8, tindakan: 'Semak dan pinda sasaran jika perlu' },
+  { id: 'FASA_4_PENILAIAN_AKHIR', label: 'Fasa 4: Penilaian Akhir', julat: 'September – Disember', hingga: 12, tindakan: 'Lengkapkan evidens dan penilaian akhir' },
+];
+const pegawaiPejabat = u => !!u && (A.orgByKod(u.kodSekolah) || {}).jenis === 'Pejabat';
+function bacaLS(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } }
+function cincinHtml(nisbah, teks, label) {
+  const L = 2 * Math.PI * 34;
+  return `<span class="cincin" role="img" aria-label="${A.esc(label)}">
+    <svg viewBox="0 0 84 84"><circle class="trek" cx="42" cy="42" r="34"/><circle class="isi" cx="42" cy="42" r="34" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${L.toFixed(1)}" data-akhir="${(L * (1 - Math.max(0, Math.min(1, nisbah)))).toFixed(1)}"/></svg>
+    <b>${A.esc(teks)}</b>
+  </span>`;
+}
+const GO = '<svg class="go" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
+function fokusPegawai(u) {
+  const rows = [], bln = new Date().getMonth() + 1, tahun = new Date().getFullYear();
+  let utama = '';
+  if (bolehApp('pbppp', u)) {
+    const n = FASA_PBPPP.findIndex(f => bln <= f.hingga), f = FASA_PBPPP[n];
+    const tk = ((bacaLS('ppd_pbppp_tetapan') || {}).takwim || {})[String(tahun)] || {};
+    const heb = ((bacaLS('ppd_pbppp_tetapan') || {}).hebahan || []).filter(h => h && h.tamat && h.tamat >= new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kuching' })).sort((a, b) => a.tamat.localeCompare(b.tamat))[0];
+    const baki = heb ? -PPDData.hari(heb.tamat) : null;
+    utama = `<a class="fokus-utama" href="${A.APPS.pbppp.url}">
+      ${cincinHtml((n + 1) / 4, `F${n + 1}`, `PBPPP ${f.label}, fasa ${n + 1} daripada 4`)}
+      <span style="min-width:0">
+        <span class="fokus-t" style="display:block">PBPPP ${tahun}: ${A.esc(f.label.replace(/^Fasa \d: /, ''))}</span>
+        <span class="fokus-d" style="display:block">${A.esc(f.tindakan)} · ${A.esc(tk[f.id] || f.julat)}</span>
+        ${heb ? `<span class="fokus-due${baki <= 3 ? ' merah' : ''}">${A.esc(heb.tajuk)} · ${bakiTeks(baki)}</span>` : ''}
+      </span>
+    </a>`;
+    const seliaan = bacaLS(`ppd_pbppp_seliaan:${u.id}`);
+    const pp = r => (Array.isArray(seliaan) ? seliaan : []).filter(p => p && p.peranan === r).length;
+    const bil = Array.isArray(seliaan) ? seliaan.length : 0;
+    rows.push(`<a class="fokus-row" href="/pbppp/#seliaan"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.users}</svg></span><span class="l">PYD seliaan saya<span class="n">${bil ? ['PP1', 'PP2'].filter(pp).map(x => `${x}: ${pp(x)}`).join(' · ') : 'Belum dilantik sebagai PP'}</span></span><b>${bil}</b>${GO}</a>`);
+  }
+  if (bolehApp('ppk', u)) {
+    const semua = Object.values(bacaLS('ppd_ppk_latihan') || {}).filter(l => l && l.pemilik === u.id);
+    const perlu = semua.filter(l => l.aliran === 'draf' || l.aliran === 'dipulangkan');
+    const pulang = perlu.filter(l => l.aliran === 'dipulangkan').length;
+    const jd = bacaLS('ppd_ppk_jadual');
+    const akhir = jd && jd.tarikhAkhir && -PPDData.hari(jd.tarikhAkhir) >= 0 ? ` · hantar sebelum ${new Date(jd.tarikhAkhir).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' })}` : '';
+    const nota = perlu.length ? `${perlu.length} belum dihantar${pulang ? ` (${pulang} dipulangkan)` : ''}${akhir}` : semua.length ? `Semua telah dihantar${akhir}` : `Belum ada latihan direkod${akhir}`;
+    rows.push(`<a class="fokus-row" href="${A.APPS.ppk.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.book}</svg></span><span class="l">Latihan PPK saya<span class="n">${nota}</span></span><b>${semua.length}</b>${GO}</a>`);
+  }
+  if (bolehApp('efasiliti', u)) {
+    const aduan = PPDData.efasiliti.tiket().filter(t => t.pelaporId === u.id && PPDData.efasiliti.aktif(t)).length;
+    rows.push(`<a class="fokus-row" href="${A.APPS.efasiliti.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.wrench}</svg></span><span class="l">Aduan aktif saya</span><b>${aduan}</b>${GO}</a>`);
+  }
+  return `<div class="fokus-h"><span>Fokus semasa</span><span>tugasan saya</span></div>${utama}<div class="fokus-rows"${utama ? '' : ' style="margin-top:14px;padding-top:0;border-top:0"'}>${rows.join('')}</div>`;
+}
+
 function renderFokus(u, lv) {
   const el = document.getElementById('fokus');
+  if (lv === 'pengguna' && pegawaiPejabat(u)) {
+    el.innerHTML = fokusPegawai(u);
+  } else {
   const D = PPDData, pe = D.PEPERIKSAAN_SEMASA, s = skopData(u, lv), marks = D.spm.marks();
+  const tempoh = D.tempohPeperiksaan ? D.tempohPeperiksaan() : 'buka';
+  const aktif = tempoh === 'buka' || tempoh === 'lewat';
   const jumlah = s.kelas.reduce((a, k) => a + (k.pelajar || []).length, 0);
   const belum = s.kelas.reduce((a, k) => a + D.spm.belumIsi(k, pe.key, marks), 0);
   const pct = jumlah ? Math.round((jumlah - belum) / jumlah * 100) : null;
   const baki = -D.hari(pe.tarikhAkhir);
   const akhir = new Date(pe.tarikhAkhir).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' });
-  const L = 2 * Math.PI * 34;
   const bilRekod = s.rekod.length;
   const aduan = s.tiket.filter(D.efasiliti.aktif).length;
-  const go = '<svg class="go" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>';
+  // Admin SPM: ingatkan untuk menetapkan peperiksaan seterusnya apabila tiada tempoh pengisian aktif
+  const adminSpm = (lv === 'admin' || lv === 'superadmin') && A.appRoleFor(u, lv, 'spm') === 'ppd_admin';
+  const tiadaTempoh = !aktif && adminSpm && bolehSpm(u)
+    ? `<a class="fokus-row" href="${A.APPS.spm.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.cal}</svg></span><span class="l">Pengisian markah SPM<span class="n">${tempoh === 'belum' ? `${A.esc(pe.label)} dibuka ${new Date(pe.buka).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' })}` : 'Tiada tempoh aktif · tetapkan peperiksaan seterusnya'}</span></span>${GO}</a>` : '';
   el.innerHTML = `
     <div class="fokus-h"><span>Fokus semasa</span><span>${A.esc(s.label)}</span></div>
-    ${!bolehSpm(u) ? '' : `<a class="fokus-utama" href="${A.APPS.spm.url}">
-      <span class="cincin" role="img" aria-label="${pct === null ? 'Tiada kelas' : `Pengisian markah ${pct} peratus`}">
-        <svg viewBox="0 0 84 84"><circle class="trek" cx="42" cy="42" r="34"/><circle class="isi" cx="42" cy="42" r="34" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${L.toFixed(1)}" data-akhir="${(L * (1 - (pct || 0) / 100)).toFixed(1)}"/></svg>
-        <b>${pct === null ? '–' : pct + '%'}</b>
-      </span>
+    ${!bolehSpm(u) || !aktif ? '' : `<a class="fokus-utama" href="${A.APPS.spm.url}">
+      ${cincinHtml((pct || 0) / 100, pct === null ? '–' : pct + '%', pct === null ? 'Tiada kelas' : `Pengisian markah ${pct} peratus`)}
       <span style="min-width:0">
         <span class="fokus-t" style="display:block">Pengisian markah ${A.esc(pe.label)}</span>
         <span class="fokus-d" style="display:block">${pct === null ? 'Tiada kelas direkodkan dalam skop ini' : belum ? `${belum} daripada ${jumlah} markah belum diisi` : 'Semua markah telah diisi'}</span>
         <span class="fokus-due${baki <= 3 ? ' merah' : ''}">Tarikh akhir ${akhir} · ${bakiTeks(baki)}</span>
       </span>
     </a>`}
-    <div class="fokus-rows">
-      ${bolehApp('skas', u) ? `<a class="fokus-row" href="${A.APPS.skas.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.award}</svg></span><span class="l">${s.lblRekod}</span><b>${bilRekod}</b>${go}</a>` : ''}
-      ${bolehApp('efasiliti', u) ? `<a class="fokus-row" href="${A.APPS.efasiliti.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.wrench}</svg></span><span class="l">${s.lblTiket}</span><b>${aduan}</b>${go}</a>` : ''}
+    <div class="fokus-rows"${bolehSpm(u) && aktif ? '' : ' style="margin-top:14px;padding-top:0;border-top:0"'}>
+      ${tiadaTempoh}
+      ${bolehApp('skas', u) ? `<a class="fokus-row" href="${A.APPS.skas.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.award}</svg></span><span class="l">${s.lblRekod}</span><b>${bilRekod}</b>${GO}</a>` : ''}
+      ${bolehApp('efasiliti', u) ? `<a class="fokus-row" href="${A.APPS.efasiliti.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.wrench}</svg></span><span class="l">${s.lblTiket}</span><b>${aduan}</b>${GO}</a>` : ''}
     </div>`;
+  }
   // Cincin terisi selepas lukisan pertama supaya peralihan kelihatan
   const isi = el.querySelector('.isi');
   if (isi) requestAnimationFrame(() => requestAnimationFrame(() => { isi.style.strokeDashoffset = isi.dataset.akhir; }));
@@ -1265,7 +1368,7 @@ function renderKPI(u, lv) {
   kiraNaik(el);
 }
 
-const APP_GAYA = { spm: ['Analitik SPM', '#b7791f', 'chart'], skas: ['SK@S', '#0f9e94', 'award'], efasiliti: ['e-Fasiliti', '#1d6fa5', 'wrench'] };
+const APP_GAYA = { profil: ['Profil Saya', '#475467', 'users'], spm: ['Analitik SPM', '#b7791f', 'chart'], skas: ['SK@S', '#0f9e94', 'award'], efasiliti: ['e-Fasiliti', '#1d6fa5', 'wrench'], pbppp: ['MyKeberhasilan PBPPP', '#0e7c4f', 'semak'] };
 const TAHAP_WARNA = { merah: '#b42318', kuning: '#b54708', biru: '#13406e', abu: '#475467' };
 function bakiTeks(baki) { return baki > 1 ? `${baki} hari lagi` : baki === 1 ? 'Esok' : baki === 0 ? 'Hari ini' : `Lewat ${-baki} hari`; }
 
@@ -1274,6 +1377,8 @@ function renderTugasan(u, lv) {
   sec.hidden = lv !== 'pengguna';
   if (sec.hidden) return;
   const list = PPDData.tugasan(u).filter(t => bolehApp(t.app, u));
+  // Profil belum lengkap (jawatan/gred): diperlukan oleh SK@S dan PBPPP
+  if (!PPDProfil.lengkap(PPDData.skas.profil(u.id))) list.unshift({ app: 'profil', tahap: 'kuning', tajuk: 'Lengkapkan Profil Saya', butiran: 'Isi jawatan dan gred anda. Maklumat ini digunakan oleh SK@S dan MyKeberhasilan PBPPP.', url: '#profil' });
   document.getElementById('tugasan-meta').textContent = list.length ? `${list.length} perkara perlu perhatian` : '';
   document.getElementById('tugasan-list').innerHTML = list.length ? list.map(t => {
     const [lbl, c, ic] = APP_GAYA[t.app];
@@ -1340,7 +1445,7 @@ function langkahPortal(lv) {
   ];
   const peranan = {
     pengguna: [
-      { sel: '#fokus', tajuk: 'Fokus semasa', teks: 'Peratus markah peperiksaan semasa yang telah anda isi, tarikh akhir, rekod SK@S anda dan aduan aktif. Klik untuk terus ke aplikasi.' },
+      { sel: '#fokus', tajuk: 'Fokus semasa', teks: 'Ringkasan perkara yang perlu anda beri perhatian: pengisian markah peperiksaan semasa (dalam tempoh pengisian sahaja), rekod SK@S dan aduan aktif. Pegawai PPD melihat fasa PBPPP, PYD seliaan dan latihan PPK. Klik untuk terus ke aplikasi.' },
       { sel: '#tugasan', tajuk: 'Tugasan saya', teks: 'Kelas yang markahnya belum lengkap dan peringatan daripada pentadbir dipaparkan di sini mengikut keutamaan.' },
       { sel: '#spm-card', tajuk: 'Analitik SPM: isi markah', teks: 'Isi markah murid kelas anda terus dalam jadual, atau muat naik fail Excel (templat disediakan). Anda juga boleh menetapkan sasaran SPM setiap murid.' },
       { sel: '#skpm-card', tajuk: 'SK@S: pencapaian guru (5.4.1)', teks: 'Guna <b>Semak Pencapaian</b>: muat naik sijil dan AI mengisi borang serta menilai kelayakan. Simpan evidens PDF dalam Google Drive anda untuk pengisian di <b>MoEIS</b>.' },
@@ -1396,6 +1501,13 @@ function closeProfileMenu() {
   if (m) m.remove();
   document.getElementById('profile-chip').setAttribute('aria-expanded', 'false');
 }
+/* ── Profil Saya: satu profil untuk semua aplikasi (assets/ppd-profil.js) ── */
+function bukaProfilSaya() {
+  if (location.hash === '#profil') history.replaceState(null, '', location.pathname + location.search); // klik semula notis membuka semula
+  PPDProfil.buka({ selepas: updateUI });
+}
+addEventListener('hashchange', () => { if (location.hash === '#profil') bukaProfilSaya(); });
+
 function toggleProfileMenu() {
   if (document.getElementById('pmenu')) { closeProfileMenu(); return; }
   const u = getUser(), lv = activeLevel();
@@ -1412,6 +1524,7 @@ function toggleProfileMenu() {
       </div>
     </div>
     <div class="pmenu-roles"><span class="lbl">Peranan diberi</span>${chips}</div>
+    <button class="mi" role="menuitem" onclick="closeProfileMenu();bukaProfilSaya()"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil Saya${PPDProfil.lengkap(PPDData.skas.profil(u.id)) ? '' : '<span class="mi-perlu">Lengkapkan</span>'}</button>
     ${bolehUrusPengguna(lv) ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();openUrusPengguna()">${ICON_USERS}${lv === 'superadmin' ? 'Urus Pengguna &amp; Peranan' : 'Urus Peranan Pentadbir Sekolah'}</button>` : ''}
     <button class="mi" role="menuitem" onclick="closeProfileMenu();mulaLawatanPortal(true)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Tunjukkan panduan</button>
     ${window.PPDPwa && !PPDPwa.dipasang() && (PPDPwa.bolehPasang() || PPDPwa.ios()) ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();pasangAplikasi()"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="7" x2="12" y2="14"/><polyline points="9 11 12 14 15 11"/></svg>Pasang aplikasi</button>` : ''}
@@ -1428,7 +1541,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeProfi
 const bolehUrusPengguna = lv => lv === 'superadmin' || lv === 'admin';
 let upgSuper = false;
 const ROLE_GROUPS = [
-  ['Admin',             ['admin_skas', 'admin_spm', 'admin_efasiliti', 'admin_ppk']],
+  ['Admin',             ['admin_skas', 'admin_spm', 'admin_efasiliti', 'admin_ppk', 'admin_pbppp']],
   ['Pentadbir Sekolah', ['sekolah_skas', 'sekolah_spm', 'sekolah_efasiliti']],
   ['Superadmin',        ['superadmin']],
 ];
@@ -1667,6 +1780,22 @@ sections.forEach(s => io.observe(s));
 document.getElementById('gov-date').textContent =
   new Date().toLocaleDateString('ms-MY', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
 updateUI();
+if (location.hash === '#profil') bukaProfilSaya();
+// PBPPP: PYD yang ditugaskan kepada pegawai ini sebagai PP1/PP2 (untuk notis Tugasan Saya). Tidak disegerakkan.
+(function seliaanPbppp() {
+  const u = getUser();
+  if (!u || !bolehApp('pbppp', u)) return;
+  fetch('/api/pbppp/seliaan', { credentials: 'same-origin', cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(j => {
+      if (!j || !Array.isArray(j.seliaan)) return;
+      const k = `ppd_pbppp_seliaan:${u.id}`, baru = JSON.stringify(j.seliaan);
+      if (localStorage.getItem(k) === baru) return;
+      localStorage.setItem(k, baru);
+      updateUI();
+    })
+    .catch(() => {});
+})();
 document.getElementById('profile-chip').addEventListener('click', toggleProfileMenu);
 document.getElementById('modal-pengumuman').addEventListener('click', function(e) {
   if (e.target === this) closePengumumanModal();
@@ -1705,6 +1834,7 @@ document.getElementById('hero-tarikh').textContent =
       ...(bolehApp('skas') ? [{ k: 'Aplikasi', t: 'SK@S', d: 'SKPM Kualiti@Sekolah', c: '#0b7f77', ic: svg(KPI_IC.award), f: () => handleAppCardClick('skas') }] : []),
       ...(bolehSpm() ? [{ k: 'Aplikasi', t: 'Analitik SPM', d: 'GPS, trend dan murid berisiko', c: '#9a6f12', ic: svg(KPI_IC.chart), f: () => handleAppCardClick('spm') }] : []),
       ...(bolehApp('efasiliti') ? [{ k: 'Aplikasi', t: 'e-Fasiliti', d: 'Aduan dan pemantauan kerosakan', c: '#1d6fa5', ic: svg(KPI_IC.wrench), f: () => handleAppCardClick('efasiliti') }] : []),
+      ...(bolehApp('pbppp') ? [{ k: 'Aplikasi', t: 'MyKeberhasilan PBPPP', d: 'Sasaran, evidens, OPR dan Borang Keberhasilan', c: '#0e7c4f', ic: svg(KPI_IC.semak), f: () => handleAppCardClick('pbppp') }] : []),
       ...(bolehApp('ppk') ? [{ k: 'Aplikasi', t: 'Analisis PPK', d: 'Keperluan latihan guru (TNA)', c: '#6941c6', ic: svg(KPI_IC.book), f: () => handleAppCardClick('ppk') }] : []),
       { k: 'Bahagian', t: 'Pengumuman', d: 'Makluman terkini PPD', ic: svg(IC.bahagian), f: keBahagian('pengumuman') },
       { k: 'Bahagian', t: 'Pautan Pantas', d: '', ic: svg(IC.bahagian), f: keBahagian('pautan') },
