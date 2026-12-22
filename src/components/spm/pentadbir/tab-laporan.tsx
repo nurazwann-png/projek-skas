@@ -43,7 +43,7 @@ export function TabLaporanSekolah({ k, makluman }: PropTabSekolah) {
   return (
     <div className="space-y-5">
       <TajukBahagian tajuk="Jana laporan" sub={`${k.sekolah.nama} · laporan dijana daripada markah yang diisi guru`} />
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {SENARAI_LAPORAN.map((l) => {
           const Ikon = IKON[l.jenis];
           return (

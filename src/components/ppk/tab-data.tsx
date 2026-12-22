@@ -226,7 +226,7 @@ export function TabData({ data, setData, simulasi, hasil, peraturan, namaSekolah
               ...(jenisIsyarat.includes("inflasi") ? [<><b>{ringkas.inflasi.length} guru</b> memberi TP5–6 kepada lebih ramai murid berbanding keputusan SPM/UPDLP (jurang {peraturan.ambangInflasiPBD} mata atau lebih). Pentaksiran mereka mungkin perlu dikalibrasi.</>] : []),
               ...(jenisIsyarat.includes("sahsiah") ? [<>Korelasi SK@S 5.3 dengan PdPc ialah <b>{hasil.korelasiSahsiahPdpc ?? "–"}</b>{hasil.korelasiSahsiahPdpc != null ? (Math.abs(hasil.korelasiSahsiahPdpc) >= 0.5 ? ": kaitan kuat, sekolah dengan sahsiah rendah cenderung ada PdPc rendah." : Math.abs(hasil.korelasiSahsiahPdpc) >= 0.3 ? ": kaitan sederhana." : ": kaitan lemah.") : "."} {ringkas.sahsiah.length} sekolah rendah dalam kedua-duanya.</>] : []),
             ]} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Metrik label="Guru dipautkan" info={<Info k="pemautan" label="guru dipautkan" />} nilai={hasil.guru.length.toLocaleString("ms-MY")} nota={`${hasil.sekolah.length} sekolah`} />
             {jenisIsyarat.includes("persepsi") && <Metrik label="Jurang persepsi" info={<Info k="jurangPersepsi" />} nilai={ringkas.persepsi.length} nota={`SSKD ≥ ${peraturan.ambangJurangPersepsi} mata melebihi SK@S Std 4`} />}
             {jenisIsyarat.includes("inflasi") && <Metrik label="Inflasi TP PBD" info={<Info k="inflasiPBD" />} nilai={ringkas.inflasi.length} nota={`%TP5–6 ≥ ${peraturan.ambangInflasiPBD} mata melebihi SPM/UPDLP`} />}
@@ -282,7 +282,7 @@ export function TabData({ data, setData, simulasi, hasil, peraturan, namaSekolah
       <Modal buka={!!peta} tutup={() => setPeta(null)} tajuk={peta ? `Padankan lajur: ${peta.t.tajuk}` : ""} sub={peta ? `${peta.m.namaFail} · ${peta.m.baris.length} baris. Pilih lajur fail bagi setiap lajur sistem; pilihan diingat untuk fail seterusnya.` : undefined}>
         {peta && (
           <div className="space-y-3">
-            <div className="grid max-h-[50vh] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
+            <div className="grid grid-cols-1 max-h-[50vh] gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
               {[...peta.t.lajur, ...(peta.t.pilihan || [])].map((l) => {
                 const wajib = peta.t.lajur.includes(l);
                 const contoh = peta.p[l] ? peta.m.baris[0]?.[peta.m.tajuk.indexOf(peta.p[l])] : "";

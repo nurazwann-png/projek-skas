@@ -76,7 +76,7 @@ export function Info({ k, teks, label }: { k?: keyof typeof GLOSARI; teks?: Reac
   return (
     <span ref={ref} className="relative inline-flex align-middle normal-case">
       <button ref={butang} type="button" aria-expanded={buka} aria-controls={id} aria-label={`Apa maksud ${label || g?.istilah || "ini"}?`} onClick={bukaTutup}
-        className="grid size-5 place-items-center rounded-full text-gray-400 hover:bg-gray-100 hover:text-[#6941c6] focus-visible:outline-2 focus-visible:outline-[#c8962a]">
+        className="-m-1 grid size-7 place-items-center rounded-full text-gray-500 hover:bg-gray-100 hover:text-[#6941c6] focus-visible:outline-2 focus-visible:outline-[#c8962a]">
         <IkonInfo className="size-3.5" aria-hidden />
       </button>
       {kedudukan && (

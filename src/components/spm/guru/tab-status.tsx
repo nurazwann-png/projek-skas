@@ -10,8 +10,8 @@ import { Kosong, type PropTabGuru } from "./kongsi";
 const TITIK: Record<StatusUjian, string> = {
   lengkap: "bg-emerald-100 text-emerald-700 ring-emerald-600/30",
   separa: "bg-amber-100 text-amber-700 ring-amber-600/30",
-  belum: "bg-gray-100 text-gray-400 ring-gray-500/20",
-  tiada: "bg-gray-100 text-gray-400 ring-gray-500/20",
+  belum: "bg-gray-100 text-gray-600 ring-gray-500/20",
+  tiada: "bg-gray-100 text-gray-600 ring-gray-500/20",
 };
 
 export function TabStatus({ data, kelas, marks, bukaRekod }: PropTabGuru) {

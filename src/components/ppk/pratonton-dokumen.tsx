@@ -32,12 +32,12 @@ function BlokHtml({ b, padat }: { b: Blok; padat?: boolean }) {
       return y.length ? <ul className="list-disc space-y-0.5 pl-5">{y.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p>–</p>;
     }
     case "kv": return (
-      <div className="my-1 overflow-x-auto"><table className="w-full border-collapse text-[0.88em]"><tbody>
+      <div className="relative my-1 overflow-x-auto"><table className="w-full border-collapse text-[0.88em]"><tbody>
         {b.b.map(([k, v], i) => <tr key={i}><th className={`${sel} w-[32%] bg-slate-100 font-semibold`}>{k}</th><td className={sel}>{v?.trim() ? v : "–"}</td></tr>)}
       </tbody></table></div>
     );
     case "grid": return (
-      <div className="my-1 overflow-x-auto"><table className="w-full border-collapse text-[0.88em]">
+      <div className="relative my-1 overflow-x-auto"><table className="w-full border-collapse text-[0.88em]">
         <thead><tr>{b.kepala.map((h, i) => <th key={i} className={`${sel} bg-slate-100 font-semibold`} style={{ width: `${b.lebar[i]}%` }}>{h}</th>)}</tr></thead>
         <tbody>
           {b.baris.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j} className={sel}>{c?.trim() ? c : "–"}</td>)}</tr>)}

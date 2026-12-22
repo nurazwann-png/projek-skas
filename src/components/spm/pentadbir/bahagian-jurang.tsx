@@ -40,7 +40,7 @@ function PanelDimensi({ j, dim }: { j: Jurang | null; dim: DimensiJurang }) {
   if (!j) return <Callout variant="neutral" tajuk="Data belum mencukupi" ikon={<Info className="size-4" aria-hidden />}>Sekurang-kurangnya dua kumpulan {DIMENSI[dim].tajuk.toLowerCase()} dengan markah diperlukan untuk analisis ini.</Callout>;
   const teruk = j.magnitud >= 1 ? "error" : j.magnitud >= 0.5 ? "warning" : "success";
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <KadCarta
         tajuk={`GPS mengikut ${DIMENSI[dim].tajuk.toLowerCase()}`}
         sub="AR1 berbanding markah terkini · lebih rendah lebih baik"

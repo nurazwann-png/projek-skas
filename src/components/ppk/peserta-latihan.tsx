@@ -82,7 +82,7 @@ export function PanelPeserta({ l, ctx, ubah }: { l: Latihan; ctx: KonteksLatihan
         {kuota.length > 0 ? (
           <div>
             <p className="mb-1.5 text-xs text-slate-600">Kuota peserta ikut sekolah ({kuota.reduce((a, k) => a + k.bil, 0)} guru, {kuota.length} sekolah). Sekolah menamakan atau mengesahkan guru melalui surat panggilan.</p>
-            <ul className="grid gap-1 sm:grid-cols-2">{kuota.map((k) => <li key={k.kod} className="flex justify-between gap-2 rounded bg-slate-50 px-2.5 py-1 text-xs"><span className="truncate">{k.nama}</span><b className="tabular-nums">{k.bil}</b></li>)}</ul>
+            <ul className="grid grid-cols-1 gap-1 sm:grid-cols-2">{kuota.map((k) => <li key={k.kod} className="flex justify-between gap-2 rounded bg-slate-50 px-2.5 py-1 text-xs"><span className="truncate">{k.nama}</span><b className="tabular-nums">{k.bil}</b></li>)}</ul>
           </div>
         ) : <p className="text-xs text-slate-600">{l.domainId ? "Admin belum menjana kuota sekolah bagi latihan ini." : "Latihan di luar dapatan analisis: tiada cadangan peserta. Sekolah menamakan peserta."}</p>}
 

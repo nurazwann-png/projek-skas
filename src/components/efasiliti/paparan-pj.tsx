@@ -40,7 +40,7 @@ export function PaparanPJ({ tiket, buka, cetak, makluman }: PropPaparan) {
         {ditapis.length === 0 ? (
           <Card><Kosong tajuk="Tiada aduan untuk zon ini" /></Card>
         ) : (
-          <ul className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
             {ditapis.map((t) => {
               const baru = t.status === "Baru";
               return (

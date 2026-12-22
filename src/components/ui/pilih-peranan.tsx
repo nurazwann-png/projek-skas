@@ -8,7 +8,7 @@ import { muatSkrip } from "@/lib/portal/stor";
 
 declare global { interface Window { PPDPeranan?: { buka(b: HTMLElement): void; bilangan(): number } } }
 
-const GAYA = "rounded-full bg-[#13406e]/10 px-2.5 py-1 text-xs font-semibold text-[#13406e]";
+const GAYA = "min-h-8 rounded-full bg-[#13406e]/10 px-2.5 py-1.5 text-xs font-semibold text-[#13406e]";
 
 export function PilihPeranan({ label, className = "" }: { label: string; className?: string }) {
   const [boleh, setBoleh] = useState(false);

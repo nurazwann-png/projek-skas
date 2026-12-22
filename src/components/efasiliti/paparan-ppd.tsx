@@ -36,7 +36,7 @@ export function PaparanPPD({ tiket, data, buka, cetak, makluman }: PropPaparan) 
         <p className="mt-0.5 max-w-[62ch] text-sm text-gray-500">Luluskan bajet bagi aduan yang disahkan Penolong Jurutera, rekod kontraktor dan tarikh jangka siap, kemudian tanda siap untuk pengesahan sekolah.</p>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <PetaAduan titik={titik} />
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-2">

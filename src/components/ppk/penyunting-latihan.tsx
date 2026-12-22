@@ -261,7 +261,7 @@ export function PenyuntingLatihan({ asal, ctx, simpan, padam, tutup, langkahAwal
     });
   }
   const btnTulis = (medan: "justifikasi" | "sasaran" | "output" | "outcome" | "impak") => boleh ? (
-    <button type="button" onClick={() => tulisMedan(medan)} disabled={!!aiSibuk} className="ml-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-[#1E40AF] ring-1 ring-[#1E40AF]/25 ring-inset hover:bg-blue-50 disabled:opacity-50">
+    <button type="button" onClick={() => tulisMedan(medan)} disabled={!!aiSibuk} className="ml-1.5 inline-flex min-h-7 items-center gap-1 rounded px-2 py-1 text-[11px] font-medium text-[#1E40AF] ring-1 ring-[#1E40AF]/25 ring-inset hover:bg-blue-50 disabled:opacity-50">
       {aiSibuk === medan ? <Loader2 className="size-3 animate-spin" aria-hidden /> : <WandSparkles className="size-3" aria-hidden />} Tulis dengan AI
     </button>
   ) : null;
@@ -278,7 +278,7 @@ export function PenyuntingLatihan({ asal, ctx, simpan, padam, tutup, langkahAwal
           <li key={x.id}>
             <button type="button" onClick={() => setLangkah(x.id)} aria-current={langkah === x.id ? "step" : undefined}
               className={`flex w-full flex-col items-start rounded-lg px-2.5 py-2 text-left ring-1 ring-inset ${langkah === x.id ? "bg-[#1E40AF] text-white ring-[#1E40AF]" : "bg-white text-slate-600 ring-slate-200 hover:bg-slate-50"}`}>
-              <span className="text-[11px] font-semibold opacity-80">Langkah {x.id}</span>
+              <span className="text-[11px] font-semibold opacity-80"><span className="sr-only sm:not-sr-only">Langkah </span>{x.id}</span>
               <span className="text-sm font-semibold leading-tight">{x.label}</span>
             </button>
           </li>
@@ -296,7 +296,7 @@ export function PenyuntingLatihan({ asal, ctx, simpan, padam, tutup, langkahAwal
       <fieldset disabled={!boleh} className="space-y-4">
         {langkah === 1 && (
           <>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <Label htmlFor={`dm-${l.id}`}>Keperluan latihan <Info teks="Pilih domain daripada analisis TNA sektor anda supaya sistem mencadangkan kaedah, peringkat, tajuk dan bilangan peserta. Pilih 'Latihan sendiri' untuk program sektor yang bukan daripada dapatan analisis (perlu justifikasi)." label="keperluan latihan" /></Label>
                 <Select id={`dm-${l.id}`} value={l.domainId || ""} onChange={(e) => pilihDomain(e.target.value)}>
@@ -331,16 +331,16 @@ export function PenyuntingLatihan({ asal, ctx, simpan, padam, tutup, langkahAwal
             </div>
             <KotakKod l={l} kod={kod} d={d} boleh={boleh} sibuk={aiSibuk === "cadang"} lapuk={kodLapuk} ralat={kodRalat}
               manual={() => ubah({ kpmManual: true })} auto={() => ubah({ kpmManual: false, kpmAuto: undefined })} ubahKod={(k) => ubah({ kpm: k })} />
-            <div className="grid gap-3 sm:grid-cols-3">
-              <div><Label>Kaedah (3P) <Info teks={<>{Object.entries(KAEDAH_3P).map(([k, v]) => <span key={k} className="block"><b>{k}</b>: {v}</span>)}</>} label="kaedah 3P" /></Label><Select value={l.kaedah || ""} onChange={(e) => ubah({ kaedah: (e.target.value || undefined) as Kaedah3P })}><option value="">Pilih</option>{Object.keys(KAEDAH_3P).map((k) => <option key={k}>{k}</option>)}</Select></div>
-              <div><Label>Peringkat <Info teks={<>{Object.entries(PERINGKAT).map(([k, v]) => <span key={k} className="block"><b>{k}</b>: {v}</span>)}</>} label="peringkat" /></Label><Select value={l.peringkat || ""} onChange={(e) => ubah({ peringkat: (e.target.value || undefined) as Peringkat })}><option value="">Pilih</option>{Object.keys(PERINGKAT).map((k) => <option key={k}>{k}</option>)}</Select></div>
-              <div><Label>Jenis PK</Label><Select value={l.jenisPk || ""} onChange={(e) => ubah({ jenisPk: e.target.value || undefined })}><option value="">Pilih</option>{JENIS_PK.map((j) => <option key={j}>{j}</option>)}</Select></div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div><Label htmlFor={`m335-${l.id}`}>Kaedah (3P) <Info teks={<>{Object.entries(KAEDAH_3P).map(([k, v]) => <span key={k} className="block"><b>{k}</b>: {v}</span>)}</>} label="kaedah 3P" /></Label><Select id={`m335-${l.id}`} value={l.kaedah || ""} onChange={(e) => ubah({ kaedah: (e.target.value || undefined) as Kaedah3P })}><option value="">Pilih</option>{Object.keys(KAEDAH_3P).map((k) => <option key={k}>{k}</option>)}</Select></div>
+              <div><Label htmlFor={`m336-${l.id}`}>Peringkat <Info teks={<>{Object.entries(PERINGKAT).map(([k, v]) => <span key={k} className="block"><b>{k}</b>: {v}</span>)}</>} label="peringkat" /></Label><Select id={`m336-${l.id}`} value={l.peringkat || ""} onChange={(e) => ubah({ peringkat: (e.target.value || undefined) as Peringkat })}><option value="">Pilih</option>{Object.keys(PERINGKAT).map((k) => <option key={k}>{k}</option>)}</Select></div>
+              <div><Label htmlFor={`m337-${l.id}`}>Jenis PK</Label><Select id={`m337-${l.id}`} value={l.jenisPk || ""} onChange={(e) => ubah({ jenisPk: e.target.value || undefined })}><option value="">Pilih</option>{JENIS_PK.map((j) => <option key={j}>{j}</option>)}</Select></div>
             </div>
             {cad && <p className="rounded-lg bg-blue-50 px-3 py-2 text-xs text-blue-900 ring-1 ring-blue-600/15 ring-inset"><b>Cadangan sistem:</b> {cad.kaedah} · {cad.peringkat} · {cad.jenis}. {cad.sebab}</p>}
-            <div className="grid gap-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
               <div>
-                <Label>Status peruntukan</Label>
-                <Select value={l.status || status} onChange={(e) => ubah({ status: e.target.value as "Dibida" | "Baharu" })}><option>Dibida</option><option>Baharu</option></Select>
+                <Label htmlFor={`sp-${l.id}`}>Status peruntukan</Label>
+                <Select id={`sp-${l.id}`} value={l.status || status} onChange={(e) => ubah({ status: e.target.value as "Dibida" | "Baharu" })}><option>Dibida</option><option>Baharu</option></Select>
                 <p className="mt-1 text-[11px] leading-snug text-slate-500">{padan.length ? `${padan.length} PPK layak dibida sama fokus.` : "Tiada PPK layak dibida sama fokus."}</p>
               </div>
               <div>
@@ -350,9 +350,9 @@ export function PenyuntingLatihan({ asal, ctx, simpan, padam, tutup, langkahAwal
             </div>
             <details className="rounded-lg ring-1 ring-slate-200 ring-inset" open={!!(l.sasaran || l.output || l.outcome || l.impak)}>
               <summary className="cursor-pointer px-3 py-2 text-sm font-medium text-slate-700">Sasaran dan pengukuran impak <span className="font-normal text-slate-500">(pilihan)</span></summary>
-              <div className="grid gap-3 px-3 pb-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 px-3 pb-3 sm:grid-cols-2">
                 {([["sasaran", "Sasaran peserta", "Guru yang dikenal pasti memerlukan intervensi…"], ["output", "Output", "Contoh: rancangan pengajaran dan bahan PdP…"], ["outcome", "Outcome", "Contoh: peningkatan keupayaan guru…"], ["impak", "Impak", "Contoh: peningkatan penguasaan murid…"]] as const).map(([k, lb, ph]) => (
-                  <div key={k}><Label>{lb}{btnTulis(k)}</Label><Textarea rows={2} value={l[k] || ""} onChange={(e) => ubah({ [k]: e.target.value })} placeholder={ph} /></div>
+                  <div key={k}><Label htmlFor={`f-${String(k)}-${l.id}`}>{lb}{btnTulis(k)}</Label><Textarea id={`f-${String(k)}-${l.id}`} rows={2} value={l[k] || ""} onChange={(e) => ubah({ [k]: e.target.value })} placeholder={ph} /></div>
                 ))}
               </div>
             </details>
@@ -361,35 +361,35 @@ export function PenyuntingLatihan({ asal, ctx, simpan, padam, tutup, langkahAwal
 
         {langkah === 2 && (
           <>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div><Label htmlFor={`tm-${l.id}`}>Tarikh mula</Label><Input id={`tm-${l.id}`} type="date" min={tetingkap().mula} max={tetingkap().tamat} value={l.tarikh || ""} onChange={(e) => ubah({ tarikh: e.target.value, tarikhTamat: l.tarikhTamat && l.tarikhTamat < e.target.value ? e.target.value : l.tarikhTamat })} /></div>
               <div><Label htmlFor={`tt-${l.id}`}>Tarikh tamat</Label><Input id={`tt-${l.id}`} type="date" min={l.tarikh || tetingkap().mula} max={tetingkap().tamat} value={l.tarikhTamat || ""} onChange={(e) => ubah({ tarikhTamat: e.target.value })} /></div>
             </div>
             <p className="-mt-2 text-xs text-slate-500">Tempoh pelaksanaan: <b>{tetingkap().label}</b>. {l.tarikh ? `${bilHari(l)} hari.` : ""}</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div><Label>Tempat</Label><Input value={l.tempat || ""} onChange={(e) => ubah({ tempat: e.target.value })} placeholder="Contoh: Dewan PPD Dalat" /></div>
-              <div><Label>Fasilitator</Label><Input value={l.fasilitator || ""} onChange={(e) => ubah({ fasilitator: e.target.value })} placeholder="Contoh: SISC+ Sains" /></div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div><Label htmlFor={`m370-${l.id}`}>Tempat</Label><Input id={`m370-${l.id}`} value={l.tempat || ""} onChange={(e) => ubah({ tempat: e.target.value })} placeholder="Contoh: Dewan PPD Dalat" /></div>
+              <div><Label htmlFor={`m371-${l.id}`}>Fasilitator</Label><Input id={`m371-${l.id}`} value={l.fasilitator || ""} onChange={(e) => ubah({ fasilitator: e.target.value })} placeholder="Contoh: SISC+ Sains" /></div>
             </div>
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <Label>Bilangan peserta</Label>
-                <Input type="number" min={1} max={2000} value={l.peserta ?? ""} onChange={(e) => ubah({ peserta: num(e.target.value) })} />
+                <Label htmlFor={`bp-${l.id}`}>Bilangan peserta</Label>
+                <Input id={`bp-${l.id}`} type="number" min={1} max={2000} value={l.peserta ?? ""} onChange={(e) => ubah({ peserta: num(e.target.value) })} />
                 {d && <p className="mt-1 text-[11px] text-slate-500">{kritikalDomain(ctx, d.id)} guru kritikal{ctx.admin ? " dalam skop anda. Senarai nama di Penjana POL." : " (analisis daerah terkini)."}</p>}
               </div>
-              <div><Label>Kapasiti sekumpulan</Label><Input type="number" min={5} max={200} value={l.kapasiti ?? ""} onChange={(e) => ubah({ kapasiti: num(e.target.value) })} /></div>
-              <div><Label>Jam latihan <Info teks="Dikira ke arah sasaran 40 jam setahun (MyKOMPETENSI). Lalai: bilangan hari × 6 jam." label="jam latihan" /></Label><Input type="number" min={1} max={200} value={l.jam ?? ""} placeholder={String(jamKursus({ ...l, jam: undefined }))} onChange={(e) => ubah({ jam: num(e.target.value) })} /></div>
+              <div><Label htmlFor={`m379-${l.id}`}>Kapasiti sekumpulan</Label><Input id={`m379-${l.id}`} type="number" min={5} max={200} value={l.kapasiti ?? ""} onChange={(e) => ubah({ kapasiti: num(e.target.value) })} /></div>
+              <div><Label htmlFor={`m380-${l.id}`}>Jam latihan <Info teks="Dikira ke arah sasaran 40 jam setahun (MyKOMPETENSI). Lalai: bilangan hari × 6 jam." label="jam latihan" /></Label><Input id={`m380-${l.id}`} type="number" min={1} max={200} value={l.jam ?? ""} placeholder={String(jamKursus({ ...l, jam: undefined }))} onChange={(e) => ubah({ jam: num(e.target.value) })} /></div>
             </div>
           </>
         )}
 
         {langkah === 3 && (
           <>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div><Label>OS21 seorang (RM) <Info teks="Perjalanan dan sara hidup peserta (OS21)." label="OS21" /></Label><Input type="number" min={0} value={l.os21 ?? ""} onChange={(e) => ubah({ os21: num(e.target.value) })} placeholder={lepas ? `Purata lepas: ${lepas.os21}` : ""} /></div>
-              <div><Label>Makan minum OS29 (seorang sehari)</Label><Input type="number" min={0} value={l.os29Makan ?? ""} onChange={(e) => ubah({ os29Makan: num(e.target.value) })} /></div>
-              <div><Label>Pakej OS29 (seorang)</Label><Input type="number" min={0} value={l.os29Pakej ?? ""} onChange={(e) => ubah({ os29Pakej: num(e.target.value) })} /></div>
-              <div><Label>Lain-lain OS29 (jumlah)</Label><Input type="number" min={0} value={l.os29Lain ?? ""} onChange={(e) => ubah({ os29Lain: num(e.target.value) })} /></div>
-              <div className="sm:col-span-2"><Label>Jenis perkhidmatan lain-lain</Label><Input value={l.perkhidmatanLain || ""} onChange={(e) => ubah({ perkhidmatanLain: e.target.value })} placeholder="Contoh: Penceramah" /></div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div><Label htmlFor={`m388-${l.id}`}>OS21 seorang (RM) <Info teks="Perjalanan dan sara hidup peserta (OS21)." label="OS21" /></Label><Input id={`m388-${l.id}`} type="number" min={0} value={l.os21 ?? ""} onChange={(e) => ubah({ os21: num(e.target.value) })} placeholder={lepas ? `Purata lepas: ${lepas.os21}` : ""} /></div>
+              <div><Label htmlFor={`m389-${l.id}`}>Makan minum OS29 (seorang sehari)</Label><Input id={`m389-${l.id}`} type="number" min={0} value={l.os29Makan ?? ""} onChange={(e) => ubah({ os29Makan: num(e.target.value) })} /></div>
+              <div><Label htmlFor={`m390-${l.id}`}>Pakej OS29 (seorang)</Label><Input id={`m390-${l.id}`} type="number" min={0} value={l.os29Pakej ?? ""} onChange={(e) => ubah({ os29Pakej: num(e.target.value) })} /></div>
+              <div><Label htmlFor={`m391-${l.id}`}>Lain-lain OS29 (jumlah)</Label><Input id={`m391-${l.id}`} type="number" min={0} value={l.os29Lain ?? ""} onChange={(e) => ubah({ os29Lain: num(e.target.value) })} /></div>
+              <div className="sm:col-span-2"><Label htmlFor={`m392-${l.id}`}>Jenis perkhidmatan lain-lain</Label><Input id={`m392-${l.id}`} value={l.perkhidmatanLain || ""} onChange={(e) => ubah({ perkhidmatanLain: e.target.value })} placeholder="Contoh: Penceramah" /></div>
             </div>
             <div className="rounded-lg bg-slate-50 p-3 text-sm ring-1 ring-slate-200 ring-inset">
               {l.peserta || 0} peserta × {kos.hari} hari: OS21 <b>{RM(kos.os21)}</b> + OS29 <b>{RM(kos.os29)}</b> = <b>{RM(kos.jumlah)}</b>
@@ -409,7 +409,7 @@ export function PenyuntingLatihan({ asal, ctx, simpan, padam, tutup, langkahAwal
 
       {langkah === 4 && (
         <div className="space-y-4">
-          <dl className="grid gap-x-6 gap-y-2 rounded-lg bg-slate-50 p-4 text-sm ring-1 ring-slate-200 ring-inset sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-2 rounded-lg bg-slate-50 p-4 text-sm ring-1 ring-slate-200 ring-inset sm:grid-cols-2">
             {[
               ["Tajuk", tajukLatihan(l)], ["Kod KPM", `${kodPenuh(kod) || "–"} · ${cariFokus(kod.fokus)?.label || ""}`],
               ["Keperluan", l.domainNama || "Latihan sendiri (luar analisis)"], ["Sektor", SEKTOR.find((s) => s.id === l.sektor)?.label || "–"],

@@ -23,6 +23,29 @@ const WARNA_SEKTOR: Record<SektorId, string> = {
 };
 const iso = (y: number, m: number, d: number) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 
+// Latihan yang berlangsung dalam bulan ini, ikut tarikh mula (latihan bermula bulan lalu dipaparkan pada 1 haribulan)
+function Agenda({ senarai, y, m, hari, buka }: { senarai: Latihan[]; y: number; m: number; hari: number; buka: (l: Latihan) => void }) {
+  const awal = iso(y, m, 1), akhir = iso(y, m, hari);
+  const ada = senarai
+    .filter((l) => l.tarikh && l.tarikh <= akhir && (l.tarikhTamat || l.tarikh) >= awal)
+    .sort((a, b) => (a.tarikh || "").localeCompare(b.tarikh || ""));
+  const tarikh = (t: string) => { const [, mm, dd] = t.split("-").map(Number); return `${dd} ${BULAN[mm - 1].slice(0, 3)}`; };
+  if (!ada.length) return <p className="px-1 text-sm text-slate-500 sm:hidden">Tiada latihan.</p>;
+  return (
+    <ul className="space-y-1.5 sm:hidden">
+      {ada.map((l) => (
+        <li key={l.id}>
+          <button type="button" onClick={() => buka(l)}
+            className={`flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left text-sm ring-1 ring-inset ${l.sektor ? WARNA_SEKTOR[l.sektor] : WARNA_SEKTOR.strategik}`}>
+            <span className="w-20 shrink-0 text-xs font-semibold tabular-nums">{tarikh(l.tarikh!)}{l.tarikhTamat && l.tarikhTamat !== l.tarikh ? `–${tarikh(l.tarikhTamat)}` : ""}</span>
+            <span className="min-w-0"><span className="block leading-snug font-medium">{tajukLatihan(l)}</span><span className="block text-xs opacity-80">{l.pemilikNama}</span></span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Kalendar({ senarai, buka }: { senarai: Latihan[]; buka: (l: Latihan) => void }) {
   const [y0, m0] = tetingkap().mula.split("-").map(Number);
   const [y1, m1] = tetingkap().tamat.split("-").map(Number);
@@ -32,14 +55,16 @@ function Kalendar({ senarai, buka }: { senarai: Latihan[]; buka: (l: Latihan) =>
   const tanpaTarikh = senarai.filter((l) => !l.tarikh);
   return (
     <div className="space-y-5">
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
         {bulan.map(({ y, m }) => {
           const hari = new Date(y, m + 1, 0).getDate();
           const mula = (new Date(y, m, 1).getDay() + 6) % 7; // Isnin = 0
           return (
             <section key={`${y}-${m}`} className="rounded-xl border border-slate-200 bg-white p-3">
               <h3 className="mb-2 px-1 text-sm font-semibold text-slate-900">{BULAN[m]} {y}</h3>
-              <div className="grid grid-cols-7 gap-px overflow-hidden rounded-lg bg-slate-200 text-xs">
+              {/* Telefon: senarai agenda (grid 7 lajur terlalu sempit untuk dibaca dan disentuh) */}
+              <Agenda senarai={senarai} y={y} m={m} hari={hari} buka={buka} />
+              <div className="hidden grid-cols-7 gap-px overflow-hidden rounded-lg bg-slate-200 text-xs sm:grid">
                 {HARI.map((h) => <div key={h} className="bg-slate-50 py-1 text-center font-semibold text-slate-500">{h}</div>)}
                 {Array.from({ length: mula }, (_, i) => <div key={`k${i}`} className="bg-slate-50/60" />)}
                 {Array.from({ length: hari }, (_, i) => {
@@ -74,7 +99,7 @@ function Kalendar({ senarai, buka }: { senarai: Latihan[]; buka: (l: Latihan) =>
 const RM = (n: number) => `RM ${Math.round(n).toLocaleString("ms-MY")}`;
 
 function Baris({ label, children }: { label: string; children: React.ReactNode }) {
-  return children ? <div className="grid gap-0.5 sm:grid-cols-[11rem_1fr] sm:gap-3"><dt className="text-slate-500">{label}</dt><dd className="min-w-0 text-slate-900">{children}</dd></div> : null;
+  return children ? <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[11rem_1fr] sm:gap-3"><dt className="text-slate-500">{label}</dt><dd className="min-w-0 text-slate-900">{children}</dd></div> : null;
 }
 
 // Butiran latihan (baca sahaja) untuk Rekod PPD
@@ -199,7 +224,7 @@ export function TabRekod({ ctx, latihan, buka, semua }: { ctx: KonteksLatihan; l
       </section>
 
       {paparan === "kalendar" ? <Kalendar senarai={tapis} buka={setLihat} /> : tapis.length ? (
-        <div className="grid gap-3 lg:grid-cols-2">{tapis.map((l) => <KadLatihan key={l.id} l={l} ctx={ctx} buka={() => setLihat(l)} tunjukPemilik />)}</div>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">{tapis.map((l) => <KadLatihan key={l.id} l={l} ctx={ctx} buka={() => setLihat(l)} tunjukPemilik />)}</div>
       ) : <p className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">{rekod.length ? "Tiada latihan bagi penapis ini." : semua ? "Belum ada latihan yang dihantar dalam PPD." : "Belum ada latihan yang diluluskan dalam PPD."}</p>}
       {lihat && <ButiranLatihan l={lihat} ctx={ctx} tutup={() => setLihat(null)} sunting={bolehSunting(lihat) ? () => { const x = lihat; setLihat(null); buka(x); } : undefined} />}
     </div>

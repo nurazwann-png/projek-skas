@@ -352,7 +352,7 @@ export function TabLatihan({
           )}
         </div>
         {saya.length ? (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {sayaTapis.map((l) => (
               <KadLatihan key={l.id} l={l} ctx={ctx} buka={() => buka(l)} />
             ))}

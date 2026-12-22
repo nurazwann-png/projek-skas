@@ -59,7 +59,7 @@ function SenaraiKelas({ data, pengguna, kelas, marks, tulis, makluman, bukaRekod
       {kelas.length === 0 ? (
         <Kosong tajuk="Tiada kelas didaftarkan">Klik &quot;Daftar Kelas&quot; untuk mendaftarkan kelas yang anda ajar. Setiap kelas mempunyai senarai murid tersendiri.</Kosong>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {kelas.map((k) => {
             const bil = k.pelajar.length;
             const berisiko = k.pelajar.filter((s) => merosot(marks[s.id])).length;
@@ -149,7 +149,7 @@ function BorangKelas({ k, tutup, simpan }: { k: Kelas | null; tutup: () => void;
             {pilihanSubjek.map((s) => <option key={s}>{s}</option>)}
           </Select>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <Label htmlFor={`${id}-t`}>Tingkatan</Label>
             <Select id={`${id}-t`} value={tingkatan} onChange={(e) => setTingkatan(e.target.value)}>
@@ -377,7 +377,7 @@ function BorangMurid({ p, tutup, simpan }: { p: Pelajar | null; tutup: () => voi
           <Label htmlFor={`${id}-n`}>Nama penuh murid</Label>
           <Input id={`${id}-n`} value={nama} onChange={(e) => { setNama(e.target.value); setRalat(""); }} placeholder="Seperti dalam kad pengenalan" className="uppercase placeholder:normal-case" autoComplete="off" aria-invalid={!!ralat} aria-describedby={ralat ? `${id}-r` : undefined} />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor={`${id}-j`}>Jantina</Label>
             <Select id={`${id}-j`} value={jantina} onChange={(e) => setJantina(e.target.value)}>

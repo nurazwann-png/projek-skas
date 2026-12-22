@@ -126,7 +126,7 @@ function BorangAduanBaharu({ sekolahSaya, hantar, makluman }: Pick<PropPaparan, 
   return (
     <Card>
       <form ref={borang} onSubmit={serah} noValidate className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <Label htmlFor={`${id}-sekolah`}>Nama sekolah</Label>
             <Input id={`${id}-sekolah`} value={sekolahSaya} readOnly className="bg-gray-50 text-gray-600" />

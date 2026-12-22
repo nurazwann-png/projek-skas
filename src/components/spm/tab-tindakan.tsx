@@ -71,7 +71,7 @@ export function TabIntervensi({ d, makluman }: PropTab) {
       <Card>
         <h3 className="text-sm font-semibold text-gray-900">Rekod intervensi baharu</h3>
         <form onSubmit={hantar} className="mt-4 space-y-4" noValidate>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <Label htmlFor="int-sekolah">Sekolah</Label>
               <Select id="int-sekolah" name="sekolah" defaultValue={d.sekolah[d.sekolah.length - 1]?.kod}>

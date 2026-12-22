@@ -83,7 +83,7 @@ export function PanelLaporan({ l, kod, boleh, ubah }: { l: Latihan; kod: KodKpm;
           <span>{l.aliran === "selesai" ? "Laporan ini dikunci kerana latihan telah ditanda Selesai. Paparan baca sahaja; muat turun laporan melalui butang Laporan OPR di bawah." : "Laporan boleh diisi oleh pegawai yang merancang latihan ini selepas latihan ditanda Dilaksana."}</span>
         </p>
       )}
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <div><Label htmlFor={`lh-${l.id}`}>Peserta hadir <span className="text-rose-700">*</span></Label><Input id={`lh-${l.id}`} type="number" min={0} value={r.hadir ?? ""} onChange={(e) => set({ hadir: e.target.value === "" ? undefined : Number(e.target.value) })} placeholder={l.peserta ? `daripada ${l.peserta}` : ""} /></div>
         <div><Label htmlFor={`lt-${l.id}`}>Tarikh sebenar <span className="text-rose-700">*</span></Label><Input id={`lt-${l.id}`} type="date" value={r.tarikhSebenar || ""} onChange={(e) => set({ tarikhSebenar: e.target.value || undefined, tarikhTamatSebenar: r.tarikhTamatSebenar && r.tarikhTamatSebenar < e.target.value ? e.target.value : r.tarikhTamatSebenar })} /></div>
         <div><Label htmlFor={`ltt-${l.id}`}>Hingga</Label><Input id={`ltt-${l.id}`} type="date" min={r.tarikhSebenar} value={r.tarikhTamatSebenar || ""} onChange={(e) => set({ tarikhTamatSebenar: e.target.value || undefined })} /></div>
@@ -91,7 +91,7 @@ export function PanelLaporan({ l, kod, boleh, ubah }: { l: Latihan; kod: KodKpm;
       </div>
       <div><Label htmlFor={`la-${l.id}`}>Ringkasan aktiviti <span className="text-rose-700">*</span></Label><Textarea id={`la-${l.id}`} rows={3} value={r.aktiviti || ""} onChange={(e) => set({ aktiviti: e.target.value })} placeholder="Contoh: Ceramah PBD oleh SISC+, bengkel membina instrumen pentaksiran dalam kumpulan, pembentangan hasil." /></div>
       <div><Label htmlFor={`lr-${l.id}`}>Refleksi dan keberkesanan <span className="text-rose-700">*</span></Label><Textarea id={`lr-${l.id}`} rows={3} value={r.refleksi || ""} onChange={(e) => set({ refleksi: e.target.value })} placeholder="Contoh: 90% peserta menilai bengkel sangat berkesan; peserta berjaya menghasilkan 25 instrumen PBD." /></div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div><Label htmlFor={`lp-${l.id}`}>Isu dan penambahbaikan</Label><Textarea id={`lp-${l.id}`} rows={2} value={r.penambahbaikan || ""} onChange={(e) => set({ penambahbaikan: e.target.value })} /></div>
         <div><Label htmlFor={`ls-${l.id}`}>Tindakan susulan</Label><Textarea id={`ls-${l.id}`} rows={2} value={r.tindakSusul || ""} onChange={(e) => set({ tindakSusul: e.target.value })} placeholder="Contoh: Pemantauan PdPc guru peserta pada Ogos–September." /></div>
       </div>
@@ -200,7 +200,7 @@ function PanelGambar({ l, gambar, boleh, tukar }: { l: Latihan; gambar: GambarLa
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={urlGambar(l.id, g.id)} alt={g.kapsyen || `Gambar aktiviti ${i + 1}`} className="size-full object-cover" loading="lazy" />
               {i < 4 && <span className="absolute top-1.5 left-1.5 rounded bg-slate-900/70 px-1.5 py-0.5 text-[10px] font-medium text-white">OPR</span>}
-              {boleh && <button type="button" onClick={() => buang(g.id)} className="absolute top-1.5 right-1.5 rounded-md bg-white/90 p-1 text-rose-700 shadow-sm hover:bg-white" aria-label={`Padam gambar ${i + 1}`}><Trash2 className="size-4" aria-hidden /></button>}
+              {boleh && <button type="button" onClick={() => buang(g.id)} className="absolute top-1 right-1 rounded-md bg-white/90 p-2 text-rose-700 shadow-sm hover:bg-white" aria-label={`Padam gambar ${i + 1}`}><Trash2 className="size-4" aria-hidden /></button>}
             </div>
             <input aria-label={`Kapsyen gambar ${i + 1}`} value={g.kapsyen} maxLength={120} onChange={(e) => tukar(gambar.map((x) => (x.id === g.id ? { ...x, kapsyen: e.target.value } : x)))}
               placeholder="Kapsyen, contoh: Sesi bengkel berkumpulan" className="w-full border-t border-slate-100 px-2 py-1.5 text-xs outline-none focus:bg-blue-50/40" />

@@ -74,7 +74,7 @@ export function Metrik({ label, nilai, nota, lencana, tona, info }: { label: str
 /* ── Navigasi tab (garis bawah) ── */
 export function TabNavigation<T extends string>({ tab, aktif, pilih, label }: { tab: { id: T; label: string }[]; aktif: T; pilih: (id: T) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex gap-x-1 overflow-x-auto [scrollbar-width:none]">
+    <div role="tablist" aria-label={label} className="relative flex gap-x-1 overflow-x-auto [scrollbar-width:none]">
       {tab.map((t) => (
         <button
           key={t.id}
@@ -117,7 +117,7 @@ export function TabPil<T extends string>({ tab, aktif, pilih, label }: { tab: { 
 
 /* ── Jadual ── */
 export function TableRoot({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("w-full overflow-x-auto", className)} {...props} />;
+  return <div className={cn("relative w-full overflow-x-auto", className)} {...props} />;
 }
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return <table className={cn("w-full caption-bottom border-b border-gray-200 text-sm", className)} {...props} />;
@@ -225,7 +225,7 @@ export function Button({ variant = "primary", className, ...props }: ComponentPr
     />
   );
 }
-const MEDAN = "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-xs outline-none placeholder:text-gray-400 focus:border-[#13406e] focus:ring-2 focus:ring-[#13406e]/20";
+const MEDAN = "w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm text-gray-900 shadow-xs outline-none placeholder:text-gray-400 focus:border-[#13406e] focus:ring-2 focus:ring-[#13406e]/20";
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(MEDAN, className)} {...props} />;
 }

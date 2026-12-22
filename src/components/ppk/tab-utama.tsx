@@ -40,7 +40,7 @@ export function TabUtama({ ctx, latihan, sumber, buka, rancang, keTab }: {
 
   return (
     <div className="space-y-6">
-      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi ikon={ListTodo} label="Latihan saya" nilai={saya.length} ket={`${kira(["draf"])} draf · ${kira(["dihantar"])} menunggu · ${kira(["diluluskan", "dilaksana", "selesai"])} diluluskan`} />
         <Kpi ikon={Inbox} label="Perlu tindakan" nilai={kira(["dipulangkan"])} ket="Dipulangkan oleh Admin" nada={kira(["dipulangkan"]) ? "amaran" : undefined} />
         <Kpi ikon={Target} label="Keperluan sektor dirancang" nilai={`${dirancang}/${domain.length}`} ket={sektor || "Sektor anda"} nada={domain.length && dirancang === domain.length ? "baik" : undefined} />
@@ -75,7 +75,7 @@ export function TabUtama({ ctx, latihan, sumber, buka, rancang, keTab }: {
         ) : <p className="mt-4 rounded-lg bg-slate-50 p-4 text-sm text-slate-600">{ctx.peraturan ? "Tiada guru kritikal dalam analisis terkini bagi sektor anda." : "Analisis daerah belum tersedia. Anda masih boleh merancang latihan sendiri."}</p>}
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5">
           <div className="flex items-center justify-between gap-2"><h2 className="text-base font-semibold text-slate-900">Status latihan saya</h2><Button variant="ghost" onClick={() => keTab("latihan")}>Lihat semua</Button></div>
           {saya.length ? (

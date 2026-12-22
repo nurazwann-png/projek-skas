@@ -316,7 +316,7 @@ export function KadCarta({
       <div className="mt-4">{carta("h-64")}</div>
       {kaki && <div className="mt-3 text-xs text-gray-500">{kaki}</div>}
       <Modal buka={besar} tutup={() => setBesar(false)} tajuk={tajuk} sub={sub} lebar="max-w-5xl">
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(240px,1fr)]">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(240px,1fr)]">
           <div className="min-w-0">
             {legenda && <Legenda item={legenda} className="mb-3" />}
             {besar && <LaporCarta.Provider value={(d) => { dataRef.current = d; setAdaData(true); }}>{carta("h-[min(56vh,480px)]")}</LaporCarta.Provider>}

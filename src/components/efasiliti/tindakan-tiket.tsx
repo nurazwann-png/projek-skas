@@ -108,7 +108,7 @@ export function BorangSemak({ tiket: t, laksana, tutup }: Prop) {
           </div>
         </div>
       ) : (
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Button onClick={sah} className="min-h-11 bg-emerald-700 hover:bg-emerald-800"><Check className="size-4" aria-hidden /> Sah &amp; sokong pembaikan</Button>
           <Button variant="danger" onClick={() => setSahkanTolak(true)} className="min-h-11"><X className="size-4" aria-hidden /> Tolak aduan</Button>
         </div>
@@ -166,7 +166,7 @@ export function BorangMula({ tiket: t, laksana, tutup }: Prop) {
   return (
     <Panel tajuk="Mulakan kerja pembaikan" ikon={<HardHat className="size-4 text-orange-700" aria-hidden />}>
       <p className="text-sm text-gray-700">Bajet diluluskan: <b className="tabular-nums">{fmtRM(t.kosLulus ?? anggaranKos(t))}</b></p>
-      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px]">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_200px]">
         <div>
           <Label htmlFor={`${id}-k`}>Kontraktor / pelaksana <span className="text-red-700" aria-hidden>*</span></Label>
           <Input id={`${id}-k`} value={kontraktor} onChange={(e) => { setKontraktor(e.target.value); setRalat((r) => ({ ...r, k: undefined })); }} placeholder="Contoh: Syarikat Bina Jaya Enterprise" aria-invalid={!!ralat.k} aria-describedby={`${id}-kb`} className={cn("mt-1", ralat.k && ralatKelas)} />

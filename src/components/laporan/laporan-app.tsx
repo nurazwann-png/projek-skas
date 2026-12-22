@@ -200,7 +200,7 @@ export function LaporanApp() {
                 tajuk="Pencapaian Guru (SKPM 5.4.1)"
                 sub={`${rekod.length} rekod daripada ${bilGuru} guru`}
                 kanan={
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button variant="secondary" disabled={!rekod.length} onClick={() => excel("pencapaian-guru-skpm-5-4-1", "SKPM 5.4.1", kepalaSkpm, barisSkpm)}><Download className="size-4" aria-hidden /> Muat turun Excel</Button>
                     <Button disabled={!rekod.length} onClick={() => window.print()}><Printer className="size-4" aria-hidden /> Cetak / simpan PDF</Button>
                   </div>
@@ -246,7 +246,7 @@ export function LaporanApp() {
                 tajuk={`Prestasi SPM · ${spm.peperiksaan.label}`}
                 sub="GPS dikira daripada markah terkini yang diisi guru · lebih rendah lebih baik"
                 kanan={
-                  <div className="flex gap-2">
+                  <div className="flex flex-wrap gap-2">
                     <Button variant="secondary" disabled={!barisSpm.length} onClick={() => excel("prestasi-spm", "SPM", kepalaSpm, barisSpm)}><Download className="size-4" aria-hidden /> Muat turun Excel</Button>
                     <Button disabled={!barisSpm.length} onClick={() => window.print()}><Printer className="size-4" aria-hidden /> Cetak / simpan PDF</Button>
                   </div>
@@ -293,7 +293,7 @@ export function LaporanApp() {
               <Metrik label="Dinilai layak oleh AI" nilai={ai.layak} nota={`daripada ${ai.denganAI} rekod disemak AI`} />
               <Metrik label="Laporan 'Keputusan AI salah?'" nilai={ai.maklumBalas} nota="Maklum balas pengguna semasa semakan" />
             </div>
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               <Card>
                 <h3 className="text-sm font-semibold text-gray-900">Medan yang paling kerap dibetulkan</h3>
                 {ai.medan.length || ai.bahagian.length ? (

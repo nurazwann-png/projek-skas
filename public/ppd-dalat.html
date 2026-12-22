@@ -588,6 +588,12 @@ a.notice { text-decoration: none; color: inherit; }
   .nav a { min-height: 44px; display: inline-flex; align-items: center; }
   .cari-btn, .btn-umum, .palet-item { min-height: 44px; }
   .inp, select, textarea { min-height: 44px; font-size: 16px; }
+  /* Medan dalam modal mempunyai saiz fon sebaris; 16px mengelakkan zum automatik iOS */
+  .modal-box input, .modal-box select, .modal-box textarea { font-size: 16px !important; }
+  .sk-act button { min-height: 40px; }
+}
+@media (max-width: 480px) {
+  #modal-pengumuman [style*="grid-template-columns:1fr 1fr"] { grid-template-columns: 1fr !important; }
 }
 
 /* ── Responsive ──────────────────────────────────────── */
@@ -880,14 +886,14 @@ a.notice { text-decoration: none; color: inherit; }
 </footer>
 
 <!-- Modal Urus Pengguna (Superadmin) -->
-<div id="modal-pengguna" class="modal-ov" hidden style="align-items:flex-start;padding-top:40px">
+<div id="modal-pengguna" class="modal-ov" role="dialog" aria-modal="true" aria-labelledby="upg-tajuk" hidden style="align-items:flex-start;padding-top:40px">
   <div class="modal-box" style="max-width:860px;max-height:88vh;overflow-y:auto">
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px">
       <div>
         <div id="upg-tajuk" style="font-size:16px;font-weight:800;color:var(--t1)">Urus Pengguna &amp; Peranan</div>
         <div id="upg-terang" style="font-size:12px;color:var(--t3)"></div>
       </div>
-      <button onclick="closeUrusPengguna()" aria-label="Tutup" style="background:none;border:none;cursor:pointer;color:var(--t3);padding:4px">
+      <button onclick="closeUrusPengguna()" aria-label="Tutup" style="background:none;border:none;cursor:pointer;color:var(--t3);padding:10px;margin:-6px">
         <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -910,12 +916,12 @@ a.notice { text-decoration: none; color: inherit; }
     </div>
     <div id="upg-pane-pengguna">
       <div id="upg-kepala" class="upg-kepala" hidden></div>
-      <input class="inp" id="upg-cari" type="search" placeholder="Cari nama atau emel" style="margin-bottom:12px">
+      <input class="inp" id="upg-cari" type="search" aria-label="Cari pengguna" placeholder="Cari nama atau emel" style="margin-bottom:12px">
       <div id="upg-list"></div>
     </div>
     <div id="upg-pane-sekolah" hidden>
       <div style="font-size:12px;color:var(--t3);margin-bottom:10px">Pilih sekolah untuk mengurus penggunanya. Senarai ini juga digunakan semasa pendaftaran: pengguna memilih <b>kod sekolah</b> dan nama sekolah dipaparkan secara automatik.</div>
-      <input class="inp" id="sk-cari" type="search" placeholder="Cari nama atau kod sekolah" style="margin-bottom:10px">
+      <input class="inp" id="sk-cari" type="search" aria-label="Cari sekolah" placeholder="Cari nama atau kod sekolah" style="margin-bottom:10px">
       <form id="sk-form" class="sk-form" novalidate>
         <input type="hidden" id="sk-asal">
         <div><label for="sk-kod">Kod sekolah</label><input class="inp inp-besar" id="sk-kod" placeholder="YEA6105" maxlength="10" autocomplete="off"></div>
@@ -935,15 +941,15 @@ a.notice { text-decoration: none; color: inherit; }
 </div>
 
 <!-- Modal Urus Pengumuman -->
-<div id="modal-pengumuman" class="modal-ov" hidden style="align-items:flex-start;padding-top:60px">
+<div id="modal-pengumuman" class="modal-ov" role="dialog" aria-modal="true" aria-labelledby="pengumuman-tajuk" hidden style="align-items:flex-start;padding-top:60px">
   <div class="modal-box" style="max-width:520px;width:100%;max-height:80vh;overflow-y:auto">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">
       <div>
-        <div style="font-size:16px;font-weight:800;color:var(--t1)">Urus Pengumuman</div>
+        <div id="pengumuman-tajuk" style="font-size:16px;font-weight:800;color:var(--t1)">Urus Pengumuman</div>
         <div style="font-size:12px;color:var(--t3)">Hanya Admin PPD boleh mengurus pengumuman</div>
       </div>
-      <button onclick="closePengumumanModal()"
-        style="background:none;border:none;cursor:pointer;color:var(--t3);padding:4px">
+      <button onclick="closePengumumanModal()" aria-label="Tutup"
+        style="background:none;border:none;cursor:pointer;color:var(--t3);padding:10px;margin:-6px">
         <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
       </button>
     </div>
@@ -953,7 +959,7 @@ a.notice { text-decoration: none; color: inherit; }
       <div style="font-size:13px;font-weight:700;color:var(--t1);margin-bottom:12px">Tambah Pengumuman Baharu</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
         <div>
-          <label style="font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px">Kategori</label>
+          <label for="pengumuman-tag" style="font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px">Kategori</label>
           <select id="pengumuman-tag" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface);color:var(--t1);font-family:inherit">
             <option value="Makluman">Makluman</option>
             <option value="SPM">SPM</option>
@@ -966,17 +972,17 @@ a.notice { text-decoration: none; color: inherit; }
           </select>
         </div>
         <div>
-          <label style="font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px">Tarikh Pengumuman</label>
+          <label for="pengumuman-tarikh" style="font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px">Tarikh Pengumuman</label>
           <input type="date" id="pengumuman-tarikh" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface);color:var(--t1);font-family:inherit;box-sizing:border-box">
         </div>
       </div>
       <div style="margin-bottom:10px">
-        <label style="font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px">Tarikh Akhir Paparan</label>
+        <label for="pengumuman-tamat" style="font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px">Tarikh Akhir Paparan</label>
         <input type="date" id="pengumuman-tamat" style="width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface);color:var(--t1);font-family:inherit;box-sizing:border-box">
         <div style="font-size:11px;color:var(--t3);margin-top:3px">Pengumuman akan disimpan sebagai arkib selepas tarikh ini. Kosongkan jika tiada tarikh akhir.</div>
       </div>
       <div style="margin-bottom:12px">
-        <label style="font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px">Kandungan Pengumuman</label>
+        <label for="pengumuman-teks" style="font-size:11px;font-weight:600;color:var(--t2);display:block;margin-bottom:4px">Kandungan Pengumuman</label>
         <textarea id="pengumuman-teks" rows="3" placeholder="Tulis kandungan pengumuman di sini..."
           style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13px;background:var(--surface);color:var(--t1);font-family:inherit;resize:vertical;box-sizing:border-box"></textarea>
       </div>
@@ -1679,7 +1685,27 @@ function toggleProfileMenu() {
 document.addEventListener('click', e => {
   if (!e.target.closest('#pmenu') && !e.target.closest('#profile-chip')) closeProfileMenu();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeProfileMenu(); closeUrusPengguna(); } });
+/* Fokus dalam modal: dipindah masuk apabila dibuka, Tab kekal di dalam, dikembalikan apabila ditutup */
+const BOLEH_FOKUS = 'button:not([disabled]), [href], input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const fokusAsal = new WeakMap();
+document.querySelectorAll('.modal-ov[role=dialog]').forEach(m => new MutationObserver(() => {
+  if (!m.hidden) {
+    fokusAsal.set(m, document.activeElement);
+    setTimeout(() => { if (!m.contains(document.activeElement)) m.querySelector(BOLEH_FOKUS)?.focus(); }, 50);
+  } else { const asal = fokusAsal.get(m); if (asal && document.contains(asal)) asal.focus(); }
+}).observe(m, { attributes: true, attributeFilter: ['hidden'] }));
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const m = [...document.querySelectorAll('.modal-ov[role=dialog]')].find(x => !x.hidden);
+  if (!m) return;
+  const el = [...m.querySelectorAll(BOLEH_FOKUS)].filter(x => x.offsetParent !== null);
+  if (!el.length) return;
+  const awal = el[0], akhir = el[el.length - 1];
+  if (!m.contains(document.activeElement)) { e.preventDefault(); awal.focus(); }
+  else if (e.shiftKey && document.activeElement === awal) { e.preventDefault(); akhir.focus(); }
+  else if (!e.shiftKey && document.activeElement === akhir) { e.preventDefault(); awal.focus(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeProfileMenu(); closeUrusPengguna(); if (!document.getElementById('modal-pengumuman').hidden) closePengumumanModal(); } });
 
 /* ── Urus pengguna (Superadmin penuh; Admin PPD: Pentadbir Sekolah bagi aplikasinya sahaja) ── */
 const bolehUrusPengguna = lv => lv === 'superadmin' || lv === 'admin';

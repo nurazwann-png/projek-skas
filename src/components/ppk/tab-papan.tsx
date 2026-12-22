@@ -140,7 +140,7 @@ export function TabPapan({ hasil, peraturan, samar, paparan, tanya, lepas }: { h
               ...(lepas ? [<>Perbandingan pada kad di atas ialah berbanding kitaran <b>{lepas.label}</b>.</>] : []),
             ]} />
 
-          <div className="grid gap-6 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
             <KadCartaRingkas tajuk="Top 5 domain latihan" sub="Bilangan guru yang mencapai ambang kritikal" info={<Info k="domain" />} className="xl:col-span-2">
               <BarChart data={top5.map((x) => ({ domain: x.d.nama, "Guru kritikal": x.nilai }))} index="domain" categories={["Guru kritikal"]} colors={["navy"]} layout="horizontal" labelNilai lebarLabel={190} className="h-64" />
             </KadCartaRingkas>
@@ -247,7 +247,7 @@ export function TabPapan({ hasil, peraturan, samar, paparan, tanya, lepas }: { h
               ayat={baris.map((b) => <><b>{b.label}</b>: {b.bil} guru ({b.sasaran.toLowerCase()}) perlu latihan{b.senarai[0] ? <>; skor sekolah paling rendah ialah {b.senarai[0].nama} ({b.senarai[0].std5[b.std]})</> : null}.</>)} />
             {baris.map((b) => (
               <KadCartaRingkas key={b.std} tajuk={b.label} sub={`${b.sasaran}. ${b.dm ? `${b.bil} guru kritikal dalam "${b.dm.nama}".` : "Tiada domain berkategori ini dalam peraturan."}`} info={<Info k="skas5" />}>
-                <div className="grid gap-6 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-slate-700">10 skor sekolah terendah</h3>
                     <BarChart data={b.senarai.slice(0, 10).map((s) => ({ sekolah: s.nama, Skor: s.std5[b.std] ?? 0 }))} index="sekolah" categories={["Skor"]} colors={["blue"]} layout="horizontal" domain={[0, 100]} labelNilai lebarLabel={150} className="mt-2 h-80" />

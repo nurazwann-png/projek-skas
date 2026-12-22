@@ -46,11 +46,15 @@
 .pb-pratonton{display:flex;align-items:center;gap:10px;padding:10px 12px 0;background:#fff}
 .pb-pratonton img{height:56px;max-width:120px;object-fit:cover;border-radius:8px;border:1px solid #dde3eb}
 .pb-pratonton span{flex:1;font-size:12px;color:#475467}
-.pb-pratonton button{border:0;background:#f2f4f7;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px;color:#475467}
+.pb-pratonton button{border:0;background:#f2f4f7;border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:16px;color:#475467}
 .pb-m.saya img{display:block;max-width:100%;max-height:160px;border-radius:8px;margin-bottom:6px}
 .pb-panel.seret{outline:3px dashed #c8962a;outline-offset:-6px}
 .pb-nota{font-size:11px;color:#6b7686;padding:0 14px 10px;background:#fff}
-@media (max-width:560px){.pb-btn span{display:none}.pb-btn{width:50px;padding:0;justify-content:center}}
+@media (max-width:560px){.pb-btn span{display:none}.pb-btn{width:50px;padding:0;justify-content:center}
+/* Ruang di hujung halaman supaya butang terapung tidak menutup butang terakhir borang */
+body{padding-bottom:max(84px,env(safe-area-inset-bottom,0px))}
+/* Sembunyikan butang semasa menaip di telefon supaya tidak menutup medan */
+body:has(input:focus,textarea:focus,select:focus) .pb-btn:not(:focus){display:none}}
 /* Analisis PPK: data yang dihantar oleh alat yang dijalankan di pelayar */
 .pb-jejak{align-self:stretch;font-size:12px;background:#f7f9fc;border:1px solid #dde3eb;border-radius:10px;padding:7px 10px}
 .pb-jejak summary{cursor:pointer;font-weight:600;color:#344054}
@@ -91,7 +95,7 @@
     });
   }
   async function lampir(fail) {
-    try { gambar = await sediaGambar(fail); paparPratonton(); panel.querySelector('textarea').focus(); }
+    try { gambar = await sediaGambar(fail); paparPratonton(); fokus(panel.querySelector('textarea')); }
     catch (e) { tambah(esc(e.message), 'pb-m ralat'); }
   }
   function paparPratonton() {
@@ -227,12 +231,12 @@
       if (g) { gambar = g; paparPratonton(); } // kekalkan gambar supaya boleh cuba semula
       tambah(esc(e.message || 'Ralat tidak dijangka.'), 'pb-m ralat');
     }
-    sibuk = false; bh.disabled = false; ta.focus();
+    sibuk = false; bh.disabled = false; fokus(ta);
   }
   // soalan (pilihan): dihantar terus, contohnya daripada butang "Tanya Pembantu tentang ini" dalam Analisis PPK
   function buka(soalan) {
     if (typeof soalan === 'string' && soalan.trim()) { buka(); hantar(soalan); return; }
-    if (panel) { panel.hidden = false; btn.hidden = true; panel.querySelector('textarea').focus(); return; }
+    if (panel) { panel.hidden = false; btn.hidden = true; fokus(panel.querySelector('textarea')); return; }
     panel = document.createElement('div');
     panel.className = 'pb-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Pembantu AI');
     panel.innerHTML = `<div class="pb-kepala">${IKON.replace('<svg', '<svg style="width:22px;height:22px;fill:none;stroke:#f3d68a;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"')}
@@ -269,9 +273,12 @@
       const f = [...(e.dataTransfer?.files || [])].find(x => /^image\//.test(x.type));
       if (f) { e.preventDefault(); lampir(f); }
     });
-    ta.focus();
+    fokus(ta);
+    // Escape menutup panel dari mana-mana elemen di dalamnya, bukan hanya kotak teks
+    panel.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target !== ta) tutup(); });
   }
   // senyap: ditutup oleh skrip lain (contohnya lawatan berpandu), jadi fokus tidak dipindahkan ke butang
+  const fokus = el => { if (matchMedia('(pointer:fine)').matches) el.focus(); };
   function tutup(senyap) { if (!panel || panel.hidden) return; panel.hidden = true; btn.hidden = false; if (!senyap) btn.focus(); }
   btn.onclick = () => buka();
   window.PPDPembantu = { buka, tutup };

@@ -85,7 +85,7 @@ function Badan({ k, marks, bukaPelajar, bukaRekod }: { k: Kelas; marks: Marks; b
 
           <Lms k={k} a={a} terkini={terkini} />
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {adaUjian.length >= 2 && (
               <KadCarta
                 tajuk="Trend markah purata kelas"

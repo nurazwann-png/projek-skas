@@ -195,7 +195,7 @@ function Rangka() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => <div key={i} className="h-28 rounded-lg bg-gray-200/70" />)}
       </div>
-      <div className="grid gap-4 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
         <div className="h-80 rounded-lg bg-gray-200/70" />
         <div className="h-80 rounded-lg bg-gray-200/70" />
       </div>

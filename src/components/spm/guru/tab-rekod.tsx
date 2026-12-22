@@ -278,7 +278,7 @@ function SelIsi<T>({ lajur, nilai, label, tafsir, papar, simpan, ralat }: { laju
       onChange={() => salah && setSalah(false)}
       onBlur={(e) => selesai(e.currentTarget)}
       onKeyDown={kekunci}
-      className={cn("w-20 rounded-md border bg-white px-2 py-1.5 text-center text-sm font-medium text-gray-900 tabular-nums shadow-xs outline-none placeholder:text-gray-400 focus:ring-2", salah ? "border-red-500 focus:ring-red-500/20" : "border-gray-300 focus:border-[#13406e] focus:ring-[#13406e]/20")}
+      className={cn("w-20 rounded-md border bg-white px-2 py-1.5 text-center text-base sm:text-sm font-medium text-gray-900 tabular-nums shadow-xs outline-none placeholder:text-gray-400 focus:ring-2", salah ? "border-red-500 focus:ring-red-500/20" : "border-gray-300 focus:border-[#13406e] focus:ring-[#13406e]/20")}
     />
   );
 }

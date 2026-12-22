@@ -153,6 +153,7 @@ html,body{height:100%;font-family:var(--b);font-size:14px;line-height:1.5;backgr
 
 /* --- Cards ---------------------------------------------------- */
 .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+[role=button]:focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px}
 .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:18px 20px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);transition:transform .2s,box-shadow .2s;overflow:hidden;position:relative}
 .stat-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(15,23,42,.12),0 16px 40px rgba(15,23,42,.08)}
 .stat-ico{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -343,6 +344,8 @@ html,body{height:100%;font-family:var(--b);font-size:14px;line-height:1.5;backgr
 .fg.perlu-sah .fi,.fg.perlu-sah .cdd-btn{box-shadow:0 0 0 2px color-mix(in srgb,var(--ppd-warn) 40%,transparent)}
 .semak-simpul-nota{font-size:12px;color:var(--t2);line-height:1.55;padding:9px 12px;border-radius:8px;margin-bottom:12px;background:color-mix(in srgb,var(--ppd-warn) 8%,transparent);border:1px solid color-mix(in srgb,var(--ppd-warn) 30%,transparent)}
 @media (max-width:560px){.semak-fail{flex-wrap:wrap}.semak-fbtn{width:100%;justify-content:flex-end}}
+/* Skrin sentuh: medan 16px supaya iOS tidak zum automatik semasa menaip */
+@media (pointer:coarse){.fi,.fs,.fta,input,select,textarea{font-size:16px!important}}
 .semak-aksi{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px}
 .semak-nota{font-size:11.5px;color:var(--t3);flex:1 1 240px}
 .semak-spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:semakPusing .8s linear infinite;vertical-align:-2px;margin-right:8px}
@@ -466,7 +469,7 @@ html,body{height:100%;font-family:var(--b);font-size:14px;line-height:1.5;backgr
 .pf-section-hdr{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#13406e;border-bottom:2px solid #dbe6f2;padding-bottom:8px;margin-bottom:12px}
 .pf-field{display:flex;flex-direction:column;gap:3px;padding:6px 0;border-bottom:1px solid var(--bdr,#f1f5f9)}
 .pf-field:last-child{border-bottom:none}
-.pf-lbl{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#94a3b8}
+.pf-lbl{font-size:.72rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:#64748b}
 .pf-val{font-size:.92rem;color:var(--fg,#1e293b);font-weight:500}
 .pf-inp{font-size:.92rem;color:var(--fg,#1e293b);background:var(--bg,#e6eef7);border:1.5px solid #13406e;border-radius:6px;padding:5px 9px;outline:none;width:100%;box-sizing:border-box}
 .pf-stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
@@ -892,9 +895,11 @@ function pasangMenuMudah(app) {
   if (!tb || !sb) return;
   const tutup = () => app.classList.remove('menu-buka');
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'tb-menu'; b.setAttribute('aria-label', 'Buka menu');
+  b.type = 'button'; b.className = 'tb-menu'; b.setAttribute('aria-label', 'Buka menu'); b.setAttribute('aria-expanded', 'false');
   b.innerHTML = '<svg viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>';
   b.addEventListener('click', () => app.classList.add('menu-buka'));
+  // aria-expanded mengikut keadaan menu (dibuka/ditutup dari beberapa tempat)
+  new MutationObserver(() => b.setAttribute('aria-expanded', String(app.classList.contains('menu-buka')))).observe(app, { attributes: true, attributeFilter: ['class'] });
   tb.prepend(b);
   // Butang ? membuka semula lawatan berpandu
   const bantu = document.createElement('button');
@@ -907,7 +912,96 @@ function pasangMenuMudah(app) {
   app.appendChild(latar);
   sb.addEventListener('click', e => { if (e.target.closest('button, a')) tutup(); });
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('app')?.classList.remove('menu-buka'); });
+/* -- Papan kekunci: elemen <div> boleh klik (kad penapis, baris rekod, kad guru, notifikasi) -------
+   Paparan dilukis semula sebagai HTML, jadi atribut diberi oleh pemerhati DOM selepas setiap lukisan. */
+const BOLEH_KLIK = '.stat-card[data-tfilter], .stat-card[data-safilter], .rec-row, .panel[data-teacher], .ach-row[data-detail], .notif-item';
+function aksesKlik(akar) {
+  akar.querySelectorAll?.(BOLEH_KLIK).forEach(el => {
+    if (el.tagName === 'BUTTON' || el.tagName === 'A') return;
+    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    if (!el.hasAttribute('tabindex')) el.tabIndex = 0;
+    // Kad penapis: aktif ditanda dengan garis luar berwarna
+    if (el.matches('.stat-card')) el.setAttribute('aria-pressed', String(!!el.style.outline && el.style.outline !== 'none' && !el.style.outline.startsWith('none')));
+  });
+}
+new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(n => { if (n.nodeType === 1) { aksesKlik(n); if (n.matches?.(BOLEH_KLIK)) aksesKlik(n.parentElement); } }); })
+  .observe(document.body, { childList: true, subtree: true });
+aksesKlik(document);
+/* Dialog SK@S: fokus dipindah masuk apabila dibuka, Tab kekal di dalam, dikembalikan apabila ditutup */
+const DIALOG_SKAS = '#modal-delete, #modal-sfdetail-delete, #teacher-crud-modal, #skl-del-modal';
+const FOKUS_SKAS = 'button:not([disabled]), [href], input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const dialogTerbuka = () => [...document.querySelectorAll(DIALOG_SKAS)].filter(d => getComputedStyle(d).display !== 'none').pop();
+let dialogAktif = null, fokusSebelum = null;
+new MutationObserver(() => {
+  const d = dialogTerbuka() || null;
+  if (d === dialogAktif) return;
+  if (d) { if (!dialogAktif) fokusSebelum = document.activeElement; setTimeout(() => { if (!d.contains(document.activeElement)) d.querySelector(FOKUS_SKAS)?.focus(); }, 30); }
+  else if (fokusSebelum && document.contains(fokusSebelum)) fokusSebelum.focus();
+  dialogAktif = d;
+}).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const d = dialogTerbuka(); if (!d) return;
+  const el = [...d.querySelectorAll(FOKUS_SKAS)].filter(x => x.offsetParent !== null);
+  if (!el.length) return;
+  const awal = el[0], akhir = el[el.length - 1];
+  if (!d.contains(document.activeElement)) { e.preventDefault(); awal.focus(); }
+  else if (e.shiftKey && document.activeElement === awal) { e.preventDefault(); akhir.focus(); }
+  else if (!e.shiftKey && document.activeElement === akhir) { e.preventDefault(); awal.focus(); }
+});
+/* Menu lungsur khas (cdd): peranan ARIA listbox, anak panah atas/bawah, Home/End, Escape kembali ke butang */
+new MutationObserver(ms => {
+  for (const m of ms) {
+    m.addedNodes.forEach(n => {
+      if (n.nodeType !== 1 || !n.classList.contains('cdd-list')) return;
+      const btn = n.parentElement?.querySelector('.cdd-btn');
+      n.setAttribute('role', 'listbox');
+      const lbl = btn?.closest('.fg')?.querySelector('.fl');
+      if (lbl) n.setAttribute('aria-label', lbl.textContent.replace('*', '').trim());
+      const opts = [...n.querySelectorAll('.cdd-opt')];
+      opts.forEach(o => { o.setAttribute('role', 'option'); o.setAttribute('aria-selected', String(o.classList.contains('selected'))); o.tabIndex = -1; });
+      btn?.setAttribute('aria-expanded', 'true');
+      (opts.find(o => o.classList.contains('selected')) || opts[0])?.focus();
+    });
+    m.removedNodes.forEach(n => {
+      if (n.nodeType === 1 && n.classList.contains('cdd-list')) m.target.querySelector?.('.cdd-btn')?.setAttribute('aria-expanded', 'false');
+    });
+  }
+}).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('keydown', e => {
+  const senarai = e.target.closest?.('.cdd-list');
+  if (senarai) {
+    const opts = [...senarai.querySelectorAll('.cdd-opt')], i = opts.indexOf(e.target);
+    const ke = j => { e.preventDefault(); opts[(j + opts.length) % opts.length]?.focus(); };
+    if (e.key === 'ArrowDown') ke(i + 1);
+    else if (e.key === 'ArrowUp') ke(i - 1);
+    else if (e.key === 'Home') ke(0);
+    else if (e.key === 'End') ke(opts.length - 1);
+    else if (e.key === 'Escape' || e.key === 'Tab') {
+      const btn = senarai.parentElement.querySelector('.cdd-btn');
+      if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); }
+      senarai.remove(); btn?.classList.remove('open'); if (e.key === 'Escape') btn?.focus();
+    }
+    return;
+  }
+  // Anak panah bawah pada butang membuka senarai
+  if (e.key === 'ArrowDown' && e.target.matches?.('.cdd-btn') && !e.target.classList.contains('open')) { e.preventDefault(); e.target.click(); }
+}, true);
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.(BOLEH_KLIK) && e.target.getAttribute('role') === 'button') { e.preventDefault(); e.target.click(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  // Tutup dialog yang sedang dibuka melalui butang Batal/Tutupnya sendiri supaya keadaan dibersihkan seperti biasa
+  const dialog = [...document.querySelectorAll('#modal-delete, #modal-sfdetail-delete, #teacher-crud-modal, #skl-del-modal')]
+    .filter(d => getComputedStyle(d).display !== 'none').pop();
+  if (dialog) {
+    const batal = [...dialog.querySelectorAll('button')].find(b => /^(Batal|Tutup|×)$/i.test(b.textContent.trim()) || /tutup|batal/i.test(b.getAttribute('aria-label') || ''));
+    if (batal) batal.click(); else if (dialog.id.endsWith('-modal')) dialog.remove(); else dialog.style.display = 'none';
+    return;
+  }
+  document.getElementById('app')?.classList.remove('menu-buka');
+});
 
 /* -- Sidebar --------------------------------------------------- */
 function sidebar() {
@@ -1440,7 +1534,7 @@ function viewRecordDetail() {
     </div>
 
     <!-- Delete confirmation modal -->
-    <div id="modal-delete" style="display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.45)">
+    <div id="modal-delete" role="dialog" aria-modal="true" aria-label="Padam rekod" style="display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.45)">
       <div style="background:var(--surface);border-radius:16px;padding:24px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)">
         <div style="font-size:16px;font-weight:800;color:var(--t1);margin-bottom:8px">Padam Rekod?</div>
         <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:20px">Rekod <b>${esc(r.program)}</b> akan dipadam secara kekal. Tindakan ini tidak boleh dibatalkan.</div>
@@ -1513,7 +1607,7 @@ function cdd(id, opts, val, placeholder) {
   const label = sel ? sel.label : placeholder;
   const isPlaceholder = !sel;
   return `<div class="cdd" id="cdd-${id}">
-    <button type="button" class="cdd-btn${isPlaceholder?' placeholder':''}" data-cdd="${id}">
+    <button type="button" class="cdd-btn${isPlaceholder?' placeholder':''}" data-cdd="${id}" aria-haspopup="listbox" aria-expanded="false">
       <span>${label}</span>
       <svg class="cdd-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
     </button>
@@ -2588,18 +2682,18 @@ function viewForm() {
         <div class="pb" style="display:flex;flex-direction:column;gap:13px">
 
           <div class="${fgAI('program')}">
-            <label class="fl">Nama Program / Pertandingan <span class="req">*</span>${labelAI('program')}</label>
+            <label for="f-program" class="fl">Nama Program / Pertandingan <span class="req">*</span>${labelAI('program')}</label>
             <input class="fi" id="f-program" placeholder="cth. Pertandingan Penulisan Esei Guru Kebangsaan 2024..." value="${esc(f.program)}">
           </div>
 
           <div class="frow">
             <div class="${fgAI('tarikhmula')}">
-              <label class="fl">Tarikh Mula <span class="req">*</span>${labelAI('tarikhmula')}</label>
+              <label for="f-tmula" class="fl">Tarikh Mula <span class="req">*</span>${labelAI('tarikhmula')}</label>
               <input class="fi" type="date" id="f-tmula" value="${f.tarikhmula}">
               ${f._ai?.tahunSahaja && !f.tarikhmula ? `<div class="level-note">AI hanya mengesan tahun ${f._ai.tahunSahaja}. Sila isi tarikh penuh.</div>` : ''}
             </div>
             <div class="fg">
-              <label class="fl">Tarikh Tamat</label>
+              <label for="f-takhir" class="fl">Tarikh Tamat</label>
               <input class="fi" type="date" id="f-takhir" value="${f.tarikhakhir}">
             </div>
           </div>
@@ -2637,7 +2731,7 @@ function viewForm() {
 
           <div class="frow">
             <div class="${fgAI('pengesahan')}">
-              <label class="fl">Jenis Pengesahan <span class="req">*</span>${labelAI('pengesahan')}</label>
+              <label for="f-pengesahan" class="fl">Jenis Pengesahan <span class="req">*</span>${labelAI('pengesahan')}</label>
               <input class="fi" id="f-pengesahan" placeholder="cth. Sijil KPM, Surat JPN, Lesen AFC..." value="${esc(f.pengesahan)}">
               <div class="level-note">Dokumen rasmi yang mengesahkan pencapaian ini</div>
             </div>
@@ -2655,7 +2749,7 @@ function viewForm() {
         <div class="ph"><span class="pt">Catatan Tambahan</span></div>
         <div class="pb">
           <div class="fg">
-            <label class="fl">Catatan (jika ada)</label>
+            <label for="f-catatan" class="fl">Catatan (jika ada)</label>
             <textarea class="fta" id="f-catatan" placeholder="Maklumat tambahan yang berkaitan...">${esc(f.catatan)}</textarea>
           </div>
         </div>
@@ -3548,7 +3642,7 @@ function viewSchoolAchievementDetail() {
     </div>
 
     <!-- Delete confirmation modal -->
-    <div id="modal-sfdetail-delete" style="display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.45)">
+    <div id="modal-sfdetail-delete" role="dialog" aria-modal="true" aria-label="Padam rekod" style="display:none;position:fixed;inset:0;z-index:500;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.45)">
       <div style="background:var(--surface);border-radius:16px;padding:24px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)">
         <div style="font-size:16px;font-weight:800;color:var(--t1);margin-bottom:8px">Padam Rekod?</div>
         <div style="font-size:13px;color:var(--t2);line-height:1.6;margin-bottom:20px">Rekod <b>${esc(r.program)}</b> akan dipadam secara kekal. Tindakan ini tidak boleh dibatalkan.</div>
@@ -3658,7 +3752,7 @@ function viewSchoolForm() {
       ${sf._ai?.namaSekolah ? `<div class="semak-sekolah sp-ok" style="margin:0"><span>✓</span><div>Penerima pada dokumen: <b>${esc(sf._ai.namaSekolah)}</b></div></div>` : ''}
 
       <div class="${fgAI('program', sf)}">
-        <label class="fl">Nama Program / Pertandingan / Anugerah <span class="req">*</span>${labelAI('program', sf)}</label>
+        <label for="sf-program" class="fl">Nama Program / Pertandingan / Anugerah <span class="req">*</span>${labelAI('program', sf)}</label>
         <input class="fi" id="sf-program" placeholder="cth. Anugerah Sekolah Cemerlang Sukan PPD Dalat 2026" value="${esc(sf.program)}">
       </div>
 
@@ -3668,7 +3762,7 @@ function viewSchoolForm() {
           ${cdd('sf-level', LEVELS.map(l=>({val:l.key,label:l.label})), sf.level, '-- Pilih Peringkat --')}
         </div>
         <div class="${fgAI('tarikh', sf)}">
-          <label class="fl">Tarikh <span class="req">*</span>${labelAI('tarikh', sf)}</label>
+          <label for="sf-tarikh" class="fl">Tarikh <span class="req">*</span>${labelAI('tarikh', sf)}</label>
           <input class="fi" type="date" id="sf-tarikh" value="${sf.tarikh}" min="${TAHUN_SEMASA}-01-01" max="${TAHUN_SEMASA}-12-31">
           ${sf._ai?.tahunSahaja && !sf.tarikh ? `<div class="fn" style="margin-top:4px">AI hanya mengesan tahun ${sf._ai.tahunSahaja}. Sila isi tarikh penuh.</div>` : ''}
         </div>
@@ -3700,7 +3794,7 @@ function viewSchoolForm() {
       </div>
 
       <div class="fg">
-        <label class="fl">Catatan (Pilihan)</label>
+        <label for="sf-catatan" class="fl">Catatan (Pilihan)</label>
         <textarea class="fi" id="sf-catatan" rows="2" placeholder="Maklumat tambahan...">${esc(sf.catatan)}</textarea>
       </div>
 
@@ -4766,7 +4860,7 @@ function buildApp() {
     <div class="main">
       <div class="topbar">
         <div class="tb-info"><div class="g">Admin PPD &middot; PPD Dalat</div><div class="n">${buildTopbarTitle()}</div></div>
-        <button id="ppd-bell-btn" class="bell-btn" style="position:relative">${IC.bell}${bellBadge}</button>
+        <button id="ppd-bell-btn" class="bell-btn" aria-label="Notifikasi" style="position:relative">${IC.bell}${bellBadge}</button>
       </div>
       <div class="content">${contentHtml}</div>
     </div>`;
@@ -4851,33 +4945,33 @@ function bind() {
 
   // --- Teacher CRUD helpers ---
   const teacherModalStyle='position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.45)';
-  const teacherCardStyle='background:var(--card);border-radius:16px;padding:24px;max-width:440px;width:100%;box-shadow:0 8px 32px rgba(0,0,0,.18)';
+  const teacherCardStyle='background:var(--card);border-radius:16px;padding:24px;max-width:440px;width:100%;max-height:90dvh;overflow:auto;box-shadow:0 8px 32px rgba(0,0,0,.18)';
 
   function openTeacherModal(tid) {
     const existing=document.getElementById('teacher-crud-modal'); if(existing)existing.remove();
     const teacher=tid?S.teachers.find(x=>x.id===tid):null;
     const ov=document.createElement('div');
-    ov.id='teacher-crud-modal';
+    ov.id='teacher-crud-modal'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label', tid ? 'Kemas kini guru' : 'Tambah guru');
     ov.style.cssText=teacherModalStyle;
     const title=teacher?'Edit Maklumat Guru':'Tambah Guru Baharu';
     ov.innerHTML=`<div style="${teacherCardStyle}">
       <div style="font-size:16px;font-weight:800;margin-bottom:18px;color:var(--t1)">${title}</div>
       <div style="display:flex;flex-direction:column;gap:12px">
         <div>
-          <label style="font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px">Nama *</label>
+          <label for="tcm-name" style="font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px">Nama *</label>
           <input id="tcm-name" type="text" class="input" value="${esc(teacher?teacher.name:'')}" placeholder="Nama penuh guru" style="width:100%;box-sizing:border-box${teacher?';opacity:.7':''}"${teacher?' readonly title="Nama diurus oleh pemilik akaun atau Superadmin"':''}>
         </div>
         ${PPDProfil.medan('tcm', teacher?teacher.jawatan:'', teacher?teacher.gred:'', {cls:'input', gayaLabel:'font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px'})}
         <div>
-          <label style="font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px">Mata Pelajaran</label>
+          <label for="tcm-mp" style="font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px">Mata Pelajaran</label>
           <input id="tcm-mp" type="text" class="input" value="${esc(teacher&&teacher.mataPelajaran?teacher.mataPelajaran:'')}" placeholder="Contoh: Matematik" style="width:100%;box-sizing:border-box">
         </div>
         <div>
-          <label style="font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px">E-mel</label>
+          <label for="tcm-emel" style="font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px">E-mel</label>
           <input id="tcm-emel" type="email" class="input" value="${esc(teacher&&teacher.emel?teacher.emel:'')}" placeholder="nama@moe-dl.edu.my" style="width:100%;box-sizing:border-box${teacher?';opacity:.7':''}"${teacher?' readonly':''}>
         </div>
         <div>
-          <label style="font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px">Tahun Mula Berkhidmat</label>
+          <label for="tcm-tahun" style="font-size:11.5px;font-weight:600;color:var(--t3);display:block;margin-bottom:4px">Tahun Mula Berkhidmat</label>
           <input id="tcm-tahun" type="number" class="input" min="1980" max="2026" value="${teacher&&teacher.tahunMula?teacher.tahunMula:''}" placeholder="Contoh: 2015" style="width:100%;box-sizing:border-box">
         </div>
       </div>
@@ -5148,7 +5242,7 @@ function bind() {
     let ov=document.getElementById('skl-del-modal');
     if(ov)ov.remove();
     ov=document.createElement('div');
-    ov.id='skl-del-modal';
+    ov.id='skl-del-modal'; ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-label','Padam rekod');
     ov.style.cssText='position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.45)';
     ov.innerHTML=`<div style="background:var(--surface);border-radius:16px;padding:24px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)">
       <div style="font-size:16px;font-weight:800;color:var(--t1);margin-bottom:8px">Padam Rekod?</div>

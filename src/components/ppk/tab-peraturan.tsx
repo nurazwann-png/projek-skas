@@ -129,7 +129,7 @@ export function TabPeraturan({ disahkan, lalai, bolehSahkan, sahkan, versi, data
           <ChevronDown className="size-4 text-gray-500 transition group-open:rotate-180" aria-hidden />
         </summary>
       <div className="border-t border-gray-100 p-5">
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
           <div className="min-w-0">
             <Label htmlFor="ppk-teks">Teks garis panduan JPN</Label>
             <Textarea id="ppk-teks" rows={7} value={teks} onChange={(e) => setTeks(e.target.value)} placeholder="Tampal teks garis panduan, matriks pemberatan, definisi domain latihan dan syarat ambang di sini…" />

@@ -49,7 +49,7 @@ export function ButangTetapanPeperiksaan({ data, pengguna, selepas }: { data: PP
       <Modal buka={buka} tutup={() => setBuka(false)} tajuk="Tetapan Peperiksaan Semasa" lebar="max-w-lg"
         sub="Peperiksaan yang markahnya sedang diisi oleh guru. Dipaparkan dalam Fokus Semasa dashboard, Tugasan Saya guru dan amaran pengisian.">
         <div className="grid gap-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div><Label htmlFor="tp-key">Peperiksaan</Label>
               <Select id="tp-key" value={borang.key} onChange={(e) => setBorang({ ...borang, key: e.target.value as UjianKey })}>
                 {(Object.keys(LABEL) as UjianKey[]).map((k) => <option key={k} value={k}>{LABEL[k]}</option>)}

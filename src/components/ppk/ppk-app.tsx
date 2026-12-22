@@ -70,6 +70,15 @@ export function PpkApp() {
   const [tutupPeti, setTutupPeti] = useState(false);
   const [glosari, setGlosari] = useState(false);
   const [menuBantuan, setMenuBantuan] = useState(false);
+  // Menu Bantuan ditutup dengan Escape atau sentuhan di luar (tiada hover pada skrin sentuh)
+  const kotakBantuan = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuBantuan) return;
+    const luar = (e: PointerEvent) => { if (!kotakBantuan.current?.contains(e.target as Node)) setMenuBantuan(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuBantuan(false); };
+    document.addEventListener("pointerdown", luar); document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", luar); document.removeEventListener("keydown", esc); };
+  }, [menuBantuan]);
   const [laci, setLaci] = useState<Sasaran>(null);
   // Hantar soalan terus kepada Pembantu Portal (butang "Tanya Pembantu tentang ini" dan "Minta Pembantu isi draf")
   const tanyaEjen = useCallback((teks: string) => { window.PPDPembantu?.buka(teks); }, []);
@@ -463,7 +472,7 @@ export function PpkApp() {
               </div>
               {sedia && (
                 <div className="flex shrink-0 items-center gap-1.5">
-                  <PilihPeranan className="hidden sm:inline-flex" label={superadmin ? "Superadmin" : adminPpk ? "Admin Analisis PPK" : "Pegawai PPD"} />
+                  <PilihPeranan label={superadmin ? "Superadmin" : adminPpk ? "Admin Analisis PPK" : "Pegawai PPD"} />
                   {adminPpk && !ringkas && <ButangPengumuman app="ppk" />}
                   {adminPpk && (
                     <button type="button" onClick={tukarRingkas} aria-pressed={ringkas} title={ringkas ? "Kembali ke paparan penuh Admin" : "Paparan ringkas (seperti pegawai biasa)"}
@@ -475,7 +484,7 @@ export function PpkApp() {
                     className={`grid size-9 place-items-center rounded-lg border ${samar ? "border-amber-300 bg-amber-50 text-amber-800" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}>
                     {samar ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}<span className="sr-only">Mod pembentangan</span>
                   </button>}
-                  <div className="relative">
+                  <div className="relative" ref={kotakBantuan}>
                     <button type="button" data-bantuan onClick={() => setMenuBantuan((v) => !v)} aria-expanded={menuBantuan} aria-haspopup="menu" title="Bantuan" className="grid size-9 place-items-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">
                       <CircleHelp className="size-4" aria-hidden /><span className="sr-only">Bantuan</span>
                     </button>

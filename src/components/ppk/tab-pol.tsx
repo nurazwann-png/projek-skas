@@ -186,7 +186,7 @@ export function TabPol({ hasil, peraturan, versi, samar, rancangan, kehadiran, s
                       <td className="px-3 py-4 text-right whitespace-nowrap tabular-nums">{kos.jumlah ? RM(kos.jumlah) : <span className="text-slate-400">–</span>}</td>
                       <td className="px-3 py-4"><span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset ${status.k}`}>{status.t}</span></td>
                       <td className="py-4 pr-6 pl-3 text-right">
-                        <button type="button" aria-expanded={dibuka} aria-label={`${dibuka ? "Tutup" : "Buka"} butiran ${b.tajuk}`} onClick={(e) => { e.stopPropagation(); setBuka(dibuka ? null : d.id); }} className="rounded-lg p-1 text-slate-500 hover:bg-slate-100">
+                        <button type="button" aria-expanded={dibuka} aria-label={`${dibuka ? "Tutup" : "Buka"} butiran ${b.tajuk}`} onClick={(e) => { e.stopPropagation(); setBuka(dibuka ? null : d.id); }} className="-m-1 rounded-lg p-2 text-slate-500 hover:bg-slate-100">
                           <ChevronDown className={`size-4 transition ${dibuka ? "rotate-180" : ""}`} aria-hidden />
                         </button>
                       </td>
@@ -201,7 +201,7 @@ export function TabPol({ hasil, peraturan, versi, samar, rancangan, kehadiran, s
                                 <h4 className="text-sm font-semibold text-slate-900">Latihan dirancang untuk keperluan ini ({ls.length})</h4>
                                 <Button onClick={() => rancang(d.id)}><FilePlus2 className="size-4" aria-hidden /> Rancang latihan</Button>
                               </div>
-                              {ls.length ? <div className="grid gap-2 xl:grid-cols-2">{ls.map((l) => <KadLatihan key={l.id} l={l} ctx={ctx} buka={() => bukaLatihan(l)} tunjukPemilik />)}</div>
+                              {ls.length ? <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">{ls.map((l) => <KadLatihan key={l.id} l={l} ctx={ctx} buka={() => bukaLatihan(l)} tunjukPemilik />)}</div>
                                 : <p className="text-sm text-slate-500">Belum ada latihan. Cadangan sistem: <b>{b.cad.kaedah} · {b.cad.peringkat} · {b.cad.jenis}</b>. {b.cad.sebab}</p>}
                             </div>
                             {!samar && kumpulan.map((k) => (

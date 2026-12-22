@@ -553,7 +553,7 @@
     const peta = new g.Map(petaEl, {
       mapId: konfig.mapId, center: { lat: PPD.lat, lng: PPD.lng }, zoom: 11,
       // Satu jari menyeret peta, dua jari (pinch) zum
-      gestureHandling: 'greedy', clickableIcons: false,
+      gestureHandling: matchMedia('(pointer: coarse)').matches ? 'cooperative' : 'greedy', clickableIcons: false,
       fullscreenControl: SENTUH, fullscreenControlOptions: { position: P.RIGHT_TOP },
       mapTypeControl: true, mapTypeControlOptions: { position: P.TOP_RIGHT, style: g.MapTypeControlStyle.DROPDOWN_MENU },
       zoomControl: true, zoomControlOptions: { position: P.RIGHT_BOTTOM },

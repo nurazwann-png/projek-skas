@@ -30,7 +30,7 @@ function PanelDimensi({ j, dim }: { j: Jurang | null; dim: DimensiJurang }) {
   const teruk = j.magnitud >= 1 ? "error" : j.magnitud >= 0.5 ? "warning" : "success";
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <KadCarta
           tajuk={`GPS mengikut ${DIMENSI[dim].tajuk.toLowerCase()}`}
           sub="Markah terkini · lebih rendah lebih baik"
@@ -76,7 +76,7 @@ function PanelRingkasan({ d }: { d: PropTab["d"] }) {
   const senarai = (Object.keys(DIMENSI) as DimensiJurang[]).map((dim) => d.jurang[dim]).filter((j): j is Jurang => j !== null).sort((a, b) => b.magnitud - a.magnitud);
   if (!senarai.length) return <Callout variant="neutral" tajuk="Data belum mencukupi" />;
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <KadCarta
         tajuk="Magnitud jurang mengikut dimensi"
         sub="Beza GPS antara kumpulan terbaik dan terlemah"
@@ -134,7 +134,7 @@ function PanelLMS({ d }: { d: PropTab["d"] }) {
         <Metrik label="Belum lengkap" nilai={j.belum} tona={j.belum ? "sederhana" : null} nota="Markah BM atau Sejarah belum diisi" />
         <Metrik label="Jumlah murid" nilai={j.jumlah} />
       </dl>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <KadCarta
           tajuk="Status LMS mengikut sekolah"
           sub="Bilangan murid"
@@ -201,7 +201,7 @@ export function TabBench({ d }: PropTab) {
   return (
     <div className="space-y-5">
       <TajukBahagian tajuk="Penanda aras sekolah" sub="Perbandingan prestasi antara sekolah dalam daerah" />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <KadCarta
           tajuk="Profil GPS subjek"
           sub={`${top.length} sekolah terbaik berbanding purata daerah`}
@@ -294,7 +294,7 @@ export function TabSubjek({ d }: PropTab) {
         </ul>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <KadCarta
           tajuk="Purata GPS setiap subjek"
           sub="Seluruh daerah · disusun daripada yang paling lemah"

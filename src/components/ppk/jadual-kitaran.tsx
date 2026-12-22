@@ -50,7 +50,7 @@ export function JadualKitaran({ jadual, simpan, pengguna }: { jadual: Jadual; si
       <h3 className="mt-5 mb-2 text-sm font-semibold text-slate-900">Garis masa</h3>
       <div className="space-y-2">
         {j.langkah.map((x, i) => (
-          <div key={i} className="grid items-end gap-2 rounded-lg bg-slate-50 p-2 sm:grid-cols-[9rem_9rem_minmax(0,1fr)_minmax(0,1.4fr)_auto]">
+          <div key={i} className="grid grid-cols-1 items-end gap-2 rounded-lg bg-slate-50 p-2 sm:grid-cols-[9rem_9rem_minmax(0,1fr)_minmax(0,1.4fr)_auto]">
             <div><Label htmlFor={`jl-m${i}`} className="text-xs">Mula</Label><Input id={`jl-m${i}`} type="date" value={x.mula} onChange={(e) => setLangkah(i, { mula: e.target.value, tamat: x.tamat < e.target.value ? e.target.value : x.tamat })} /></div>
             <div><Label htmlFor={`jl-t${i}`} className="text-xs">Tamat</Label><Input id={`jl-t${i}`} type="date" min={x.mula} value={x.tamat} onChange={(e) => setLangkah(i, { tamat: e.target.value })} /></div>
             <div><Label htmlFor={`jl-j${i}`} className="text-xs">Tajuk</Label><Input id={`jl-j${i}`} value={x.tajuk} onChange={(e) => setLangkah(i, { tajuk: e.target.value })} /></div>

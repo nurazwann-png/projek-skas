@@ -33,7 +33,7 @@ export function TabDaerah({ d, data, amaran }: PropTab) {
         />
       </dl>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <KadCarta
           tajuk="Trend GPS mengikut ujian"
           sub="AR1 → AR2 → Percubaan · lebih rendah lebih baik"
@@ -60,7 +60,7 @@ export function TabDaerah({ d, data, amaran }: PropTab) {
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <KadCarta
           tajuk="Taburan gred daerah"
           sub="Semua subjek · markah terkini setiap murid"
@@ -171,7 +171,7 @@ function DialogSekolah({ s, d, tutup }: { s: AnalisisSekolah | null; d: PropTab[
           <Metrik label="Unjuran GPS SPM" nilai={fmtGps(s.ramal)} tona={tahapGps(s.ramal)} nota="Berdasarkan trend ujian" />
         </dl>
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <KadCarta
             tajuk="Trend GPS berbanding daerah"
             apa={`GPS ${s.nama} bagi setiap ujian berbanding purata daerah.`}
