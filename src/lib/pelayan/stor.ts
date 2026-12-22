@@ -554,6 +554,18 @@ async function simpanDalam(koleksi: string, id: string, v: { oleh: string } | nu
   else await p.query(`DELETE FROM stor_item WHERE koleksi = $1 AND id = $2`, [koleksi, id]);
 }
 export const semuaPenetapanPp = () => semuaDalam<PenetapanPp>(K_PBPPP_PP);
+
+/* ── Pembantu Portal: maklum balas pengguna dan nota pembaikan (pelayan sahaja; tidak disegerak ke pelayar) ── */
+export interface MaklumBalasPembantu {
+  nilai: 1 | -1; sebab?: string; komen?: string; soalan: string; jawapan: string; halaman: string; tahap: string; oleh: string; t: number;
+}
+export interface NotaPembantu {
+  teks: string; aktif: boolean; sumber: "ai" | "manual"; asas?: string; oleh: string; namaOleh: string; t: number;
+}
+export const semuaMaklumBalas = () => semuaDalam<MaklumBalasPembantu>("pembantu_mb");
+export const simpanMaklumBalas = (id: string, v: MaklumBalasPembantu | null) => simpanDalam("pembantu_mb", id, v);
+export const semuaNotaPembantu = () => semuaDalam<NotaPembantu>("pembantu_nota");
+export const simpanNotaPembantu = (id: string, v: NotaPembantu | null) => simpanDalam("pembantu_nota", id, v);
 export async function bacaPenetapanPp(id: string): Promise<PenetapanPp | undefined> {
   const p = await db();
   const r = await p.query<{ nilai: PenetapanPp }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_PBPPP_PP, id]);

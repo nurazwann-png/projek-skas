@@ -277,7 +277,7 @@
       out.push({ app: 'spm', belum, tahap: ing || baki <= 3 ? 'merah' : baki <= 7 ? 'kuning' : 'biru',
         tajuk: `Isi markah ${pe.label}`,
         butiran: `${k.subjek} · ${k.tingkatan} ${k.kelas} — ${belum}/${k.pelajar.length} murid belum diisi${ing ? ` · Peringatan daripada ${ing.dariNama} (${bilaIng})` : ''}`,
-        tarikh: pe.tarikhAkhir, baki, url: `/spm?kelas=${encodeURIComponent(k.id)}&ujian=${pe.key}` });
+        tarikh: pe.tarikhAkhir, baki, url: `/spm?kelas=${encodeURIComponent(k.id)}&ujian=${pe.key}`, umum: 'auto_spm_peperiksaan' });
     });
     efasiliti.tiket().filter(t => t.pelaporId === u.id && efasiliti.aktif(t)).forEach(t => {
       const sah = t.status === 'Menunggu Pengesahan'; // kerja siap: pelapor diminta mengesahkan
@@ -289,8 +289,18 @@
     ((pb && Array.isArray(pb.hebahan)) ? pb.hebahan : []).filter(h => h && h.tajuk && (!h.tamat || h.tamat >= kini) && (!h.mula || h.mula <= kini)).forEach(h => {
       const baki = h.tamat ? -hari(h.tamat) : null;
       out.push({ app: 'pbppp', tahap: baki !== null && baki <= 3 ? 'merah' : baki !== null && baki <= 7 ? 'kuning' : 'biru',
-        tajuk: h.tajuk, butiran: h.teks || 'Hebahan Admin PBPPP', tarikh: h.tamat || null, baki, url: '/pbppp/' });
+        tajuk: h.tajuk, butiran: h.teks || 'Hebahan Admin PBPPP', tarikh: h.tamat || null, baki, url: '/pbppp/', umum: `auto_pbppp_h_${h.id}` });
     });
+    // Latihan PPK milik pegawai yang belum dihantar (draf atau dipulangkan), dengan tarikh akhir jadual PPK jika ada
+    const ppkPerlu = Object.values(read('ppd_ppk_latihan') || {}).filter(l => l && l.pemilik === u.id && (l.aliran === 'draf' || l.aliran === 'dipulangkan'));
+    if (ppkPerlu.length) {
+      const jd = read('ppd_ppk_jadual'), akhir = jd && jd.tarikhAkhir ? jd.tarikhAkhir : null, bakiP = akhir ? -hari(akhir) : null;
+      const pulang = ppkPerlu.filter(l => l.aliran === 'dipulangkan').length;
+      out.push({ app: 'ppk', tahap: pulang || (bakiP !== null && bakiP <= 3) ? 'merah' : bakiP !== null && bakiP <= 7 ? 'kuning' : 'biru',
+        tajuk: pulang ? `${pulang} latihan dipulangkan untuk dibaiki` : `Hantar ${ppkPerlu.length} latihan dalam Latihan Saya`,
+        butiran: `${ppkPerlu.length} latihan belum dihantar${pulang ? ` (${pulang} dipulangkan)` : ''} · Analisis PPK`,
+        tarikh: bakiP !== null && bakiP >= 0 ? akhir : null, baki: bakiP, url: '/ppk', umum: 'auto_ppk_jadual' });
+    }
     // PYD baharu yang ditugaskan kepada pegawai ini sebagai PP1/PP2 (cache /api/pbppp/seliaan; hilang selepas
     // pegawai membuka senarai seliaan dalam MyKeberhasilan PBPPP)
     const seliaan = read(`ppd_pbppp_seliaan:${u.id}`) || [];

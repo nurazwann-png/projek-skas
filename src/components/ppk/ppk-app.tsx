@@ -38,17 +38,22 @@ type TabId = "utama" | "peraturan" | "data" | "strategik" | "pembelajaran" | "pe
 const TAB_RINGKAS: TabId[] = ["utama", "latihan", "rekod"];
 const KUNCI_RINGKAS = "ppk_paparan_ringkas"; // pilihan Admin (setempat, tidak disegerak)
 
+// Pada telefon, cip modul hanya dipaparkan bagi kumpulan aktif; jika tiada, serlahkan butang kumpulannya
+const altM = (id: string, kumpulan: string) => () => {
+  const cip = document.querySelector(`[data-tab-m="${id}"]`), r = cip?.getBoundingClientRect();
+  return cip && r && r.right <= innerWidth && r.left >= 0 ? cip : document.querySelector(`[data-kumpulan-m="${kumpulan}"]`);
+};
 // Lawatan berpandu kali pertama (sekali bagi setiap pengguna; butang ? membukanya semula)
 const LAWATAN: LangkahLawatan[] = [
   { tajuk: "Selamat datang ke Analisis PPK", teks: "Aplikasi ini mengenal pasti keperluan latihan guru (TNA) daripada data PPD mengikut peraturan JPN. Semua data guru diproses dalam pelayar anda sahaja." },
-  { sel: '[data-tab="peraturan"]', alt: '[data-tab-m="peraturan"]', tajuk: "Tetapan JPN", teks: "Domain latihan, pemberat dan ambang daripada garis panduan JPN. Superadmin menyemak dan mengesahkannya, dan menetapkan sektor pegawai; versi disimpan untuk audit." },
-  { sel: '[data-tab="data"]', alt: '[data-tab-m="data"]', tajuk: "Muat Naik Data", teks: "Muat naik fail data PPD (CSV atau Excel). Data simulasi dipaparkan sehingga anda memuat naik fail sebenar. Simpan dengan PIN supaya tidak perlu muat naik semula." },
-  { sel: '[data-nav-analisis]', alt: '[data-tab-m="strategik"]', tajuk: "Analisis", teks: "<b>Papan Pemuka Strategik</b> dan halaman sektor anda: sekolah berkeperluan tinggi, domain utama dan guru sasaran. Klik nama guru atau sekolah untuk profil lengkap." },
-  { sel: '[data-tab="utama"]', alt: '[data-tab-m="utama"]', tajuk: "Papan Pemuka", teks: "Keperluan latihan utama sektor anda, status latihan anda dan latihan PPD yang akan datang. Tekan Rancang pada mana-mana keperluan untuk mula." },
-  { sel: '[data-tab="latihan"]', alt: '[data-tab-m="latihan"]', tajuk: "Latihan Saya", teks: "Rancang latihan anda sendiri dalam 4 langkah: Apa, Bila & siapa, Kos, Semak & hantar (langkah Laporan dibuka selepas latihan dilaksanakan). AI mencadangkan kod dan membantu menulis justifikasi. Semakan AI wajib sebelum dihantar kepada Admin." },
-  { sel: '[data-tab="rekod"]', alt: '[data-tab-m="rekod"]', tajuk: "Rekod PPD", teks: "Semua latihan yang telah dihantar di seluruh PPD, dalam senarai atau kalendar. Semak dahulu supaya tidak merancang latihan yang sama." },
-  { sel: '[data-tab="semak"]', alt: '[data-tab-m="semak"]', tajuk: "Semak & Gabung", teks: "Admin menyemak latihan semua pegawai, meluluskan atau memulangkan dengan komen, melihat amaran pertindihan dan mengeksport Templet JPN gabungan." },
-  { sel: '[data-tab="pol"]', alt: '[data-tab-m="pol"]', tajuk: "Penjana POL", teks: "Keperluan latihan daripada analisis dengan senarai peserta ikut kumpulan, untuk surat panggilan. Klik baris untuk melihat butiran, kemudian tekan <b>Rancang latihan</b>." },
+  { sel: '[data-tab="peraturan"]', alt: altM("peraturan", "Persediaan"), tajuk: "Tetapan JPN", teks: "Domain latihan, pemberat dan ambang daripada garis panduan JPN. Superadmin menyemak dan mengesahkannya, dan menetapkan sektor pegawai; versi disimpan untuk audit." },
+  { sel: '[data-tab="data"]', alt: altM("data", "Persediaan"), tajuk: "Muat Naik Data", teks: "Muat naik fail data PPD (CSV atau Excel). Data simulasi dipaparkan sehingga anda memuat naik fail sebenar. Simpan dengan PIN supaya tidak perlu muat naik semula." },
+  { sel: '[data-nav-analisis]', alt: altM("strategik", "Analisis"), tajuk: "Analisis", teks: "<b>Papan Pemuka Strategik</b> dan halaman sektor anda: sekolah berkeperluan tinggi, domain utama dan guru sasaran. Klik nama guru atau sekolah untuk profil lengkap." },
+  { sel: '[data-tab="utama"]', alt: altM("utama", "Analisis"), tajuk: "Papan Pemuka", teks: "Keperluan latihan utama sektor anda, status latihan anda dan latihan PPD yang akan datang. Tekan Rancang pada mana-mana keperluan untuk mula." },
+  { sel: '[data-tab="latihan"]', alt: altM("latihan", "Tindakan"), tajuk: "Latihan Saya", teks: "Rancang latihan anda sendiri dalam 4 langkah: Apa, Bila & siapa, Kos, Semak & hantar (langkah Laporan dibuka selepas latihan dilaksanakan). AI mencadangkan kod dan membantu menulis justifikasi. Semakan AI wajib sebelum dihantar kepada Admin." },
+  { sel: '[data-tab="rekod"]', alt: altM("rekod", "Tindakan"), tajuk: "Rekod PPD", teks: "Semua latihan yang telah dihantar di seluruh PPD, dalam senarai atau kalendar. Semak dahulu supaya tidak merancang latihan yang sama." },
+  { sel: '[data-tab="semak"]', alt: altM("semak", "Tindakan"), tajuk: "Semak & Gabung", teks: "Admin menyemak latihan semua pegawai, meluluskan atau memulangkan dengan komen, melihat amaran pertindihan dan mengeksport Templet JPN gabungan." },
+  { sel: '[data-tab="pol"]', alt: altM("pol", "Tindakan"), tajuk: "Penjana POL", teks: "Keperluan latihan daripada analisis dengan senarai peserta ikut kumpulan, untuk surat panggilan. Klik baris untuk melihat butiran, kemudian tekan <b>Rancang latihan</b>." },
   { sel: '.pb-btn', tajuk: "Tanya Pembantu", teks: "Tanya cara menggunakan aplikasi, atau minta analisis seperti “Sekolah mana paling perlu latihan?” atau “Ambang apa jika kami hanya mampu melatih 150 guru?”. Analisis dijalankan di pelayar ini; AI hanya melihat agregat, bukan data individu." },
   { sel: '[data-pembentangan]', tajuk: "Mod pembentangan", teks: "Sembunyikan nama dan ID guru apabila memaparkan skrin dalam mesyuarat." },
   { sel: '[data-bantuan]', tajuk: "Faham setiap angka", teks: "Tekan ⓘ di sebelah mana-mana angka atau lajur untuk penerangan ringkas. Glosari istilah dan panduan ini ada dalam menu bantuan. Kebanyakan paparan analisis juga ada ringkasan “Apa maksudnya”." },
@@ -499,9 +504,24 @@ export function PpkApp() {
                 </div>
               )}
             </div>
-            {/* Navigasi mudah alih */}
+            {/* Navigasi mudah alih: kumpulan (Persediaan · Analisis · Tindakan), kemudian modul dalam kumpulan aktif */}
+            {kumpulanNav.length > 1 && (
+              <div className="px-4 pb-2 lg:hidden">
+                <div className="grid grid-flow-col auto-cols-fr gap-1 rounded-lg bg-slate-100 p-1" role="group" aria-label="Kumpulan modul">
+                  {kumpulanNav.map((g) => {
+                    const on = g.item.some((x) => x.id === tab);
+                    return (
+                      <button key={g.k} type="button" data-kumpulan-m={g.k} aria-pressed={on} onClick={() => { if (!on) setTab(g.item[0].id); }}
+                        className={`min-h-9 rounded-md px-2 text-sm ${on ? "bg-white font-semibold text-[#1E40AF] shadow-sm" : "text-slate-600"}`}>
+                        {g.k}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <nav className="flex gap-1.5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] lg:hidden" aria-label="Modul">
-              {nav.map((x) => {
+              {(kumpulanNav.length > 1 ? kumpulanNav.find((g) => g.item.some((x) => x.id === tab))?.item ?? nav : nav).map((x) => {
                 const Ikon = x.ikon;
                 return (
                   <button key={x.id} type="button" data-tab-m={x.id} onClick={() => setTab(x.id)} aria-current={tab === x.id}

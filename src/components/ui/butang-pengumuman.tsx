@@ -15,7 +15,7 @@ export function ButangPengumuman({ app, className = "" }: { app: AppUmum; classN
     try { await muatSkrip("/assets/ppd-umum.js"); window.PPDUmum?.buka({ app }); setRalat(false); } catch { setRalat(true); }
   };
   return (
-    <button type="button" onClick={buka} title={ralat ? "Borang pengumuman tidak dapat dimuatkan. Cuba lagi." : "Terbitkan pengumuman di dashboard portal"}
+    <button type="button" data-pengumuman onClick={buka} title={ralat ? "Borang pengumuman tidak dapat dimuatkan. Cuba lagi." : "Terbitkan pengumuman di dashboard portal"}
       className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13406e] ${className}`}>
       <Megaphone className="size-4" aria-hidden /> <span className="sr-only sm:not-sr-only">Pengumuman</span>
     </button>

@@ -5,6 +5,8 @@
 import { CheckCircle2, CircleAlert, School, Wrench } from "lucide-react";
 import { ButangPengumuman } from "@/components/ui/butang-pengumuman";
 import { PilihPeranan } from "@/components/ui/pilih-peranan";
+import { ButangPanduan } from "@/components/ui/butang-panduan";
+import { mulaLawatan, type Langkah } from "@/lib/portal/lawatan";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { TabNavigation } from "@/components/tremor/ui";
@@ -18,6 +20,22 @@ import { PaparanPPD } from "./paparan-ppd";
 import { PaparanSekolah } from "./paparan-sekolah";
 
 type TabId = "pj" | "ppd" | "baru" | "saya";
+
+// Lawatan berpandu kali pertama (id berbeza bagi Admin dan warga sekolah)
+const LAWATAN_SEKOLAH: Langkah[] = [
+  { tajuk: "Selamat datang ke e-Fasiliti", teks: "Laporkan kerosakan fasiliti sekolah dan pantau pembaikannya sehingga selesai." },
+  { sel: '[data-tab="baru"]', tajuk: "Aduan Baharu", teks: "Isi tajuk, kategori, tahap keutamaan dan butiran kerosakan. Lampirkan sehingga 3 gambar, kemudian tekan <b>Hantar laporan</b>." },
+  { sel: '[data-tab="saya"]', tajuk: "Aduan Saya", teks: "Pantau status aduan: Baru, Disemak PJ, Lulus Bajet, Dalam Kerja, Menunggu Pengesahan dan Selesai." },
+  { tajuk: "Sahkan kerja siap", teks: "Apabila status <b>Menunggu Pengesahan</b>, buka aduan dan tekan <b>Semak &amp; sahkan</b>. Jika belum memuaskan, buka semula aduan dengan sebabnya." },
+  { sel: ".pb-btn", tajuk: "Tanya Pembantu", teks: "Keliru? Tanya cara melapor atau maksud sesuatu status. Anda juga boleh tampal tangkapan skrin." },
+];
+const LAWATAN_ADMIN: Langkah[] = [
+  { tajuk: "e-Fasiliti: pengurusan daerah", teks: "Proses aduan kerosakan daripada semua sekolah: semakan teknikal, kelulusan bajet dan pemantauan kerja." },
+  { sel: '[data-tab="pj"]', tajuk: "Semakan PJ", teks: "Penolong Jurutera mengisi nota siasatan teknikal dan anggaran kos, kemudian menyokong atau menolak aduan." },
+  { sel: '[data-tab="ppd"]', tajuk: "Kelulusan PPD", teks: "Luluskan bajet, rekod kontraktor dan jangka siap, kemudian tandakan kerja siap supaya sekolah mengesahkannya. Peta menunjukkan sekolah dengan aduan aktif." },
+  { sel: "[data-pengumuman]", tajuk: "Pengumuman", teks: "Terbitkan pengumuman e-Fasiliti yang dipaparkan di papan pemuka semua pengguna." },
+  { sel: ".pb-btn", tajuk: "Tanya Pembantu", teks: "Tanya contohnya “Aduan mana yang paling lama terbuka?” atau cara memproses sesuatu aduan." },
+];
 
 type Keadaan =
   | { status: "memuat" }
@@ -158,6 +176,12 @@ export function EfasilitiApp() {
     [pengguna],
   );
 
+  useEffect(() => {
+    if (!sedia) return;
+    const t = setTimeout(() => mulaLawatan(admin ? "efasilitiadmin" : "efasiliti", admin ? LAWATAN_ADMIN : LAWATAN_SEKOLAH), 1000);
+    return () => clearTimeout(t);
+  }, [sedia, admin]);
+
   const pilihTab = useCallback((id: TabId) => {
     setTab(id);
     window.scrollTo({ top: 0 });
@@ -215,6 +239,7 @@ export function EfasilitiApp() {
                   <span className="flex min-w-0 items-center gap-1.5 text-gray-700"><School className="size-4 shrink-0 text-[#13406e]" aria-hidden /><span className="truncate font-medium">{sekolahSaya}</span></span>
                 )}
                 {admin && <ButangPengumuman app="efasiliti" className="shrink-0" />}
+                <ButangPanduan />
               </div>
             )}
           </div>

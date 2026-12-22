@@ -41,7 +41,7 @@ export function ButangTetapanPeperiksaan({ data, pengguna, selepas }: { data: PP
 
   return (
     <>
-      <button type="button" onClick={mula} title={`Peperiksaan semasa: ${pe.label}${tempoh === "tamat" ? " (tempoh tamat)" : tempoh === "belum" ? " (belum dibuka)" : ""}`}
+      <button type="button" data-tetapan-peperiksaan onClick={mula} title={`Peperiksaan semasa: ${pe.label}${tempoh === "tamat" ? " (tempoh tamat)" : tempoh === "belum" ? " (belum dibuka)" : ""}`}
         className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13406e]">
         <CalendarCog className="size-4" aria-hidden /> <span className="sr-only sm:not-sr-only">Peperiksaan</span>
         {tempoh === "tamat" && <span className="size-2 rounded-full bg-amber-500" aria-label="Tempoh tamat" />}

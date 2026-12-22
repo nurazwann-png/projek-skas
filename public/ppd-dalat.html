@@ -885,6 +885,22 @@ a.notice { text-decoration: none; color: inherit; }
   </div>
 </footer>
 
+<!-- Modal Penambahbaikan Pembantu (Superadmin): logik dalam /assets/ppd-penambahbaikan.js -->
+<div id="modal-pbmb" class="modal-ov" role="dialog" aria-modal="true" aria-labelledby="pbmb-tajuk" hidden style="align-items:flex-start;padding-top:40px">
+  <div class="modal-box" style="max-width:760px;max-height:88vh;overflow-y:auto">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px">
+      <div>
+        <div id="pbmb-tajuk" style="font-size:16px;font-weight:800;color:var(--t1)">Penambahbaikan Pembantu AI</div>
+        <div style="font-size:12px;color:var(--t3)">Maklum balas 👍/👎 pengguna, dan nota panduan yang diluluskan untuk Pembantu</div>
+      </div>
+      <button onclick="tutupPenambahbaikan()" aria-label="Tutup" style="background:none;border:none;cursor:pointer;color:var(--t3);padding:10px;margin:-6px">
+        <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="pbmb-isi" aria-live="polite">Memuatkan…</div>
+  </div>
+</div>
+
 <!-- Modal Urus Pengguna (Superadmin) -->
 <div id="modal-pengguna" class="modal-ov" role="dialog" aria-modal="true" aria-labelledby="upg-tajuk" hidden style="align-items:flex-start;padding-top:40px">
   <div class="modal-box" style="max-width:860px;max-height:88vh;overflow-y:auto">
@@ -1043,8 +1059,15 @@ function noticeHtml(n) {
     <div style="min-width:0"><div class="notice-tag">${escHtml(n.tag)}</div>${n.auto ? '<span class="notice-auto">AUTOMATIK</span>' : ''}<div class="notice-t">${escHtml(n.teks)}</div>${n.dari ? `<div class="notice-dari">Daripada ${escHtml(n.dari)}</div>` : ''}</div>
   </${tag}>`;
 }
+// Pengumuman automatik yang sama dengan item Tugasan Saya tidak diulang (Pengguna Biasa sahaja; peranan lain tiada kad Tugasan)
+function idDalamTugasan() {
+  const u = getUser();
+  if (!u || activeLevel() !== 'pengguna') return new Set();
+  return new Set(PPDData.tugasan(u).filter(t => t.umum && bolehApp(t.app, u)).map(t => t.umum));
+}
 function renderPengumuman() {
-  const list = loadPengumuman().filter(untukSaya);
+  const pendua = idDalamTugasan();
+  const list = loadPengumuman().filter(untukSaya).filter(n => !(n.auto && n.id && pendua.has(n.id) && isAktif(n)));
   const el = document.getElementById('notice-list');
   if (!el) return;
   const aktif = list.filter(isAktif);
@@ -1334,7 +1357,7 @@ function fokusPegawai(u) {
       <span style="min-width:0">
         <span class="fokus-t" style="display:block">PBPPP ${tahun}: ${A.esc(f.label.replace(/^Fasa \d: /, ''))}</span>
         <span class="fokus-d" style="display:block">${A.esc(f.tindakan)} · ${A.esc(tk[f.id] || f.julat)}</span>
-        ${heb ? `<span class="fokus-due${baki <= 3 ? ' merah' : ''}">${A.esc(heb.tajuk)} · ${bakiTeks(baki)}</span>` : ''}
+        ${heb ? `<span class="fokus-due">${A.esc(heb.tajuk)} · lihat Tugasan Saya</span>` : ''}
       </span>
     </a>`;
     const seliaan = bacaLS(`ppd_pbppp_seliaan:${u.id}`);
@@ -1346,8 +1369,7 @@ function fokusPegawai(u) {
     const semua = Object.values(bacaLS('ppd_ppk_latihan') || {}).filter(l => l && l.pemilik === u.id);
     const perlu = semua.filter(l => l.aliran === 'draf' || l.aliran === 'dipulangkan');
     const pulang = perlu.filter(l => l.aliran === 'dipulangkan').length;
-    const jd = bacaLS('ppd_ppk_jadual');
-    const akhir = jd && jd.tarikhAkhir && -PPDData.hari(jd.tarikhAkhir) >= 0 ? ` · hantar sebelum ${new Date(jd.tarikhAkhir).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' })}` : '';
+    const akhir = ''; // tarikh akhir hantar dipaparkan dalam Tugasan Saya
     const nota = perlu.length ? `${perlu.length} belum dihantar${pulang ? ` (${pulang} dipulangkan)` : ''}${akhir}` : semua.length ? `Semua telah dihantar${akhir}` : `Belum ada latihan direkod${akhir}`;
     rows.push(`<a class="fokus-row" href="${A.APPS.ppk.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.book}</svg></span><span class="l">Latihan PPK saya<span class="n">${nota}</span></span><b>${semua.length}</b>${GO}</a>`);
   }
@@ -1355,7 +1377,7 @@ function fokusPegawai(u) {
     const aduan = PPDData.efasiliti.tiket().filter(t => t.pelaporId === u.id && PPDData.efasiliti.aktif(t)).length;
     rows.push(`<a class="fokus-row" href="${A.APPS.efasiliti.url}"><span class="ic"><svg viewBox="0 0 24 24">${KPI_IC.wrench}</svg></span><span class="l">Aduan aktif saya</span><b>${aduan}</b>${GO}</a>`);
   }
-  return `<div class="fokus-h"><span>Fokus semasa</span><span>tugasan saya</span></div>${utama}<div class="fokus-rows"${utama ? '' : ' style="margin-top:14px;padding-top:0;border-top:0"'}>${rows.join('')}</div>`;
+  return `<div class="fokus-h"><span>Fokus semasa</span><span>status saya</span></div>${utama}<div class="fokus-rows"${utama ? '' : ' style="margin-top:14px;padding-top:0;border-top:0"'}>${rows.join('')}</div>`;
 }
 
 function renderFokus(u, lv) {
@@ -1384,7 +1406,7 @@ function renderFokus(u, lv) {
       <span style="min-width:0">
         <span class="fokus-t" style="display:block">Pengisian markah ${A.esc(pe.label)}</span>
         <span class="fokus-d" style="display:block">${pct === null ? 'Tiada kelas direkodkan dalam skop ini' : belum ? `${belum} daripada ${jumlah} markah belum diisi` : 'Semua markah telah diisi'}</span>
-        <span class="fokus-due${baki <= 3 ? ' merah' : ''}">Tarikh akhir ${akhir} · ${bakiTeks(baki)}</span>
+        ${lv === 'pengguna' ? '' : `<span class="fokus-due${baki <= 3 ? ' merah' : ''}">Tarikh akhir ${akhir} · ${bakiTeks(baki)}</span>`}
       </span>
     </a>`}
     <div class="fokus-rows"${bolehSpm(u) && aktif ? '' : ' style="margin-top:14px;padding-top:0;border-top:0"'}>
@@ -1443,7 +1465,7 @@ function renderKPI(u, lv) {
   kiraNaik(el);
 }
 
-const APP_GAYA = { profil: ['Profil Saya', '#475467', 'users'], spm: ['Analitik SPM', '#b7791f', 'chart'], skas: ['SK@S', '#0f9e94', 'award'], efasiliti: ['e-Fasiliti', '#1d6fa5', 'wrench'], pbppp: ['MyKeberhasilan PBPPP', '#0e7c4f', 'semak'] };
+const APP_GAYA = { profil: ['Profil Saya', '#475467', 'users'], spm: ['Analitik SPM', '#b7791f', 'chart'], skas: ['SK@S', '#0f9e94', 'award'], efasiliti: ['e-Fasiliti', '#1d6fa5', 'wrench'], pbppp: ['MyKeberhasilan PBPPP', '#0e7c4f', 'semak'], ppk: ['Analisis PPK', '#6941c6', 'book'] };
 const TAHAP_WARNA = { merah: '#b42318', kuning: '#b54708', biru: '#13406e', abu: '#475467' };
 function bakiTeks(baki) { return baki > 1 ? `${baki} hari lagi` : baki === 1 ? 'Esok' : baki === 0 ? 'Hari ini' : `Lewat ${-baki} hari`; }
 
@@ -1669,6 +1691,7 @@ function toggleProfileMenu() {
     }).join('')}</div>` : `<div class="pmenu-roles"><span class="lbl">Peranan diberi</span>${chips}</div>`}
     <button class="mi" role="menuitem" onclick="closeProfileMenu();bukaProfilSaya()"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil Saya${PPDProfil.lengkap(PPDData.skas.profil(u.id)) ? '' : '<span class="mi-perlu">Lengkapkan</span>'}</button>
     ${bolehUrusPengguna(lv) ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();openUrusPengguna()">${ICON_USERS}${lv === 'superadmin' ? 'Urus Pengguna &amp; Peranan' : 'Urus Peranan Pentadbir Sekolah'}</button>` : ''}
+    ${lv === 'superadmin' ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();bukaPenambahbaikan()"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>Penambahbaikan Pembantu AI</button>` : ''}
     <button class="mi" role="menuitem" onclick="closeProfileMenu();mulaLawatanPortal(true)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Tunjukkan panduan</button>
     ${window.PPDPwa && !PPDPwa.dipasang() && (PPDPwa.bolehPasang() || PPDPwa.ios()) ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();pasangAplikasi()"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="7" x2="12" y2="14"/><polyline points="9 11 12 14 15 11"/></svg>Pasang aplikasi</button>` : ''}
     <button class="mi out" role="menuitem" onclick="A.logout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log keluar</button>`;
@@ -1705,7 +1728,16 @@ document.addEventListener('keydown', e => {
   else if (e.shiftKey && document.activeElement === awal) { e.preventDefault(); akhir.focus(); }
   else if (!e.shiftKey && document.activeElement === akhir) { e.preventDefault(); awal.focus(); }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeProfileMenu(); closeUrusPengguna(); if (!document.getElementById('modal-pengumuman').hidden) closePengumumanModal(); } });
+function bukaPenambahbaikan() {
+  document.getElementById('modal-pbmb').hidden = false;
+  const s = document.createElement('script');
+  if (window.PPDPenambahbaikan) return PPDPenambahbaikan.muat();
+  s.src = '/assets/ppd-penambahbaikan.js'; s.onload = () => PPDPenambahbaikan.muat();
+  s.onerror = () => { document.getElementById('pbmb-isi').textContent = 'Modul tidak dapat dimuatkan. Cuba lagi.'; };
+  document.head.appendChild(s);
+}
+function tutupPenambahbaikan() { document.getElementById('modal-pbmb').hidden = true; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeProfileMenu(); closeUrusPengguna(); tutupPenambahbaikan(); if (!document.getElementById('modal-pengumuman').hidden) closePengumumanModal(); } });
 
 /* ── Urus pengguna (Superadmin penuh; Admin PPD: Pentadbir Sekolah bagi aplikasinya sahaja) ── */
 const bolehUrusPengguna = lv => lv === 'superadmin' || lv === 'admin';

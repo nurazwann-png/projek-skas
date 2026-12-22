@@ -6,6 +6,8 @@ import { Download, FileText, Printer } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Button, Callout, Card, Metrik, TabNavigation, Table, TableRoot, TajukBahagian, Td, Th } from "@/components/tremor/ui";
 import { PilihPeranan } from "@/components/ui/pilih-peranan";
+import { ButangPanduan } from "@/components/ui/butang-panduan";
+import { mulaLawatan, type Langkah } from "@/lib/portal/lawatan";
 import { muatStorPortal, type PPDAuthApi, type PPDDataApi, type Pengguna, type Sesi } from "@/lib/portal/stor";
 import { analisisDaerah, fmtGps } from "@/lib/spm/analitik";
 
@@ -23,6 +25,14 @@ const TAB = [
   { id: "ai", label: "Ketepatan Semakan AI" },
 ] as const;
 type TabId = (typeof TAB)[number]["id"];
+
+const LAWATAN: Langkah[] = [
+  { tajuk: "Laporan sedia cetak", teks: "Laporan rasmi daripada data portal, mengikut skop peranan anda. Cetak atau simpan sebagai PDF dari pelayar." },
+  { sel: '[data-tab="skpm"]', tajuk: "SKPM 5.4.1", teks: "Pencapaian guru (Kualiti@Sekolah) mengikut sekolah, peringkat dan tahap, dengan muat turun CSV." },
+  { sel: '[data-tab="spm"]', tajuk: "SPM Daerah", teks: "Prestasi SPM peperiksaan semasa bagi sekolah dalam skop anda." },
+  { sel: '[data-tab="ai"]', tajuk: "Ketepatan Semakan AI", teks: "Ketepatan maklumat yang diisi AI dalam Semak Pencapaian SK@S, diukur daripada pembetulan guru." },
+  { sel: "[data-panduan]", tajuk: "Panduan", teks: "Tekan butang ini bila-bila masa untuk membuka semula panduan ini." },
+];
 
 const hariIni = () => new Date().toLocaleDateString("ms-MY", { day: "numeric", month: "long", year: "numeric" });
 const tarikhFail = () => {
@@ -83,6 +93,11 @@ export function LaporanApp() {
   }, []);
 
   const sedia = k.status === "sedia";
+  useEffect(() => {
+    if (!sedia) return;
+    const t = setTimeout(() => mulaLawatan("laporan", LAWATAN), 1000);
+    return () => clearTimeout(t);
+  }, [sedia]);
   const daerah = sedia && (k.sesi.level === "admin" || k.sesi.level === "superadmin");
   const skop = sedia ? (daerah ? "Daerah Dalat" : k.pengguna.org) : "";
 
@@ -177,6 +192,7 @@ export function LaporanApp() {
             <div className="flex items-center gap-2.5">
               <PilihPeranan label={k.sesi.level === "superadmin" ? "Superadmin" : k.sesi.level === "admin" ? "Admin" : "Pentadbir Sekolah"} />
               <span className="hidden text-sm text-gray-600 sm:inline">{k.pengguna.nama}</span>
+              <ButangPanduan />
             </div>
           )}
         </div>

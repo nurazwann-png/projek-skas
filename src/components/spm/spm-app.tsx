@@ -5,6 +5,8 @@
 import { CheckCircle2, LineChart as IkonCarta } from "lucide-react";
 import { ButangPengumuman } from "@/components/ui/butang-pengumuman";
 import { PilihPeranan } from "@/components/ui/pilih-peranan";
+import { ButangPanduan } from "@/components/ui/butang-panduan";
+import { mulaLawatan, type Langkah } from "@/lib/portal/lawatan";
 import { ButangTetapanPeperiksaan } from "./tetapan-peperiksaan";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { SkopCartaKonteks } from "@/components/tremor/charts";
@@ -32,6 +34,19 @@ const TAB = [
   { id: "laporan", label: "Laporan Daerah" },
 ] as const;
 type TabId = (typeof TAB)[number]["id"];
+
+// Lawatan berpandu kali pertama untuk Admin SPM / Superadmin (paparan daerah)
+const LAWATAN_DAERAH: Langkah[] = [
+  { tajuk: "Analitik SPM: paparan daerah", teks: "Pantau prestasi SPM semua sekolah di Daerah Dalat, pengisian markah dan murid yang memerlukan intervensi." },
+  { sel: "[data-tetapan-peperiksaan]", tajuk: "Peperiksaan semasa", teks: "Tetapkan peperiksaan yang sedang direkod dan tempoh pengisian markah. Guru hanya boleh mengisi markah dalam tempoh ini, dan tarikh akhir diumumkan di papan pemuka." },
+  { sel: '[data-tab="daerah"]', tajuk: "Analitik Daerah", teks: "GPS daerah, taburan gred dan status setiap sekolah: risiko murid dan kemajuan pengisian markah." },
+  { sel: '[data-tab="semak"]', tajuk: "Semak Sekolah", teks: "Pilih sekolah untuk melihat kelas yang markahnya belum lengkap, kemudian hantar peringatan." },
+  { sel: '[data-tab="jurang"]', tajuk: "Analisis Jurang", teks: "Bandingkan prestasi mengikut SES, jantina dan lokasi untuk mengenal pasti kumpulan yang ketinggalan." },
+  { sel: '[data-tab="intervensi"]', tajuk: "Intervensi", teks: "Murid berisiko mengikut sekolah dan subjek, untuk merancang program intervensi." },
+  { sel: '[data-tab="laporan"]', tajuk: "Laporan Daerah", teks: "Laporan daerah sedia cetak (atau simpan PDF)." },
+  { sel: "[data-pengumuman]", tajuk: "Pengumuman", teks: "Terbitkan pengumuman SPM yang dipaparkan di papan pemuka semua pengguna." },
+  { sel: ".pb-btn", tajuk: "Tanya Pembantu", teks: "Keliru? Tanya cara menggunakan mana-mana bahagian, atau minta ringkasan data dalam skop anda." },
+];
 
 type Keadaan =
   | { status: "memuat" }
@@ -71,6 +86,13 @@ export function SpmApp() {
   useEffect(() => {
     if (sedia) muatSkrip("/assets/ppd-roles.js", { app: "spm" }).catch(() => {});
   }, [sedia]);
+
+  // Lawatan berpandu paparan daerah (id tersendiri supaya tidak dikira sama dengan lawatan guru/pentadbir sekolah)
+  useEffect(() => {
+    if (!admin) return;
+    const t = setTimeout(() => mulaLawatan("spmdaerah", LAWATAN_DAERAH), 1000);
+    return () => clearTimeout(t);
+  }, [admin]);
 
   // Kira semula apabila stor berubah di tab pelayar lain, atau peranan pengguna ditukar
   useEffect(() => {
@@ -141,6 +163,7 @@ export function SpmApp() {
               <span className="hidden text-gray-600 sm:inline">{k.pengguna.nama}</span>
               {admin && <ButangTetapanPeperiksaan data={k.data} pengguna={k.pengguna} selepas={(m) => { setVersi((v) => v + 1); setToast(m); }} />}
               {admin && <ButangPengumuman app="spm" />}
+              <ButangPanduan />
             </div>
           )}
         </div>

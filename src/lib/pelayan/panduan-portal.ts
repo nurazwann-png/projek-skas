@@ -144,7 +144,8 @@ const TOPIK: Topik[] = [
     boleh: semua, siapa: "Semua pengguna",
     langkah: [
       "Klik nama anda di penjuru kanan atas dan pilih \"Tunjukkan panduan\".",
-      "Dalam SK@S, tekan butang \"?\" untuk panduan khusus SK@S.",
+      "Dalam SK@S, e-Fasiliti dan paparan daerah Analitik SPM, tekan butang \"?\" di kepala aplikasi untuk panduan khusus aplikasi itu.",
+      "Dalam Analisis PPK, tekan butang Bantuan (ikon tanda soal) dan pilih \"Panduan langkah demi langkah\".",
     ],
   },
   {
@@ -404,3 +405,6 @@ export function cariPanduan(soalan: string, k: KonteksPanduan) {
 export function senaraiTopik(k: KonteksPanduan) {
   return TOPIK.filter((x) => x.boleh(k)).map((x) => x.tajuk).join("; ");
 }
+
+// Senarai tajuk semua topik (untuk analisis maklum balas oleh Superadmin)
+export const semuaTajukTopik = () => TOPIK.map((t) => t.tajuk);

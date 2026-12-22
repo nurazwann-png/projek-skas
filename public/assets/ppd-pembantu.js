@@ -60,6 +60,19 @@ body:has(input:focus,textarea:focus,select:focus) .pb-btn:not(:focus){display:no
 .pb-jejak summary{cursor:pointer;font-weight:600;color:#344054}
 .pb-jejak ol{margin:6px 0 0;padding-left:18px}
 .pb-jejak pre{margin:3px 0 6px;max-height:150px;overflow:auto;background:#fff;border:1px solid #e4e7ec;border-radius:6px;padding:6px;font:10.5px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.pb-mb{align-self:flex-start;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 2px;font-size:12px;color:#5b6b7f}
+.pb-mb>button{min-width:36px;min-height:32px;border:1px solid #dde3eb;background:#fff;border-radius:8px;cursor:pointer;font-size:15px;line-height:1}
+.pb-mb>button:hover{background:#f1f5f9}.pb-mb>button:focus-visible,.pb-mb-borang :focus-visible{outline:3px solid #c8962a;outline-offset:2px}
+.pb-mb>button[aria-pressed=true]{background:#e8eef6;border-color:#13406e}
+.pb-mb-borang{align-self:stretch;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #dde3eb;border-radius:12px;padding:10px;font-size:13px}
+.pb-mb-borang fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.pb-mb-borang legend{font-weight:600;margin-bottom:4px}
+.pb-mb-borang label.pil{display:inline-flex;align-items:center;gap:4px;border:1px solid #dde3eb;border-radius:999px;padding:4px 10px;cursor:pointer}
+.pb-mb-borang textarea{font:inherit;font-size:16px;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;min-height:52px;resize:vertical}
+@media (pointer:fine){.pb-mb-borang textarea{font-size:13px}}
+.pb-mb-borang .tb{display:flex;gap:6px;justify-content:flex-end}
+.pb-mb-borang .tb button{border-radius:8px;padding:6px 12px;font:600 13px inherit;cursor:pointer;border:1px solid #cbd5e1;background:#fff}
+.pb-mb-borang .tb button.utama{background:#13406e;border-color:#13406e;color:#fff}
 .pb-draf{align-self:flex-start;border:1px solid #1e40af;background:#fff;color:#1e40af;border-radius:10px;padding:8px 12px;font:600 13px/1.2 inherit;cursor:pointer}
 .pb-draf:hover{background:#eef2ff}.pb-draf:focus-visible{outline:3px solid #c8962a;outline-offset:2px}
 @media print{.pb-btn,.pb-panel{display:none!important}}
@@ -212,7 +225,9 @@ body:has(input:focus,textarea:focus,select:focus) .pb-btn:not(:focus){display:no
       f.remove();
       perbualan.push({ role: 'assistant', content: j.jawapan });
       if (jejak.length) paparJejak(jejak);
-      tambah(esc(String(j.jawapan).replace(/\*\*|__/g, '').replace(/^#+\s*/gm, '')), 'pb-m ai');
+      const jawapan = String(j.jawapan).replace(/\*\*|__/g, '').replace(/^#+\s*/gm, '');
+      tambah(esc(jawapan), 'pb-m ai');
+      paparMaklumBalas(teks, jawapan, asas);
       for (const x of jejak.filter(x => x.alat === 'isi_draf_latihan')) {
         let h = {}; try { h = JSON.parse(x.hasil); } catch {}
         if (!h.id || !E?.bukaLatihan) continue;
@@ -232,6 +247,42 @@ body:has(input:focus,textarea:focus,select:focus) .pb-btn:not(:focus){display:no
       tambah(esc(e.message || 'Ralat tidak dijangka.'), 'pb-m ralat');
     }
     sibuk = false; bh.disabled = false; fokus(ta);
+  }
+  // Maklum balas 👍/👎 pada setiap jawapan. Disimpan di pelayan (selepas ditapis) untuk penambahbaikan oleh Superadmin.
+  function paparMaklumBalas(soalan, jawapan, asas) {
+    const d = tambah('<span>Membantu?</span><button type="button" aria-pressed="false" aria-label="Jawapan ini membantu" title="Membantu">👍</button><button type="button" aria-pressed="false" aria-label="Jawapan ini tidak membantu" title="Tidak membantu">👎</button>', 'pb-mb');
+    const [suka, tidak] = d.querySelectorAll('button');
+    const kirim = async (nilai, tambahan) => {
+      try {
+        const res = await fetch('/api/ai/pembantu/maklum-balas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nilai, soalan, jawapan, halaman: asas.halaman, tahap: asas.tahap, ...tambahan }) });
+        if (!res.ok) throw new Error();
+        d.innerHTML = '<span>Terima kasih atas maklum balas anda.</span>';
+      } catch { d.innerHTML = '<span>Maklum balas tidak dapat dihantar. Cuba lagi kemudian.</span>'; }
+    };
+    suka.onclick = () => { suka.setAttribute('aria-pressed', 'true'); tidak.disabled = suka.disabled = true; kirim(1); };
+    tidak.onclick = () => {
+      tidak.setAttribute('aria-pressed', 'true'); suka.disabled = tidak.disabled = true;
+      const id = 'pbmb' + Math.random().toString(36).slice(2, 8);
+      const f = document.createElement('form');
+      f.className = 'pb-mb-borang';
+      f.innerHTML = `<fieldset><legend>Apa masalahnya?</legend>
+        <label class="pil"><input type="radio" name="${id}" value="salah"> Maklumat salah</label>
+        <label class="pil"><input type="radio" name="${id}" value="tidak_jelas"> Tidak jelas</label>
+        <label class="pil"><input type="radio" name="${id}" value="tidak_menjawab"> Tidak menjawab soalan</label>
+        <label class="pil"><input type="radio" name="${id}" value="lain"> Lain-lain</label></fieldset>
+        <label for="${id}k">Komen (pilihan). Jangan masukkan maklumat peribadi.</label>
+        <textarea id="${id}k" maxlength="500" placeholder="Contoh: butang yang disebut tiada di skrin saya"></textarea>
+        <div class="tb"><button type="button" class="batal">Langkau</button><button type="submit" class="utama">Hantar</button></div>`;
+      d.after(f); f.scrollIntoView({ block: 'nearest' });
+      f.querySelector('input').focus();
+      f.querySelector('.batal').onclick = () => { f.remove(); kirim(-1, {}); };
+      f.onsubmit = e => {
+        e.preventDefault();
+        const sebab = (f.querySelector('input:checked') || {}).value;
+        const komen = f.querySelector('textarea').value.trim();
+        f.remove(); kirim(-1, { sebab, komen });
+      };
+    };
   }
   // soalan (pilihan): dihantar terus, contohnya daripada butang "Tanya Pembantu tentang ini" dalam Analisis PPK
   function buka(soalan) {
