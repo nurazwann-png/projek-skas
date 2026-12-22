@@ -217,6 +217,8 @@ img { max-width: 100%; }
   display: flex; align-items: center; gap: 16px; min-width: 0;
   transition: transform .2s, box-shadow .2s, border-color .2s;
 }
+a.kpi { text-decoration: none; color: inherit; }
+a.kpi:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .kpi::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--k); transform: scaleX(0); transform-origin: 0 50%; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
 .kpi:hover { transform: translateY(-3px); box-shadow: 0 8px 14px rgba(16,24,40,.06), 0 22px 40px rgba(16,24,40,.12); border-color: color-mix(in srgb, var(--k) 35%, var(--border)); }
 .kpi:hover::after { transform: scaleX(1); }
@@ -1222,7 +1224,12 @@ const KPI_IC = {
   semak: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
 };
 // Nombor bulat (bukan tahun) dikira naik daripada 0 apabila kad dipaparkan
-const kpiHTML = (ic, warna, num, lbl) => `<div class="kpi" style="--k:${warna}"><div class="kpi-ic"><svg viewBox="0 0 24 24">${KPI_IC[ic]}</svg></div><div><div class="kpi-num"${typeof num === 'number' && num > 0 && num < 1900 ? ` data-kira="${num}"` : ''}>${num}</div><div class="kpi-lbl">${lbl}</div></div></div>`;
+// href (pilihan): kotak menjadi pautan ke aplikasi berkaitan
+const kpiHTML = (ic, warna, num, lbl, href) => {
+  const t = href ? 'a' : 'div';
+  return `<${t} class="kpi" style="--k:${warna}"${href ? ` href="${A.esc(href)}"` : ''}><div class="kpi-ic"><svg viewBox="0 0 24 24">${KPI_IC[ic]}</svg></div><div style="min-width:0"><div class="kpi-num"${typeof num === 'number' && num > 0 && num < 1900 ? ` data-kira="${num}"` : ''}>${num}</div><div class="kpi-lbl">${lbl}</div></div></${t}>`;
+};
+const SESI = new Date().getFullYear();
 const KURANG_GERAK = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function kiraNaik(akar) {
   if (KURANG_GERAK) return;
@@ -1348,22 +1355,45 @@ function renderFokus(u, lv) {
 
 function renderKPI(u, lv) {
   const el = document.getElementById('kpis');
-  if (lv === 'pengguna') {
+  const bilApp = APP_CARDS.filter(([, a]) => bolehApp(a, u)).length;
+  const bilSekolah = PPDLokasi.senarai.filter(l => l.jenis !== 'PPD').length;
+  if (lv === 'pengguna' && pegawaiPejabat(u)) {
+    // Pegawai PPD: tiada kelas atau rekod SKPM sendiri; tunjuk PBPPP, latihan PPK dan sekolah seliaan
+    const seliaan = bacaLS(`ppd_pbppp_seliaan:${u.id}`);
+    const latihan = Object.values(bacaLS('ppd_ppk_latihan') || {}).filter(l => l && l.pemilik === u.id);
+    const perlu = latihan.filter(l => l.aliran === 'draf' || l.aliran === 'dipulangkan').length;
+    const k = [];
+    if (bolehApp('pbppp', u)) k.push(kpiHTML('users', '#6941c6', Array.isArray(seliaan) ? seliaan.length : 0, 'PYD Seliaan Saya (PBPPP)', '/pbppp/#seliaan'));
+    if (bolehApp('ppk', u)) k.push(perlu
+      ? kpiHTML('book', '#b54708', perlu, 'Latihan PPK Belum Dihantar', A.APPS.ppk.url)
+      : kpiHTML('book', '#1e40af', latihan.length, 'Latihan PPK Saya', A.APPS.ppk.url));
+    k.push(kpiHTML('school', '#c8962a', bilSekolah, 'Sekolah Seliaan', '#lokasi'));
+    k.push(bolehApp('efasiliti', u)
+      ? kpiHTML('wrench', '#1d6fa5', PPDData.efasiliti.tiket().filter(t => t.pelaporId === u.id && PPDData.efasiliti.aktif(t)).length, 'Aduan Aktif Saya', A.APPS.efasiliti.url)
+      : kpiHTML('grid', '#2f6fb3', bilApp, 'Aplikasi Untuk Anda', '#aplikasi'));
+    if (k.length < 4) k.push(kpiHTML('cal', '#c4321f', SESI, 'Sesi Persekolahan'));
+    el.innerHTML = k.slice(0, 4).join('');
+  } else if (lv === 'pengguna') {
+    const pe = PPDData.PEPERIKSAAN_SEMASA;
+    const aktif = !PPDData.tempohPeperiksaan || ['buka', 'lewat'].includes(PPDData.tempohPeperiksaan());
     const kelas = PPDData.spm.kelasGuru(u.id);
     const marks = PPDData.spm.marks();
-    const belum = kelas.reduce((a, k) => a + PPDData.spm.belumIsi(k, PPDData.PEPERIKSAAN_SEMASA.key, marks), 0);
+    const belum = kelas.reduce((a, k) => a + PPDData.spm.belumIsi(k, pe.key, marks), 0);
     const rekod = PPDData.skas.rekod(u.id);
     const aduan = PPDData.efasiliti.tiket().filter(t => t.pelaporId === u.id && PPDData.efasiliti.aktif(t)).length;
+    // Markah belum diisi hanya dalam tempoh pengisian peperiksaan semasa (ditetapkan Admin SPM)
     el.innerHTML = (bolehSpm(u)
-      ? kpiHTML('book', '#2f6fb3', kelas.length, 'Kelas Saya') + kpiHTML('pen', belum ? '#b54708' : '#17935a', belum, 'Markah Percubaan Belum Diisi')
-      : kpiHTML('grid', '#2f6fb3', APP_CARDS.filter(([, a]) => bolehApp(a, u)).length, 'Aplikasi Untuk Anda') + kpiHTML('cal', '#c4321f', 2026, 'Sesi Persekolahan'))
-      + (bolehApp('skas', u) ? kpiHTML('award', '#0f9e94', rekod.length, 'Rekod Pencapaian SK@S') : '')
-      + (bolehApp('efasiliti', u) ? kpiHTML('wrench', '#1d6fa5', aduan, 'Aduan Aktif Saya') : '');
+      ? kpiHTML('book', '#2f6fb3', kelas.length, 'Kelas Saya', A.APPS.spm.url) + (aktif
+        ? kpiHTML('pen', belum ? '#b54708' : '#17935a', belum, `Markah ${A.esc(pe.label)} Belum Diisi`, A.APPS.spm.url)
+        : kpiHTML('grid', '#2f6fb3', bilApp, 'Aplikasi Untuk Anda', '#aplikasi'))
+      : kpiHTML('grid', '#2f6fb3', bilApp, 'Aplikasi Untuk Anda', '#aplikasi') + kpiHTML('cal', '#c4321f', SESI, 'Sesi Persekolahan'))
+      + (bolehApp('skas', u) ? kpiHTML('award', '#0f9e94', rekod.length, 'Rekod Pencapaian SK@S', A.APPS.skas.url) : '')
+      + (bolehApp('efasiliti', u) ? kpiHTML('wrench', '#1d6fa5', aduan, 'Aduan Aktif Saya', A.APPS.efasiliti.url) : '');
   } else {
-    el.innerHTML = kpiHTML('grid', '#2f6fb3', APP_CARDS.filter(([, a]) => bolehApp(a, u)).length, 'Aplikasi Aktif')
-      + kpiHTML('school', '#c8962a', PPDLokasi.senarai.filter(l => l.jenis !== 'PPD').length, 'Sekolah Seliaan')
+    el.innerHTML = kpiHTML('grid', '#2f6fb3', bilApp, 'Aplikasi Aktif', '#aplikasi')
+      + kpiHTML('school', '#c8962a', bilSekolah, 'Sekolah Seliaan', '#lokasi')
       + kpiHTML('users', '#17935a', A.users().length, 'Pengguna Berdaftar')
-      + kpiHTML('cal', '#c4321f', 2026, 'Sesi Persekolahan');
+      + kpiHTML('cal', '#c4321f', SESI, 'Sesi Persekolahan');
   }
   kiraNaik(el);
 }
@@ -1813,7 +1843,7 @@ APP_CARDS.forEach(([id, app]) => {
   });
 });
 document.getElementById('hero-tarikh').textContent =
-  new Date().toLocaleDateString('ms-MY', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) + ' · Sesi 2026';
+  new Date().toLocaleDateString('ms-MY', { weekday:'long', day:'numeric', month:'long', year:'numeric' }) + ` · Sesi ${new Date().getFullYear()}`;
 
 /* ── Carian pantas (Ctrl+K): aplikasi, bahagian halaman dan sekolah ── */
 (function () {
