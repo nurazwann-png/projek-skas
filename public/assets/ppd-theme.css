@@ -28,6 +28,9 @@
   color-scheme: light;
 }
 
+/* Angka sama lebar di semua aplikasi: KPI, jadual dan peratus sejajar */
+html { font-variant-numeric: tabular-nums; }
+
 /* Jalur rasmi + navigasi balik ke portal (sama di semua aplikasi) */
 .ppd-strip {
   height: var(--ppd-strip-h);

@@ -13,7 +13,7 @@ export function ButangPanduan({ className = "" }: { className?: string }) {
   };
   return (
     <button type="button" data-panduan onClick={buka} title="Tunjukkan panduan" aria-label="Tunjukkan panduan"
-      className={`grid size-9 shrink-0 place-items-center rounded-lg border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13406e] ${className}`}>
+      className={`grid size-9 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#13406e] ${className}`}>
       <CircleHelp className="size-4" aria-hidden />
     </button>
   );

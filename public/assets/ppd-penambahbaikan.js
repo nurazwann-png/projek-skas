@@ -55,12 +55,12 @@
     const s = data.stat, jumlah = s.suka + s.tidak;
     isi().innerHTML = `
       <div class="st">
-        <div><b>${s.suka}</b>👍 membantu</div>
-        <div><b>${s.tidak}</b>👎 tidak membantu${jumlah ? ` (${Math.round(s.tidak / jumlah * 100)}%)` : ''}</div>
-        <div><b>${s.tidak30}</b>👎 dalam 30 hari</div>
+        <div><b>${s.suka}</b>Jawapan membantu</div>
+        <div><b>${s.tidak}</b>Tidak membantu${jumlah ? ` (${Math.round(s.tidak / jumlah * 100)}%)` : ''}</div>
+        <div><b>${s.tidak30}</b>Tidak membantu, 30 hari terakhir</div>
       </div>
       <h3>Cadangan pembaikan oleh AI</h3>
-      <p>AI meneliti maklum balas 👎 dan mencadangkan nota panduan. Tiada apa berubah sehingga anda <b>meluluskan</b> setiap nota.</p>
+      <p>AI meneliti maklum balas negatif dan mencadangkan nota panduan. Tiada apa berubah sehingga anda <b>meluluskan</b> setiap nota.</p>
       <div class="tb"><button type="button" class="utama" data-t="analisis" ${s.tidak ? '' : 'disabled'}>Analisis maklum balas</button></div>
       <div id="pbmb-cadangan">${paparCadangan()}</div>
       <h3>Nota aktif untuk Pembantu (${data.nota.filter(n => n.aktif).length})</h3>
@@ -71,11 +71,11 @@
         <textarea id="pbmb-baru" maxlength="500" placeholder="Contoh: Untuk soalan muat naik markah Excel, ingatkan bahawa templat mesti dimuat turun daripada butang Templat Excel."></textarea>
         <div class="tb" style="margin-top:6px"><button type="button" class="utama" data-t="tambah">Simpan &amp; aktifkan</button></div>
       </details>
-      <h3>Maklum balas 👎 terkini</h3>
+      <h3>Maklum balas negatif terkini</h3>
       ${data.terkini.length ? data.terkini.map(x => `<details class="kad"><summary>${esc(x.soalan.slice(0, 120))}</summary>
         <div class="meta">${tarikh(x.t)} · ${esc(x.halaman || '-')}${x.sebab ? ` · ${SEBAB[x.sebab] || ''}` : ''}</div>
         ${x.komen ? `<div><b>Komen:</b> ${esc(x.komen)}</div>` : ''}
-        <div style="white-space:pre-wrap"><b>Jawapan Pembantu:</b> ${esc(x.jawapan)}</div></details>`).join('') : '<p>Tiada maklum balas 👎.</p>'}`;
+        <div style="white-space:pre-wrap"><b>Jawapan Pembantu:</b> ${esc(x.jawapan)}</div></details>`).join('') : '<p>Tiada maklum balas negatif.</p>'}`;
   }
 
   function paparCadangan() {

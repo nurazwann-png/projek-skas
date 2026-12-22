@@ -4131,7 +4131,7 @@ function viewPPDCharts() {
 
   const statTile = (label, val, sub, grad, icon) =>
     `<div style="border-radius:14px;padding:18px 20px;background:${grad};color:#fff;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden">
-      <div style="position:absolute;right:-10px;top:-10px;font-size:56px;opacity:.15;line-height:1">${icon}</div>
+      <div style="position:absolute;right:-6px;top:-6px;opacity:.16;line-height:0">${icon}</div>
       <div style="font-size:11px;font-weight:600;opacity:.85">${label}</div>
       <div style="font-size:28px;font-weight:800;line-height:1.1">${val}</div>
       <div style="font-size:11px;opacity:.75">${sub}</div>
@@ -4148,10 +4148,10 @@ function viewPPDCharts() {
 
   <!-- KPI tiles -->
   <div class="chart-kpi-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px">
-    ${statTile('Jumlah Rekod',totalRecs,'guru + sekolah','linear-gradient(135deg,#13406e,#0b2a4a)','📋')}
-    ${statTile('Rekod Guru',allTRecs.length,'SKPM 5.4.1','linear-gradient(135deg,#7c3aed,#6d28d9)','👩‍🏫')}
-    ${statTile('Rekod Sekolah',allSRecs.length,'SKPM 5.4.2','linear-gradient(135deg,#0891b2,#0e7490)','🏫')}
-    ${statTile('Bilangan Sekolah',totalSchools,'dalam daerah','linear-gradient(135deg,#059669,#047857)','🏆')}
+    ${statTile('Jumlah Rekod',totalRecs,'guru + sekolah','linear-gradient(135deg,#13406e,#0b2a4a)','<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg>')}
+    ${statTile('Rekod Guru',allTRecs.length,'SKPM 5.4.1','linear-gradient(135deg,#7c3aed,#6d28d9)','<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>')}
+    ${statTile('Rekod Sekolah',allSRecs.length,'SKPM 5.4.2','linear-gradient(135deg,#0891b2,#0e7490)','<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M18 5v17"/><path d="m4 6 8-4 8 4"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/></svg>')}
+    ${statTile('Bilangan Sekolah',totalSchools,'dalam daerah','linear-gradient(135deg,#059669,#047857)','<svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>')}
   </div>
 
   <!-- Trend chart -->
@@ -4178,7 +4178,7 @@ function viewPPDCharts() {
     <div class="card" style="padding:0;overflow:hidden"${cartaAttr({ id: 'skas-peringkat-guru', tajuk: 'Taburan Peringkat Guru (SKPM 5.4.1)', sub: `${tLayakAll.length} rekod layak daripada ${allTRecs.length} (${tPct}%) · Daerah Dalat · ${selectedYear}`, jenis: 'hbar', paksiLabel: 'Peringkat',
       label: tByLvl.map(l=>LVL[l.key]?.label||l.key), siri: [{ nama: 'Rekod layak', data: tByLvl.map(l=>l.count), warna: tByLvl.map(l=>LVL[l.key]?.color||'#888') }] })}>
       <div style="padding:16px 20px 12px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:12px">
-        <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#13406e);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">👩‍🏫</div>
+        <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#13406e);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
         <div>
           <div style="font-weight:700;font-size:13px;color:var(--t1)">Taburan Peringkat Guru</div>
           <div style="font-size:11px;color:var(--t3)">SKPM 5.4.1 · ${tLayakAll.length} rekod layak</div>
@@ -4196,7 +4196,7 @@ function viewPPDCharts() {
     <div class="card" style="padding:0;overflow:hidden"${cartaAttr({ id: 'skas-peringkat-sekolah', tajuk: 'Taburan Peringkat Sekolah (SKPM 5.4.2)', sub: `${sLayakAll.length} rekod layak daripada ${allSRecs.length} (${sPct}%) · Daerah Dalat · ${selectedYear}`, jenis: 'hbar', paksiLabel: 'Peringkat',
       label: sByLvl.map(l=>LVL[l.key]?.label||l.key), siri: [{ nama: 'Rekod layak', data: sByLvl.map(l=>l.count), warna: sByLvl.map(l=>LVL[l.key]?.color||'#888') }] })}>
       <div style="padding:16px 20px 12px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;gap:12px">
-        <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#0891b2,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🏫</div>
+        <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#0891b2,#06b6d4);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 22v-4a2 2 0 1 0-4 0v4"/><path d="m18 10 4 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8l4-2"/><path d="M18 5v17"/><path d="m4 6 8-4 8 4"/><path d="M6 5v17"/><circle cx="12" cy="9" r="2"/></svg></div>
         <div>
           <div style="font-weight:700;font-size:13px;color:var(--t1)">Taburan Peringkat Sekolah</div>
           <div style="font-size:11px;color:var(--t3)">SKPM 5.4.2 · ${sLayakAll.length} rekod layak</div>

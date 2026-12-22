@@ -61,9 +61,9 @@ body:has(input:focus,textarea:focus,select:focus) .pb-btn:not(:focus){display:no
 .pb-jejak ol{margin:6px 0 0;padding-left:18px}
 .pb-jejak pre{margin:3px 0 6px;max-height:150px;overflow:auto;background:#fff;border:1px solid #e4e7ec;border-radius:6px;padding:6px;font:10.5px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap}
 .pb-mb{align-self:flex-start;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 2px;font-size:12px;color:#5b6b7f}
-.pb-mb>button{min-width:36px;min-height:32px;border:1px solid #dde3eb;background:#fff;border-radius:8px;cursor:pointer;font-size:15px;line-height:1}
+.pb-mb>button{display:inline-grid;place-items:center;min-width:36px;min-height:32px;border:1px solid #dde3eb;background:#fff;color:#5b6b7f;border-radius:8px;cursor:pointer;line-height:1}
 .pb-mb>button:hover{background:#f1f5f9}.pb-mb>button:focus-visible,.pb-mb-borang :focus-visible{outline:3px solid #c8962a;outline-offset:2px}
-.pb-mb>button[aria-pressed=true]{background:#e8eef6;border-color:#13406e}
+.pb-mb>button[aria-pressed=true]{background:#e8eef6;border-color:#13406e;color:#13406e}
 .pb-mb-borang{align-self:stretch;display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #dde3eb;border-radius:12px;padding:10px;font-size:13px}
 .pb-mb-borang fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .pb-mb-borang legend{font-weight:600;margin-bottom:4px}
@@ -250,7 +250,7 @@ body:has(input:focus,textarea:focus,select:focus) .pb-btn:not(:focus){display:no
   }
   // Maklum balas 👍/👎 pada setiap jawapan. Disimpan di pelayan (selepas ditapis) untuk penambahbaikan oleh Superadmin.
   function paparMaklumBalas(soalan, jawapan, asas) {
-    const d = tambah('<span>Membantu?</span><button type="button" aria-pressed="false" aria-label="Jawapan ini membantu" title="Membantu">👍</button><button type="button" aria-pressed="false" aria-label="Jawapan ini tidak membantu" title="Tidak membantu">👎</button>', 'pb-mb');
+    const d = tambah('<span>Membantu?</span><button type="button" aria-pressed="false" aria-label="Jawapan ini membantu" title="Membantu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg></button><button type="button" aria-pressed="false" aria-label="Jawapan ini tidak membantu" title="Tidak membantu"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/></svg></button>', 'pb-mb');
     const [suka, tidak] = d.querySelectorAll('button');
     const kirim = async (nilai, tambahan) => {
       try {
