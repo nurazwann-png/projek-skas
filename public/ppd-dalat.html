@@ -57,7 +57,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 124px; }
+html { scroll-behavior: smooth; scroll-padding-top: 156px; }
 body { background: var(--bg); color: var(--t1); font-size: 14px; line-height: 1.5; min-height: 100vh; }
 a { color: inherit; }
 img { max-width: 100%; }
@@ -76,9 +76,12 @@ img { max-width: 100%; }
 .gov-strip b { color: #fff; font-weight: 600; }
 .gov-date { color: #9fb0c5; }
 
+/* Jalur identiti + masthead + navigasi kekal di atas semasa diskrol */
+.kepala-tetap { position: sticky; top: 0; z-index: 50; }
+
 /* ── 2. Masthead ─────────────────────────────────────── */
 .masthead {
-  position: sticky; top: 0; z-index: 50;
+  position: relative;
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   box-shadow: var(--shadow);
@@ -640,6 +643,7 @@ button, input, select, textarea { font-family: inherit; }
 </head>
 <body>
 
+<div class="kepala-tetap">
 <!-- Jalur identiti rasmi -->
 <div class="gov-strip">
   <div class="container">
@@ -685,6 +689,7 @@ button, input, select, textarea { font-family: inherit; }
     </div>
   </nav>
 </header>
+</div>
 
 <!-- Hero -->
 <section class="hero" id="utama">
