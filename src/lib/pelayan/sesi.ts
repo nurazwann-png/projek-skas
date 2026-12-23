@@ -5,6 +5,7 @@ import { SignJWT, jwtVerify, createRemoteJWKSet } from "jose";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { cariPengguna, DOMAIN_RASMI, domain, type PenggunaStor } from "./stor";
+import { db } from "./db";
 
 export const KUKI_SESI = "ppd_s";
 export const KUKI_PRA = "ppd_pra"; // identiti Google yang disahkan tetapi belum berdaftar
@@ -71,11 +72,26 @@ export async function bacaPra(req: NextRequest) {
 
 // Pengguna semasa (disemak dengan pangkalan data pada setiap permintaan, supaya akaun yang dipadam terus hilang akses)
 export async function penggunaSemasa(req: NextRequest): Promise<PenggunaStor | null> {
-  const s = await sahkan<{ uid: string }>(req.cookies.get(KUKI_SESI)?.value);
+  const s = await sahkan<{ uid: string; iat?: number }>(req.cookies.get(KUKI_SESI)?.value);
   if (!s?.uid) return null;
-  const u = await cariPengguna(s.uid);
+  const [u, batal] = await Promise.all([cariPengguna(s.uid), sesiDibatalSebelum(s.uid)]);
+  if (batal && (s.iat ?? 0) * 1000 < batal) return null; // sesi dibatalkan (log keluar semua peranti)
   return u && !u.keluar ? u : null; // akaun keluar daerah hilang akses serta-merta
 }
+async function sesiDibatalSebelum(uid: string): Promise<number> {
+  try {
+    const r = await (await db()).query<{ sebelum: string }>(`SELECT sebelum FROM sesi_batal WHERE uid = $1`, [uid]);
+    return Number(r.rows[0]?.sebelum || 0);
+  } catch { return 0; }
+}
+/** Batalkan semua sesi pengguna yang sedia ada (semua peranti). Sesi baharu selepas ini sah seperti biasa. */
+export async function batalSemuaSesi(uid: string) {
+  // +1 saat: iat JWT dibundarkan ke bawah ke saat, jadi sesi yang dikeluarkan dalam saat yang sama juga dibatalkan
+  const t = (Math.floor(Date.now() / 1000) + 1) * 1000;
+  await (await db()).query(`INSERT INTO sesi_batal (uid, sebelum) VALUES ($1, $2) ON CONFLICT (uid) DO UPDATE SET sebelum = $2`, [uid, t]);
+}
+/** IP klien (Cloud Run meletakkan IP sebenar sebagai entri pertama X-Forwarded-For). */
+export const ipKlien = (req: NextRequest) => (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "tempatan";
 
 export const tidakSah = (mesej = "Sila log masuk.") => NextResponse.json({ ralat: mesej }, { status: 401, headers: { "Cache-Control": "no-store" } });
 
@@ -92,6 +108,14 @@ export async function sahkanGoogle(kredensial: string): Promise<{ ok: true; emel
     if (!DOMAIN_RASMI.includes(domain(emel))) {
       return { ok: false, mesej: `Hanya emel rasmi KPM (${DOMAIN_RASMI.map((d) => "@" + d).join(" atau ")}) dibenarkan.` };
     }
+    // Tuntutan hd (domain Google Workspace): jika ada, mesti sama dengan domain emel. Bagi domain yang diketahui
+    // diurus Google Workspace (lalai: moe-dl.edu.my / DELIMa), hd WAJIB — menolak akaun Google peribadi yang
+    // didaftarkan menggunakan alamat emel domain itu. Domain lain (cth. moe.gov.my) hanya dicatat jika tiada hd.
+    const hd = typeof payload.hd === "string" ? payload.hd.toLowerCase() : "";
+    const wajibHd = (process.env.GOOGLE_HD_WAJIB ?? "moe-dl.edu.my").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+    if (hd && hd !== domain(emel)) return { ok: false, mesej: "Akaun Google ini bukan akaun rasmi domain emel tersebut." };
+    if (!hd && wajibHd.includes(domain(emel))) return { ok: false, mesej: "Sila log masuk menggunakan akaun DELIMa rasmi (bukan akaun Google peribadi)." };
+    if (!hd) console.warn("log masuk Google tanpa hd:", domain(emel));
     return { ok: true, emel, nama: String(payload.name || "") };
   } catch {
     return { ok: false, mesej: "Token Google tidak sah atau telah tamat. Cuba log masuk semula." };

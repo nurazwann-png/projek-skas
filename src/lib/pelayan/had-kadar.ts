@@ -19,6 +19,8 @@ export const HAD_AI = {
   "skas-pps": [20, 100],
   laluan: [120, 500],
   "maklum-balas": [30, 100],
+  // Ikut IP (bukan pengguna). Longgar kerana ramai guru sekolah yang sama berkongsi satu IP (NAT): menyekat skrip sahaja
+  "log-masuk": [300, 2000],
 } as const satisfies Record<string, readonly [number, number]>;
 export type KumpulanHad = keyof typeof HAD_AI;
 
@@ -54,7 +56,7 @@ export async function semakHad(kumpulan: KumpulanHad, id: string): Promise<strin
     const nHari = await tambah(`h:${kumpulan}:${id}`, HARI);
     if (nHari > sehari) return `Had ${sehari} permintaan sehari dicapai. Cuba lagi esok.`;
     // Servis demo terbuka (sesiapa boleh log masuk sebagai mana-mana akaun demo): had harian bagi SEMUA pengguna
-    if (process.env.MOD_DEMO === "1") {
+    if (process.env.MOD_DEMO === "1" && kumpulan !== "log-masuk") {
       const jenis = kumpulan === "laluan" ? "laluan" : "ai";
       const nDemo = await tambah(`h:demo-${jenis}:semua`, HARI);
       if (nDemo > HAD_DEMO_SEHARI[jenis]) return "Had penggunaan harian servis demo telah dicapai. Cuba lagi esok.";

@@ -308,8 +308,8 @@
     if (!levelsFor(u).includes(level)) return;
     write(SESSION_KEY, { ...s, level });
   }
-  function logout() {
-    if (window.PPDSegerak) window.PPDSegerak.keluar();
+  function logout(semua) {
+    if (window.PPDSegerak) window.PPDSegerak.keluar(semua === true);
     try { localStorage.removeItem(SESSION_KEY); } catch {}
     location.replace('/welcome.html');
   }

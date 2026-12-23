@@ -74,6 +74,8 @@ body:has(input:focus,textarea:focus,select:focus) .pb-btn:not(:focus){display:no
 .pb-mb-borang .tb button{border-radius:8px;padding:6px 12px;font:600 13px inherit;cursor:pointer;border:1px solid #cbd5e1;background:#fff}
 .pb-mb-borang .tb button.utama{background:#13406e;border-color:#13406e;color:#fff}
 .pb-draf{align-self:flex-start;border:1px solid #1e40af;background:#fff;color:#1e40af;border-radius:10px;padding:8px 12px;font:600 13px/1.2 inherit;cursor:pointer}
+.pb-sah{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}.pb-sah button{border-radius:8px;padding:6px 12px;font:600 13px/1.2 inherit;cursor:pointer;border:1px solid #1e40af}
+.pb-sah button[data-ya]{background:#1e40af;color:#fff}.pb-sah button[data-tidak]{background:#fff;color:#1e40af}.pb-sah button:focus-visible{outline:3px solid #c8962a;outline-offset:2px}
 .pb-draf:hover{background:#eef2ff}.pb-draf:focus-visible{outline:3px solid #c8962a;outline-offset:2px}
 @media print{.pb-btn,.pb-panel{display:none!important}}
 @media (prefers-reduced-motion:reduce){.pb-btn{transition:none}.pb-btn:hover{transform:none}}`;
@@ -144,6 +146,22 @@ body:has(input:focus,textarea:focus,select:focus) .pb-btn:not(:focus){display:no
     return ['Bagaimana nak isi markah murid?', 'Cara rekod pencapaian dalam SK@S', 'Bagaimana nak lapor kerosakan fasiliti?', 'Cara lengkapkan Profil Saya', 'Apa tugasan yang belum saya siapkan?'];
   }
 
+  // Tindakan tulis yang dicadangkan AI (isi_draf_latihan) mesti disahkan oleh pegawai di skrin sebelum dijalankan,
+  // supaya arahan tersembunyi dalam data (prompt injection) tidak boleh mencipta draf tanpa disedari.
+  function sahkanTindakan(input) {
+    const ringkas = [
+      input.tajuk && `<b>${esc(String(input.tajuk).slice(0, 200))}</b>`,
+      input.tarikhMula && `Tarikh: ${esc(input.tarikhMula)}${input.tarikhTamat && input.tarikhTamat !== input.tarikhMula ? ' hingga ' + esc(input.tarikhTamat) : ''}`,
+      input.peserta && `Peserta: ${esc(input.peserta)}`, input.domain && `Domain: ${esc(input.domain)}`,
+    ].filter(Boolean).join('<br>');
+    const d = tambah(`Pembantu mahu mencipta <b>draf latihan</b> dalam Latihan Saya:<br>${ringkas || '(tiada butiran)'}<div class="pb-sah"><button type="button" data-ya>Cipta draf</button><button type="button" data-tidak>Batal</button></div>`, 'pb-m ai');
+    return new Promise(selesai => {
+      const ya = d.querySelector('[data-ya]'), tidak = d.querySelector('[data-tidak]');
+      const tamat = v => { ya.disabled = tidak.disabled = true; d.querySelector('.pb-sah').insertAdjacentHTML('afterend', `<div style="margin-top:6px;font-size:12px;opacity:.8">${v ? 'Disahkan.' : 'Dibatalkan.'}</div>`); selesai(v); };
+      ya.onclick = () => tamat(true); tidak.onclick = () => tamat(false);
+      ya.focus();
+    });
+  }
   function tambah(html, kelas) {
     const log = panel.querySelector('.pb-log');
     const d = document.createElement('div');
@@ -214,12 +232,17 @@ body:has(input:focus,textarea:focus,select:focus) .pb-btn:not(:focus){display:no
         if (!j.tunggu) break;
         if (!E || p >= 7) throw new Error('Soalan ini memerlukan terlalu banyak langkah. Cuba soalan yang lebih khusus.');
         f.textContent = 'Pembantu sedang menganalisis data latihan di pelayar ini…';
-        const hasil = j.tunggu.alat.map(t => {
+        const hasil = [];
+        for (const t of j.tunggu.alat) {
           let isi;
-          try { isi = E.jalankan(t.name, t.input || {}); } catch (e) { isi = JSON.stringify({ ralat: e.message }); }
+          if (t.name === 'isi_draf_latihan' && !(await sahkanTindakan(t.input || {}))) {
+            isi = JSON.stringify({ ralat: 'Pegawai membatalkan penciptaan draf ini. Jangan cuba lagi melainkan diminta semula.' });
+          } else {
+            try { isi = E.jalankan(t.name, t.input || {}); } catch (e) { isi = JSON.stringify({ ralat: e.message }); }
+          }
           jejak.push({ alat: t.name, input: t.input || {}, hasil: isi });
-          return { type: 'tool_result', tool_use_id: t.id, content: isi };
-        });
+          hasil.push({ type: 'tool_result', tool_use_id: t.id, content: isi });
+        }
         badan = { ...asas, teksAwal: j.tunggu.teksAwal || '', sambung: [...j.tunggu.mesej, { role: 'user', content: [...j.tunggu.hasil, ...hasil] }] };
       }
       f.remove();

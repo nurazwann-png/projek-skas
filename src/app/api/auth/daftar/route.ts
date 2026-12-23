@@ -2,10 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { bacaKoleksi, cariPenggunaEmel, DOMAIN_RASMI, domain, modDemo, tambahAudit, tambahPengguna, type PenggunaStor } from "@/lib/pelayan/stor";
 import { bacaPra, tetapSesi } from "@/lib/pelayan/sesi";
 import { bersihNama } from "@/lib/pelayan/nama";
+import { semakHad } from "@/lib/pelayan/had-kadar";
+import { ipKlien } from "@/lib/pelayan/sesi";
 
 // Pendaftaran kali pertama. Emel datang daripada identiti Google yang telah disahkan (kuki pra-daftar);
 // dalam mod demo sahaja emel boleh dihantar terus.
 export async function POST(req: NextRequest) {
+  { const had = await semakHad("log-masuk", ipKlien(req)); if (had) return NextResponse.json({ ralat: "Terlalu banyak cubaan log masuk dari rangkaian ini. Cuba lagi sebentar." }, { status: 429 }); }
   const b = await req.json().catch(() => ({}));
   const pra = await bacaPra(req);
   const emel = (pra?.emel || (modDemo() ? String(b.emel || "") : "")).trim().toLowerCase();

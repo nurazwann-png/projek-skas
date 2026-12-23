@@ -7,6 +7,9 @@ import { aiSedia, klienAI, MODEL_AI } from "@/lib/pelayan/ai";
 import { bacaKoleksi, bacaPps, padamPps, semuaPps, senaraiPengguna, simpanPps, tambahAudit } from "@/lib/pelayan/stor";
 import { agihMengikutPeraturan, ASPEK, ASPEK_UNIT, KOD_ASPEK, ringkasanAgihan, type AgihanPps, type GuruPps, type Tugasan } from "@/lib/skas/pps";
 
+/** Ralat yang mesejnya selamat dipaparkan kepada pengguna. */
+class RalatPengguna extends Error {}
+
 // Agihan Aspek Kepada PPS (SK@S, Komponen Pengurusan Kami).
 //  POST { mod: "analisis", namaFail, data (base64) }: baca senarai guru (.xlsx/.csv), jana cadangan; TIDAK disimpan.
 //  POST { mod: "analisis", senarai: [{nama, jawatan}] }: sama, daripada senarai guru sistem (disemak pentadbir)
@@ -40,7 +43,7 @@ function csvKeBaris(t: string): string[][] {
 }
 async function bacaFail(namaFail: string, buf: Buffer): Promise<string[][]> {
   if (/\.csv$/i.test(namaFail)) return csvKeBaris(buf.toString("utf8").replace(/^﻿/, ""));
-  if (!/\.xlsx$/i.test(namaFail)) throw new Error("Hanya fail Excel (.xlsx) atau CSV dibenarkan.");
+  if (!/\.xlsx$/i.test(namaFail)) throw new RalatPengguna("Hanya fail Excel (.xlsx) atau CSV dibenarkan.");
   const { default: bacaXlsx } = await import("read-excel-file/node");
   const helaian = await bacaXlsx(buf);
   // Pilih helaian yang ada lajur Nama dan Jawatan/Tugas; jika tiada, helaian pertama
@@ -60,7 +63,7 @@ function cariTajuk(t: string[][]) {
 }
 function keGuru(t: string[][]): GuruPps[] {
   const tj = cariTajuk(t);
-  if (!tj) throw new Error('Lajur "Nama" dan "Jawatan/Tugas" tidak dijumpai. Guna templat yang disediakan.');
+  if (!tj) throw new RalatPengguna('Lajur "Nama" dan "Jawatan/Tugas" tidak dijumpai. Guna templat yang disediakan.');
   const guru: GuruPps[] = [];
   for (const r of t.slice(tj.i + 1)) {
     const nama = teks(r[tj.nama], 120).toUpperCase();
@@ -69,7 +72,7 @@ function keGuru(t: string[][]): GuruPps[] {
     guru.push({ id: `g${guru.length + 1}`, nama, jawatan });
     if (guru.length >= MAKS_GURU) break;
   }
-  if (!guru.length) throw new Error("Tiada staf dalam fail.");
+  if (!guru.length) throw new RalatPengguna("Tiada staf dalam fail.");
   return guru;
 }
 
@@ -159,7 +162,11 @@ export async function POST(req: NextRequest) {
     const data = typeof b.data === "string" ? b.data : "";
     if (!data || data.length > (MAKS_FAIL * 4) / 3 + 8) return jawab({ ralat: "Fail tiada atau melebihi 2 MB." }, 400);
     try { guru = keGuru(await bacaFail(namaFail, Buffer.from(data, "base64"))); }
-    catch (e) { return jawab({ ralat: e instanceof Error ? e.message : "Fail tidak dapat dibaca." }, 400); }
+    catch (e) {
+      // Mesej pustaka (cth. ralat nyahzip) tidak didedahkan; hanya mesej yang ditulis untuk pengguna
+      if (!(e instanceof RalatPengguna)) console.warn("skas-pps: fail tidak dapat dibaca", e instanceof Error ? e.message : e);
+      return jawab({ ralat: e instanceof RalatPengguna ? e.message : "Fail tidak dapat dibaca. Pastikan fail Excel (.xlsx) atau CSV yang sah." }, 400);
+    }
   }
 
   const { agihan, pgb, pencerap, takDikenali } = agihMengikutPeraturan(guru);

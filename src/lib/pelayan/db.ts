@@ -29,6 +29,11 @@ CREATE TABLE IF NOT EXISTS had_kadar (
   n         integer NOT NULL DEFAULT 0,
   PRIMARY KEY (kunci, tetingkap)
 );
+-- Pembatalan sesi: sesi (JWT) pengguna yang dikeluarkan sebelum masa ini ditolak ("Log keluar dari semua peranti")
+CREATE TABLE IF NOT EXISTS sesi_batal (
+  uid     text PRIMARY KEY,
+  sebelum bigint NOT NULL
+);
 `;
 
 const g = globalThis as unknown as { __ppdDb?: Promise<Pangkalan> };

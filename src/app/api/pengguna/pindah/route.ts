@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
     const t = await cariPengguna(teks(b.uid, 60));
     if (!t || t.keluar) return jawab({ ralat: "Pengguna tidak dijumpai." }, 404);
     if (t.id === u.id) return jawab({ ralat: "Untuk diri sendiri, gunakan Tukar sekolah / pejabat." }, 400);
-    if (!bolehUrusSekolah(u, t)) return jawab({ ralat: "Anda hanya boleh melaporkan pengguna di sekolah anda." }, 403);
+    if (!bolehUrusSekolah(u, t, org)) return jawab({ ralat: "Anda hanya boleh melaporkan pengguna di sekolah anda." }, 403);
     const ke = teks(b.ke, 40), sebab = teks(b.sebab, 300), keTeks = teks(b.keTeks, 120);
     if (ke && !sah(ke)) return jawab({ ralat: "Pilih destinasi daripada senarai, atau Tidak diketahui." }, 400);
     if (ke && ke === t.kodSekolah) return jawab({ ralat: "Destinasi sama dengan sekolah semasa." }, 400);

@@ -341,6 +341,6 @@
     demoMasuk: async emel => selepasMasuk(await pos('/api/auth/demo', { emel })),
     daftar: async d => selepasMasuk(await pos('/api/auth/daftar', d)),
     // Log keluar: buang sesi, baris gilir dan semua salinan data pada peranti (komputer kongsi)
-    keluar() { xhr('POST', '/api/auth/keluar', {}); buangBaris(); kosongkanData(['ppd_organisasi']); buangMentah(K_SESI); },
+    keluar(semua) { xhr('POST', '/api/auth/keluar', semua ? { semua: true } : {}); buangBaris(); kosongkanData(['ppd_organisasi']); buangMentah(K_SESI); },
   };
 })();

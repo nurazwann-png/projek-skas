@@ -5,6 +5,8 @@ import { tolakJikaPerlu } from "@/lib/pelayan/had-kadar";
 import { aiSedia, klienAI, MODEL_AI } from "@/lib/pelayan/ai";
 import { bacaJson } from "@/lib/pelayan/panduan";
 import { pegawaiPpd } from "@/lib/pelayan/ppk";
+import { tapisSensitif } from "@/lib/pelayan/tapis-sensitif";
+import { POLA_GELARAN } from "@/lib/ppk/enjin";
 
 // Lapisan AI (Analisis PPK): kenal pasti tema kelemahan pedagogi daripada ulasan bertulis pencerap.
 // Pelayar hanya menghantar ID rujukan rawak (R001…) dan teks yang telah dibuang nama/No. KP. Tiada yang disimpan.
@@ -30,8 +32,11 @@ export async function POST(req: NextRequest) {
   const ulasan = (Array.isArray(b?.ulasan) ? b.ulasan : [])
     .filter((u: unknown): u is { ref: string; teks: string } => !!u && typeof (u as { ref?: unknown }).ref === "string" && typeof (u as { teks?: unknown }).teks === "string")
     .slice(0, 1500)
-    // Lapisan kedua: buang No. KP jika masih ada
-    .map((u: { ref: string; teks: string }) => ({ ref: u.ref.slice(0, 8), teks: u.teks.replace(/\b\d{6}-?\d{2}-?\d{4}\b/g, "[NO.KP]").slice(0, 600) }));
+    // Lapisan kedua di pelayan: No. KP, emel, telefon, kunci; serta nama selepas gelaran (Cikgu X, Puan Y, Mr Z)
+    .map((u: { ref: string; teks: string }) => ({
+      ref: u.ref.slice(0, 8).replace(/[^\w-]/g, ""),
+      teks: tapisSensitif(u.teks.slice(0, 600)).teks.replace(POLA_GELARAN, "$1 [GURU] ").replace(/\s{2,}/g, " ").trim(),
+    }));
   if (ulasan.length < 3) return Response.json({ ralat: "Sekurang-kurangnya 3 ulasan diperlukan." }, { status: 400 });
 
   try {

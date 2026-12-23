@@ -1,9 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cariPenggunaEmel, DOMAIN_RASMI, domain, modDemo } from "@/lib/pelayan/stor";
 import { tetapSesi } from "@/lib/pelayan/sesi";
+import { semakHad } from "@/lib/pelayan/had-kadar";
+import { ipKlien } from "@/lib/pelayan/sesi";
 
 // Log masuk tanpa Google untuk demonstrasi dan pembangunan. Dimatikan kecuali MOD_DEMO=1.
 export async function POST(req: NextRequest) {
+  { const had = await semakHad("log-masuk", ipKlien(req)); if (had) return NextResponse.json({ ralat: "Terlalu banyak cubaan log masuk dari rangkaian ini. Cuba lagi sebentar." }, { status: 429 }); }
   if (!modDemo()) return NextResponse.json({ ok: false, mesej: "Mod demo tidak aktif." }, { status: 404 });
   const { emel } = await req.json().catch(() => ({}));
   const e = String(emel || "").trim().toLowerCase();

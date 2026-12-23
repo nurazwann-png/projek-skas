@@ -2,9 +2,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { cariPenggunaEmel, tambahAudit, tambahPengguna, type PenggunaStor } from "@/lib/pelayan/stor";
 import { emelSuperadmin, sahkanGoogle, tetapPra, tetapSesi } from "@/lib/pelayan/sesi";
 import { bersihNama } from "@/lib/pelayan/nama";
+import { semakHad } from "@/lib/pelayan/had-kadar";
+import { ipKlien } from "@/lib/pelayan/sesi";
 
 // Log masuk dengan ID token Google (Google Identity Services).
 export async function POST(req: NextRequest) {
+  { const had = await semakHad("log-masuk", ipKlien(req)); if (had) return NextResponse.json({ ralat: "Terlalu banyak cubaan log masuk dari rangkaian ini. Cuba lagi sebentar." }, { status: 429 }); }
   const { kredensial } = await req.json().catch(() => ({}));
   if (typeof kredensial !== "string") return NextResponse.json({ ok: false, mesej: "Permintaan tidak sah." }, { status: 400 });
   const g = await sahkanGoogle(kredensial);

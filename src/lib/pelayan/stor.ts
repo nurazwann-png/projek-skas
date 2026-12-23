@@ -251,6 +251,12 @@ export async function senaraiPengguna(): Promise<PenggunaStor[]> {
 // Satu baris sahaja (dipanggil pada setiap permintaan API melalui penggunaSemasa): jangan baca semua pengguna.
 // Hasil sama dengan senaraiPengguna(): roles lalai [] dan nama dibersihkan.
 const pengguna1 = (u: PenggunaStor | undefined) => (u ? { ...u, roles: u.roles || [], nama: bersihNama(u.nama) } : null);
+/** Senarai organisasi dalam bentuk OrgSkop (untuk semakan skop admin). */
+export async function senaraiOrgSkop(q?: Pertanyaan): Promise<OrgSkop[]> {
+  const p = q || (await db());
+  const r = await p.query<{ id: string; nilai: { kod?: string; nama?: string; jenis?: string } }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'ppd_organisasi'`);
+  return r.rows.map((x) => ({ kod: String(x.nilai?.kod || x.id), nama: String(x.nilai?.nama || ""), jenis: x.nilai?.jenis }));
+}
 export async function cariPengguna(id: string) {
   await pastikanBenih();
   const p = await db();
@@ -460,6 +466,10 @@ export async function tulis(aktor: PenggunaStor, ops: Op[], tempatAsal = ""): Pr
 
       if (koleksi === "ppd_organisasi" && !superadmin) { ditolak.push({ k: op.k, sebab: "Hanya Superadmin boleh mengurus senarai sekolah." }); continue; }
       if (koleksi === "ppd_pengumuman" && !adminApa) { ditolak.push({ k: op.k, sebab: "Hanya Admin PPD boleh mengurus pengumuman." }); continue; }
+      // Pautan pengumuman: http(s) atau laluan portal sahaja (javascript:, data: dsb. ditolak)
+      if (koleksi === "ppd_pengumuman" && set.some(([, v]) => { const u = (v as { url?: unknown })?.url; return u != null && u !== "" && !/^(https?:\/\/|\/(?!\/))/i.test(String(u).trim()); })) {
+        ditolak.push({ k: op.k, sebab: "Pautan pengumuman mesti bermula dengan https:// atau /." }); continue;
+      }
       // Tetapan JPN (peraturan, versi, sektor pegawai): Superadmin sahaja
       if ((koleksi === "ppd_ppk_peraturan" || koleksi === "ppd_ppk_versi" || koleksi === "ppd_ppk_skop" || koleksi === "ppd_ppk_layak") && !superadmin) { ditolak.push({ k: op.k, sebab: "Hanya Superadmin boleh mengubah Tetapan JPN." }); continue; }
       // Latihan Saya: setiap pegawai PPD menulis latihan sendiri; hanya Admin Analisis PPK boleh meluluskan/memulangkan
@@ -495,6 +505,12 @@ export async function tulis(aktor: PenggunaStor, ops: Op[], tempatAsal = ""): Pr
       // Maklum balas AI SK@S: tambah atas nama sendiri; padam oleh Admin SK@S sahaja
       if (koleksi === "ppd_skas_maklumbalas_ai" && !superadmin && !aktor.roles.includes("admin_skas")) {
         set = set.filter(([, v]) => (v as { olehId?: string })?.olehId === aktor.id);
+        // Baris sedia ada milik pengguna lain tidak boleh ditimpa walaupun olehId baharu ialah diri sendiri
+        if (set.length) {
+          const ada = await q.query<{ id: string; nilai: { olehId?: string } }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'ppd_skas_maklumbalas_ai' AND id = ANY($1::text[])`, [set.map(([id]) => id)]);
+          const pemilik = new Map(ada.rows.map((x) => [x.id, x.nilai?.olehId]));
+          set = set.filter(([id]) => !pemilik.has(id) || pemilik.get(id) === aktor.id);
+        }
         del = [];
       }
       if (koleksi === "ppd_spm_tetapan" && !superadmin && !aktor.roles.includes("admin_spm")) { ditolak.push({ k: op.k, sebab: "Hanya Admin SPM boleh menetapkan peperiksaan semasa." }); continue; }
@@ -543,6 +559,11 @@ export async function tulis(aktor: PenggunaStor, ops: Op[], tempatAsal = ""): Pr
           const baru = v as PenggunaStor;
           const salahBentuk = bentukPenggunaSalah(id, v, lama.get(id));
           if (salahBentuk) { ditolak.push({ k: op.k, id, sebab: salahBentuk }); gagal = true; continue; }
+          // Nama organisasi (org) sentiasa diterbitkan daripada kodSekolah: tidak boleh ditetapkan bebas oleh pelayar
+          // (semakPengguna tidak membandingkan org, jadi tanpa ini sesiapa boleh menukar org pengguna lain)
+          const oBaru = orgSenarai.find((o) => o.kod === baru.kodSekolah);
+          if (oBaru?.nama) baru.org = oBaru.nama;
+          else if (!superadmin) baru.org = lama.get(id)?.org ?? baru.org;
           if ((baru.roles || []).includes("sekolah_spm") && !(lama.get(id)?.roles || []).includes("sekolah_spm") && !bolehSpm(baru.kodSekolah)) {
             ditolak.push({ k: op.k, id, sebab: "Analitik SPM hanya untuk sekolah menengah (SMK)." }); gagal = true; continue;
           }
@@ -631,10 +652,17 @@ export async function tulis(aktor: PenggunaStor, ops: Op[], tempatAsal = ""): Pr
         await q.query(`DELETE FROM stor_item WHERE koleksi = 'ppk_peserta' AND id = ANY($1::text[])`, [del]);
         await q.query(`DELETE FROM stor_item WHERE koleksi = 'ppk_gambar' AND split_part(id, '/', 1) = ANY($1::text[])`, [del]);
       }
-      if (op.tertib && tk.t.jenis === "senarai") {
-        // Pelayar mungkin hanya melihat sebahagian senarai (skop pengguna): gabung, jangan ganti
+      if (Array.isArray(op.tertib) && op.tertib.length && tk.t.jenis === "senarai") {
+        // Pelayar mungkin hanya melihat sebahagian senarai (skop pengguna): gabung, jangan ganti.
+        // Hanya ID yang benar-benar wujud dalam koleksi ini diterima (tiada ID rekaan / senarai tanpa had).
+        const diminta = [...new Set(op.tertib.slice(0, 20_000).map(String))];
+        const wujud = await q.query<{ id: string }>(`SELECT id FROM stor_item WHERE koleksi = $1 AND id = ANY($2::text[])`, [koleksi, diminta]);
+        const sah = new Set(wujud.rows.map((x) => x.id));
+        const klien = diminta.filter((id) => sah.has(id));
         const tr = await q.query<{ nilai: string[] }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = $2`, [TERTIB, koleksi]);
-        await upsert(q, TERTIB, koleksi, gabungTertib(tr.rows[0]?.nilai || [], op.tertib.map(String)), aktor.id);
+        const dimintaSet = new Set(diminta);
+        const lamaT = (tr.rows[0]?.nilai || []).filter((id) => sah.has(id) || !dimintaSet.has(id));
+        if (klien.length) await upsert(q, TERTIB, koleksi, gabungTertib(lamaT, klien), aktor.id);
       }
     }
   });
@@ -930,8 +958,13 @@ async function adaDataPengguna(q: Pertanyaan, uid: string): Promise<boolean> {
    Pengguna yang mendaftar sendiri bermula "belum disahkan" (akses data diri sahaja). Disahkan oleh Pentadbir
    Sekolah (mana-mana aplikasi) di sekolah yang sama, Admin aplikasi atau Superadmin. Ditolak = akaun dibuang
    (hanya jika belum ada data; jika sudah ada, gunakan Pindah). */
-export function bolehUrusSekolah(aktor: PenggunaStor, sasaran: PenggunaStor) {
-  if (aktor.roles.some(perananTinggi)) return true;
+/** Siapa boleh mengesahkan/menolak pendaftaran atau melaporkan pertukaran seseorang:
+ *  Superadmin; Admin aplikasi bagi pengguna sekolah dalam skop aplikasinya (sama seperti Urus Pengguna,
+ *  bukan pegawai berperanan tinggi); atau Pentadbir sekolah yang sama. */
+export function bolehUrusSekolah(aktor: PenggunaStor, sasaran: PenggunaStor, org: OrgSkop[]) {
+  if (aktor.roles.includes("superadmin")) return true;
+  if (aktor.belumSah) return false;
+  if (aktor.roles.some(perananTinggi) && bolehUrusAkaun(aktor, sasaran, org)) return true;
   return !!aktor.kodSekolah && aktor.kodSekolah === sasaran.kodSekolah && aktor.roles.some((r) => r.startsWith("sekolah_")) && !aktor.belumSah;
 }
 export async function sahkanPendaftaran(aktor: PenggunaStor, uid: string, terima: boolean, ulasan = ""): Promise<{ ok: true } | { ok: false; mesej: string }> {
@@ -941,7 +974,7 @@ export async function sahkanPendaftaran(aktor: PenggunaStor, uid: string, terima
     const u = r.rows[0]?.nilai;
     if (!u) return { ok: false as const, mesej: "Pengguna tidak dijumpai." };
     if (!u.belumSah) return { ok: false as const, mesej: "Pengguna ini sudah disahkan." };
-    if (!bolehUrusSekolah(aktor, u)) return { ok: false as const, mesej: "Hanya Pentadbir sekolah ini, Admin atau Superadmin boleh mengesahkan pendaftaran." };
+    if (!bolehUrusSekolah(aktor, u, await senaraiOrgSkop(q))) return { ok: false as const, mesej: "Hanya Pentadbir sekolah ini, Admin atau Superadmin boleh mengesahkan pendaftaran." };
     // Pendaftaran di pejabat PPD memberi akses data seluruh daerah: Superadmin sahaja yang boleh mengesahkan
     const o = await q.query<{ nilai: { jenis?: string } }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_organisasi' AND (id = $1 OR nilai->>'kod' = $1) LIMIT 1`, [u.kodSekolah]);
     if (terima && o.rows[0]?.nilai?.jenis === "Pejabat" && !aktor.roles.includes("superadmin"))

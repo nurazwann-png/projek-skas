@@ -1101,9 +1101,10 @@ function untukSaya(n) {
   return true;
 }
 function noticeHtml(n) {
-  const pautan = n.url && (!n.app || bolehApp(n.app, getUser()));
+  const url = urlSelamat(n.url);
+  const pautan = url && (!n.app || bolehApp(n.app, getUser()));
   const tag = pautan ? 'a' : 'div';
-  return `<${tag} class="notice" data-tag="${escHtml(n.tag)}"${pautan ? ` href="${escHtml(n.url)}"` : ''}>
+  return `<${tag} class="notice" data-tag="${escHtml(n.tag)}"${pautan ? ` href="${escHtml(url)}"` : ''}>
     <div class="notice-date"><span>${escHtml(n.bulan)}</span><b>${escHtml(n.hari)}</b></div>
     <div style="min-width:0"><div class="notice-tag">${escHtml(n.tag)}</div>${n.auto ? '<span class="notice-auto">AUTOMATIK</span>' : ''}<div class="notice-t">${escHtml(n.teks)}</div>${n.dari ? `<div class="notice-dari">Daripada ${escHtml(n.dari)}</div>` : ''}</div>
   </${tag}>`;
@@ -1151,8 +1152,10 @@ function toggleArkib(btn) {
     terbuka ? ` Lihat ${wrap.querySelectorAll('.notice').length} pengumuman lalu` : ' Sembunyikan');
 }
 function escHtml(s) {
-  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
+// Pautan pengumuman: http(s) atau laluan portal sahaja (bukan javascript:, data: dsb.)
+const urlSelamat = (u) => { const s = String(u || '').trim(); return /^(https?:\/\/|\/(?!\/))/i.test(s) ? s : ''; };
 function closePengumumanModal() {
   const modal = document.getElementById('modal-pengumuman');
   modal.hidden = true;
@@ -1192,7 +1195,7 @@ function renderModalNoticeList() {
         <div style="font-size:12px;color:var(--t1);line-height:1.4">${escHtml(n.teks)}</div>
         <div style="font-size:10px;color:var(--t3);margin-top:3px">${tamatLabel}${n.dari ? ` · ${escHtml(n.dari)}` : ''}${n.auto ? ' · automatik' : ''}</div>
       </div>
-      <button onclick="padamPengumuman('${escHtml(n.id)}')"
+      <button data-id="${escHtml(n.id)}" onclick="padamPengumuman(this.dataset.id)"
         style="flex-shrink:0;background:var(--danger-l,#fdecea);border:none;color:var(--danger,#b42318);border-radius:6px;padding:5px 8px;cursor:pointer;font-size:11px;font-weight:700">
         Padam
       </button>
@@ -1719,6 +1722,11 @@ async function pasangAplikasi() {
 }
 
 /* ── Menu profil ─────────────────────────────── */
+// Telefon hilang / log masuk di komputer kongsi: batalkan sesi pada SEMUA peranti (termasuk peranti ini)
+async function keluarSemuaPeranti() {
+  const ya = await PPDUI.confirm('Log keluar semua peranti?', 'Anda akan dilog keluar daripada portal pada semua komputer dan telefon, termasuk peranti ini. Perubahan yang belum disegerakkan pada peranti lain akan hilang.', { ok: 'Log keluar semua', tone: 'danger' });
+  if (ya) A.logout(true);
+}
 function closeProfileMenu() {
   const m = document.getElementById('pmenu');
   if (m) m.remove();
@@ -1757,6 +1765,7 @@ function toggleProfileMenu() {
     ${lv === 'superadmin' ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();bukaPenambahbaikan()"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>Penambahbaikan Pembantu AI</button>` : ''}
     <button class="mi" role="menuitem" onclick="closeProfileMenu();mulaLawatanPortal(true)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Tunjukkan panduan</button>
     ${window.PPDPwa && !PPDPwa.dipasang() && (PPDPwa.bolehPasang() || PPDPwa.ios()) ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();pasangAplikasi()"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="7" x2="12" y2="14"/><polyline points="9 11 12 14 15 11"/></svg>Pasang aplikasi</button>` : ''}
+    <button class="mi" role="menuitem" onclick="closeProfileMenu();keluarSemuaPeranti()"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="14" height="10" rx="1.5"/><rect x="15" y="9" width="7" height="12" rx="1.5"/><line x1="6" y1="18" x2="11" y2="18"/></svg>Log keluar semua peranti</button>
     <button class="mi out" role="menuitem" onclick="A.logout()"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Log keluar</button>`;
   document.querySelector('.masthead-top').appendChild(m);
   m.querySelectorAll('.pmenu-lv button').forEach(b => b.addEventListener('click', () => {

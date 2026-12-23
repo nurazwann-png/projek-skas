@@ -1,6 +1,7 @@
 // Enjin deterministik Analisis PPK: berjalan 100% di pelayar. Tiada rekod guru/sekolah dihantar ke pelayan.
 // Setiap angka boleh diaudit: formula petunjuk (jenis.ts PETUNJUK), pemberat dan ambang daripada peraturan JPN yang disahkan.
 import { KATEGORI, PETUNJUK, type Baris, type DataSet, type Domain, type Peraturan, type PetunjukId } from "./jenis";
+import { tapisSensitif } from "@/lib/pelayan/tapis-sensitif";
 
 const nombor = (v: unknown): number | null => {
   const n = parseFloat(String(v ?? "").replace(",", ".").replace("%", ""));
@@ -315,12 +316,25 @@ export function temaTempatan(guru: Guru[]): { tema: string; bilangan: number; co
 }
 
 // Ulasan untuk AI: ID rujukan rawak (bukan ID guru), nama guru/No. KP dibuang daripada teks
+// Kata penghubung/gelaran dalam nama Malaysia yang bukan pengenal diri (tidak ditapis bersendirian)
+const BUKAN_NAMA = new Set(["BIN", "BINTI", "BT", "BTE", "B", "A/L", "A/P", "AL", "AP", "ANAK", "AK", "ANAK.", "MOHD", "MOHAMAD", "MOHAMMAD", "MUHAMMAD", "MUHD", "NUR", "NOR", "SITI", "HAJI", "HAJAH", "HJ", "HJH", "DR", "DATU", "DAYANG", "AWANG", "ABANG", "SYED", "SHARIFAH", "WAN", "NIK", "TUAN", "PUAN", "ENCIK", "CIK"]);
+const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+// Gelaran sebelum nama orang dalam ulasan pencerap (BM/BI): nama selepasnya (hingga 3 perkataan berhuruf besar) dibuang
+export const POLA_GELARAN = /\b(Cikgu|Cg\.?|Encik|En\.?|Puan|Pn\.?|Cik|Ustaz|Ustazah|Ust\.?|Tuan|Haji|Hj\.?|Hajah|Hjh\.?|Dr\.?|Sir|Madam|Mr\.?|Mrs\.?|Ms\.?|Miss|Teacher|guru\s+bernama|nama\s+guru)\s+((?:[A-Z][\w'@/-]*\.?\s*){1,3})/g;
 export function ulasanTanpaNama(guru: Guru[]): { ref: string; teks: string }[] {
-  const nama = guru.map((g) => g.nama).filter((n) => n.length > 3);
+  // Nama penuh dahulu (paling panjang), kemudian setiap perkataan nama yang khusus (>= 4 huruf, bukan bin/binti/gelaran),
+  // tanpa mengira huruf besar/kecil: pencerap sering menulis nama pendek ("Cikgu Aminah", "Rosli")
+  const penuh = [...new Set(guru.map((g) => g.nama.trim()).filter((n) => n.length > 3))].sort((a, b) => b.length - a.length);
+  const bahagian = new Set<string>();
+  for (const n of penuh) for (const w of n.split(/[\s,.@()]+/)) if (w.length >= 4 && !BUKAN_NAMA.has(w.toUpperCase())) bahagian.add(w.toUpperCase());
+  const rePenuh = penuh.length ? new RegExp(penuh.map(escRe).join("|"), "gi") : null;
+  const reBahagian = bahagian.size ? new RegExp(`\\b(?:${[...bahagian].map(escRe).join("|")})\\b`, "gi") : null;
   const ganti = (t: string) => {
-    let s = t.replace(/\b\d{6}-?\d{2}-?\d{4}\b/g, "[NO.KP]");
-    for (const n of nama) s = s.split(n).join("[GURU]");
-    return s.replace(/\b(Cikgu|Encik|Puan|Cik|En\.|Pn\.)\s+[A-Z][\w']+/g, "$1 [GURU]");
+    let s = tapisSensitif(t.replace(/\b\d{6}-?\d{2}-?\d{4}\b/g, "[NO.KP]")).teks;
+    if (rePenuh) s = s.replace(rePenuh, "[GURU]");
+    if (reBahagian) s = s.replace(reBahagian, "[GURU]");
+    s = s.replace(POLA_GELARAN, "$1 [GURU] ");
+    return s.replace(/(\[GURU\]\s*)+/g, "[GURU] ").replace(/\s{2,}/g, " ").trim();
   };
   return guru.filter((g) => g.ulasan).map((g, i) => ({ ref: `R${String(i + 1).padStart(3, "0")}`, teks: ganti(g.ulasan).slice(0, 600) }));
 }
