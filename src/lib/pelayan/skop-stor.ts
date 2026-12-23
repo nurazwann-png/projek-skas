@@ -12,6 +12,35 @@ import type { Pertanyaan } from "./db";
 export interface AktorSkop { id: string; kodSekolah: string; org?: string; roles: string[]; belumSah?: number }
 export interface OrgSkop { kod: string; nama: string; jenis?: string }
 type Peta = Record<string, unknown>;
+
+/* ── Skop akaun Admin aplikasi ───────────────────────────────────────────
+   Admin aplikasi yang mempunyai peringkat sekolah (SK@S, e-Fasiliti, Analitik SPM) mengurus akaun pengguna
+   sekolah yang boleh menggunakan aplikasinya: daftar, ubah nama/emel, pindah antara sekolah, nyahaktif.
+   SK@S dan e-Fasiliti: semua sekolah. SPM: sekolah menengah sahaja. Pejabat PPD dan pemegang peranan
+   Admin/Superadmin kekal diurus oleh Superadmin. Admin Analisis PPK dan PBPPP tiada skop akaun (aplikasi pegawai PPD). */
+export const APP_AKAUN_SEKOLAH = ["skas", "efasiliti", "spm"] as const;
+export const SEKOLAH_MENENGAH = /^(SMK|SMKA|SMA|SM|SMT|SMS|SBP|KOLEJ|MRSM)\b/i;
+type AkaunRingkas = { id: string; kodSekolah?: string; roles?: string[]; keluar?: { dari?: string } | unknown };
+export function kodDalamSkopAdmin(aktor: { roles?: string[] }, org: OrgSkop[]) {
+  const r = aktor.roles || [];
+  const sa = r.includes("superadmin");
+  const apps = APP_AKAUN_SEKOLAH.filter((a) => r.includes("admin_" + a));
+  return (kod?: string) => {
+    if (sa) return true;
+    const o = org.find((x) => x.kod === kod);
+    if (!o || o.jenis === "Pejabat") return false;
+    return apps.some((a) => a !== "spm" || SEKOLAH_MENENGAH.test(String(o.nama || "").trim()));
+  };
+}
+export const adaSkopAkaun = (aktor: { roles?: string[] }) => (aktor.roles || []).includes("superadmin") || APP_AKAUN_SEKOLAH.some((a) => (aktor.roles || []).includes("admin_" + a));
+const perananTinggiSkop = (x: string) => x === "superadmin" || x.startsWith("admin_");
+export function bolehUrusAkaun(aktor: { id: string; roles?: string[] }, sasaran: AkaunRingkas | undefined | null, org: OrgSkop[]) {
+  if (!sasaran) return false;
+  if ((aktor.roles || []).includes("superadmin")) return true;
+  if (sasaran.id === aktor.id || (sasaran.roles || []).some(perananTinggiSkop)) return false;
+  const k = sasaran.keluar as { dari?: string } | undefined;
+  return kodDalamSkopAdmin(aktor, org)(k ? k.dari : sasaran.kodSekolah);
+}
 type KelasS = { id?: string; sekolah?: string; kodSekolah?: string; guruId?: string | null; guruAsal?: { id?: string }; pelajar?: { id?: string }[] };
 
 const besar = (s: unknown) => String(s ?? "").trim().toUpperCase();
@@ -120,7 +149,8 @@ export function tapisStor(a: AktorSkop, semua: Record<string, unknown>): { stor:
   if (!s.tinggi) buang("ppd_audit");
 
   // ── Senarai pengguna
-  //   Daerah (Superadmin, Admin, pegawai PPD): semua. Superadmin sahaja melihat akaun yang keluar daerah.
+  //   Daerah (Superadmin, Admin, pegawai PPD): semua. Akaun keluar daerah: Superadmin, dan Admin aplikasi bagi
+  //   akaun dari sekolah dalam skopnya (untuk diaktifkan semula).
   //   Sekolah: rakan sekolah (lengkap), Admin/Superadmin (hubungan rasmi), dan pengguna yang dirujuk oleh data
   //   dalam skop (nama sahaja, tanpa emel).
   if (!(s.tinggi || s.pejabat)) {
@@ -134,7 +164,7 @@ export function tapisStor(a: AktorSkop, semua: Record<string, unknown>): { stor:
     });
     if ("ppd_users" in semua) tetap("ppd_users", senarai);
   } else if (!s.sa && "ppd_users" in semua) {
-    const tanpaKeluar = users.filter((u) => !u.keluar || rujukan.has(u.id));
+    const tanpaKeluar = users.filter((u) => !u.keluar || rujukan.has(u.id) || bolehUrusAkaun(a, u, org));
     if (tanpaKeluar.length !== users.length) tetap("ppd_users", tanpaKeluar);
   }
 

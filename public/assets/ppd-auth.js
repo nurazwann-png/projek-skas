@@ -162,6 +162,29 @@
     if (level === 'admin') return apps.filter(a => has('admin_' + a)).map(a => 'sekolah_' + a).filter(r => ROLES[r]);
     return [];
   }
+  // Skop akaun Admin aplikasi (sama dengan pelayan: src/lib/pelayan/skop-stor.ts):
+  // Admin SK@S / e-Fasiliti / SPM mengurus akaun pengguna SEKOLAH yang boleh menggunakan aplikasinya
+  // (daftar, ubah nama/emel, pindah antara sekolah, nyahaktif). SPM: sekolah menengah sahaja.
+  // Pejabat PPD dan pemegang peranan Admin/Superadmin kekal diurus oleh Superadmin.
+  const APP_AKAUN_SEKOLAH = ['skas', 'efasiliti', 'spm'];
+  function kodDalamSkop(u, level) {
+    const r = (u && u.roles) || [];
+    if (level === 'superadmin' && r.includes('superadmin')) return () => true;
+    const apps = level === 'admin' ? APP_AKAUN_SEKOLAH.filter(a => r.includes('admin_' + a)) : [];
+    return kod => {
+      const o = orgByKod(kod);
+      if (!o || o.jenis === 'Pejabat') return false;
+      return apps.some(a => a !== 'spm' || sekolahMenengah(o.nama));
+    };
+  }
+  const adaSkopAkaun = (u, level) => level === 'superadmin' ? (u.roles || []).includes('superadmin') : level === 'admin' && APP_AKAUN_SEKOLAH.some(a => (u.roles || []).includes('admin_' + a));
+  function bolehUrusAkaun(me, level, t) {
+    if (!me || !t) return false;
+    if (level === 'superadmin' && (me.roles || []).includes('superadmin')) return true;
+    if (t.id === me.id || (t.roles || []).some(r => r === 'superadmin' || r.startsWith('admin_'))) return false;
+    return kodDalamSkop(me, level)(t.keluar ? t.keluar.dari : t.kodSekolah);
+  }
+
   // Admin PPD dan Superadmin mesti menggunakan emel @moe.gov.my (disemak juga di pelayan)
   const DOMAIN_ADMIN = 'moe.gov.my';
   function layakPeranan(target, role) {
@@ -221,6 +244,7 @@
         'lapor-pindah': `melaporkan <b>${esc(e.sasaranNama)}</b> telah berpindah`,
         'sah-daftar': `mengesahkan pendaftaran <b>${esc(e.sasaranNama)}</b>${e.kodSekolah ? ` di <b>${esc(e.kodSekolah)}</b>` : ''}`,
         'tolak-daftar': `menolak pendaftaran <b>${esc(e.sasaranNama)}</b>${e.kodSekolah ? ` di <b>${esc(e.kodSekolah)}</b>` : ''} (akaun dibuang)`,
+        'ubah-akaun': `mengemas kini akaun <b>${esc(e.sasaranNama)}</b>${e.namaLama ? ` (nama asal: ${esc(e.namaLama)})` : ''}${e.emelBaru ? ` (emel: ${esc(e.emelLama)} → ${esc(e.emelBaru)})` : ''}`,
         'ppk-eksport-pol': `mengeksport senarai Pelan Operasi Latihan <b>${esc(e.sasaranNama)}</b>`,
       }[e.tindakan] || esc(e.tindakan);
       const masa = new Date(e.t).toLocaleString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -292,7 +316,7 @@
     users, saveUsers, findByEmail, findById, normEmail, besar,
     organisasi, orgByKod, saveOrganisasi, sekolahMenengah, aksesApp, LOKASI, JENIS_ORG, DOMAIN_RASMI, domainRasmi, daftar,
     levelsFor, defaultLevel, rolesAtLevel, appRoleFor,
-    assignableRoles, canAssign, layakPeranan, DOMAIN_ADMIN, toggleRole, auditLog, logAudit, auditHTML,
+    assignableRoles, canAssign, kodDalamSkop, adaSkopAkaun, bolehUrusAkaun, layakPeranan, DOMAIN_ADMIN, toggleRole, auditLog, logAudit, auditHTML,
     session, currentUser, login, setLevel, logout, guard, safeNext, tujuanLogMasuk,
     initials, esc,
   };

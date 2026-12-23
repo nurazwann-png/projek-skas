@@ -8,7 +8,7 @@ import { AKAUN_DEMO_SKAS, janaDataUjian } from "./benih-ujian";
 import { bersihNama } from "./nama";
 import { bolehPadam, bolehPeralihan, capLatihan, kanon, type Aliran } from "@/lib/ppk/aliran";
 import { semakTiket, type TiketStor } from "./efasiliti-hak";
-import { gabungTertib, semakTulisSpm, skop as skopAktor, SUSUNAN_OP, type OrgSkop } from "./skop-stor";
+import { bolehUrusAkaun, gabungTertib, kodDalamSkopAdmin, semakTulisSpm, skop as skopAktor, SUSUNAN_OP, type OrgSkop } from "./skop-stor";
 
 export type JenisKoleksi = "senarai" | "peta" | "nilai";
 export interface TakrifKoleksi {
@@ -267,7 +267,7 @@ const sama = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 const tanpa = (u: PenggunaStor | undefined) => (u ? { ...u, roles: undefined, org: undefined } : undefined);
 
 // Siapa boleh mengubah akaun & peranan: Superadmin semua; Admin X hanya Pentadbir Sekolah X bagi orang lain.
-function semakPengguna(aktor: PenggunaStor, lama: PenggunaStor | undefined, baru: PenggunaStor | undefined): string | null {
+function semakPengguna(aktor: PenggunaStor, lama: PenggunaStor | undefined, baru: PenggunaStor | undefined, org: OrgSkop[]): string | null {
   if (baru) {
     const tinggi = (baru.roles || []).filter(perananTinggi);
     const tinggiLama = new Set((lama?.roles || []).filter(perananTinggi));
@@ -277,19 +277,32 @@ function semakPengguna(aktor: PenggunaStor, lama: PenggunaStor | undefined, baru
     }
   }
   if (aktor.roles.includes("superadmin")) return null;
-  if (!lama || !baru) return "Hanya Superadmin boleh mendaftar atau memadam pengguna.";
-  if (!sama(tanpa(lama), tanpa(baru))) {
+  // Admin aplikasi (SK@S, e-Fasiliti, SPM): akaun pengguna sekolah dalam skop aplikasinya (lihat skop-stor.ts)
+  const emelRasmi = (e: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e || "").trim()) && DOMAIN_RASMI.includes(domain(e));
+  if (!lama && baru) {
+    if (baru.keluar || baru.belumSah || !kodDalamSkopAdmin(aktor, org)(baru.kodSekolah)) return "Anda hanya boleh mendaftar pengguna di sekolah dalam skop aplikasi anda.";
+    if (bersihNama(baru.nama).length < 3) return "Masukkan nama penuh pengguna.";
+    if (!emelRasmi(baru.emel)) return `Hanya emel rasmi KPM (${DOMAIN_RASMI.map((d) => "@" + d).join(" atau ")}) boleh didaftarkan.`;
+  } else if (lama && !baru) {
+    return bolehUrusAkaun(aktor, lama, org) ? null : "Hanya Superadmin boleh memadam pengguna ini.";
+  } else if (!lama || !baru) {
+    return "Hanya Superadmin boleh mendaftar atau memadam pengguna.";
+  } else if (!sama(tanpa(lama), tanpa(baru))) {
     // Pengguna boleh membetulkan NAMA sendiri sahaja (emel, sekolah dan peranan kekal)
     const tanpaNama = (u: PenggunaStor) => ({ ...tanpa(u), nama: undefined });
     const namaSahaja = lama.id === aktor.id && sama(tanpaNama(lama), tanpaNama(baru))
       && sama([...(lama.roles || [])].sort(), [...(baru.roles || [])].sort()) && bersihNama(baru.nama).length >= 3;
-    if (!namaSahaja) return "Hanya Superadmin boleh mengubah maklumat pengguna.";
+    // Admin aplikasi: nama dan emel pengguna sekolah dalam skopnya (sekolah ditukar melalui Pindah)
+    const tanpaNamaEmel = (u: PenggunaStor) => ({ ...tanpa(u), nama: undefined, emel: undefined });
+    const adminUbah = bolehUrusAkaun(aktor, lama, org) && sama(tanpaNamaEmel(lama), tanpaNamaEmel(baru))
+      && bersihNama(baru.nama).length >= 3 && emelRasmi(baru.emel);
+    if (!namaSahaja && !adminUbah) return "Hanya Superadmin boleh mengubah maklumat pengguna ini.";
   }
   const appAdmin = new Set(aktor.roles.filter((r) => r.startsWith("admin_")).map((r) => r.slice(6)));
-  const a = new Set(lama.roles || []), b = new Set(baru.roles || []);
+  const a = new Set(lama?.roles || []), b = new Set(baru?.roles || []);
   const beza = [...a].filter((r) => !b.has(r)).concat([...b].filter((r) => !a.has(r)));
   if (!beza.length) return null;
-  if (lama.id === aktor.id) return "Anda tidak boleh mengubah peranan sendiri.";
+  if (lama?.id === aktor.id) return "Anda tidak boleh mengubah peranan sendiri.";
   for (const r of beza) {
     if (!r.startsWith("sekolah_") || !appAdmin.has(r.slice(8))) return "Anda tiada kebenaran untuk menetapkan peranan ini.";
   }
@@ -435,6 +448,7 @@ export async function tulis(aktor: PenggunaStor, ops: Op[], tempatAsal = ""): Pr
         // Pentadbir Sekolah SPM hanya untuk sekolah menengah (SMK dan setaraf); SK dan SJK tidak menduduki SPM
         const org = await q.query<{ id: string; nilai: { nama?: string; jenis?: string } }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'ppd_organisasi'`);
         const orgKod = new Map(org.rows.map((r) => [r.id, r.nilai]));
+        const orgSenarai: OrgSkop[] = org.rows.map((r) => ({ kod: String((r.nilai as { kod?: string }).kod || r.id), nama: String(r.nilai.nama || ""), jenis: r.nilai.jenis }));
         const bolehSpm = (kod?: string) => {
           const o = kod ? orgKod.get(kod) : undefined;
           return !o || o.jenis === "Pejabat" || /^(SMK|SMKA|SMA|SM|SMT|SMS|SBP|KOLEJ|MRSM)\b/i.test(String(o.nama || "").trim());
@@ -448,14 +462,24 @@ export async function tulis(aktor: PenggunaStor, ops: Op[], tempatAsal = ""): Pr
           if ((baru.roles || []).includes("admin_pbppp") && !(lama.get(id)?.roles || []).includes("admin_pbppp") && orgKod.get(baru.kodSekolah)?.jenis !== "Pejabat") {
             ditolak.push({ k: op.k, id, sebab: "Admin PBPPP hanya untuk pegawai PPD." }); gagal = true; continue;
           }
-          const sebab = semakPengguna(aktor, lama.get(id), baru);
+          const sebab = semakPengguna(aktor, lama.get(id), baru, orgSenarai);
           if (sebab) { ditolak.push({ k: op.k, id, sebab }); gagal = true; }
         }
         for (const id of del) {
-          let sebab = id === aktor.id ? "Anda tidak boleh memadam akaun sendiri." : semakPengguna(aktor, lama.get(id), undefined);
+          let sebab = id === aktor.id ? "Anda tidak boleh memadam akaun sendiri." : semakPengguna(aktor, lama.get(id), undefined, orgSenarai);
           // Akaun yang mempunyai data tidak dipadam: nyahaktif (Pindah > Keluar daerah) supaya rekod kekal dikaitkan
           if (!sebab && await adaDataPengguna(q, id)) sebab = "Akaun ini mempunyai rekod SK@S, kelas SPM atau aduan. Gunakan Nyahaktif supaya rekod kekal; padam hanya untuk akaun tanpa data.";
           if (sebab) { ditolak.push({ k: op.k, id, sebab }); gagal = true; }
+        }
+        // Emel mesti unik (pendaftaran baharu atau emel yang diubah)
+        if (!gagal) {
+          const emelLain = new Map<string, string>();
+          for (const [id, u] of lama) if (!del.includes(id) && !set.some(([x]) => x === id)) emelLain.set(String(u.emel || "").trim().toLowerCase(), id);
+          for (const [id, v] of set) {
+            const e = String((v as PenggunaStor).emel || "").trim().toLowerCase();
+            if (e && emelLain.has(e) && emelLain.get(e) !== id) { ditolak.push({ k: op.k, id, sebab: "Emel ini sudah digunakan oleh pengguna lain." }); gagal = true; break; }
+            emelLain.set(e, id);
+          }
         }
         // Mesti kekal sekurang-kurangnya seorang Superadmin
         if (!gagal && superadmin) {
@@ -473,6 +497,11 @@ export async function tulis(aktor: PenggunaStor, ops: Op[], tempatAsal = ""): Pr
         for (const [id, v] of set) {
           const l = lama.get(id), b = v as PenggunaStor;
           if (!l) { audit.push({ tindakan: "daftar", sasaranId: id, sasaranNama: bersihNama(b.nama), kodSekolah: b.kodSekolah }); continue; }
+          // Nama atau emel diubah oleh orang lain (Superadmin / Admin aplikasi)
+          const namaB = bersihNama(b.nama), emelL = String(l.emel || "").trim().toLowerCase(), emelB = String(b.emel || "").trim().toLowerCase();
+          if (id !== aktor.id && (namaB !== l.nama || emelB !== emelL)) {
+            audit.push({ tindakan: "ubah-akaun", sasaranId: id, sasaranNama: namaB, ...(namaB !== l.nama ? { namaLama: l.nama } : {}), ...(emelB !== emelL ? { emelLama: l.emel, emelBaru: b.emel } : {}) });
+          }
           const a = new Set(l.roles || []), bb = new Set(b.roles || []);
           for (const r of bb) if (!a.has(r)) audit.push({ tindakan: "beri", role: r, sasaranId: id, sasaranNama: l.nama });
           for (const r of a) if (!bb.has(r)) audit.push({ tindakan: "tarik", role: r, sasaranId: id, sasaranNama: l.nama });
@@ -770,7 +799,7 @@ export async function pindahPengguna(aktor: PenggunaStor, uid: string, ke: strin
     const keNama = keluar ? `keluar Daerah Dalat${o.keTeks ? ` (${o.keTeks.slice(0, 120)})` : ""}` : oBaru!.nama;
     const t = Date.now();
     await upsert(q, "ppd_audit", `${t}:${aktor.id}`, {
-      t, olehId: aktor.id, olehNama: aktor.nama, olehTahap: "superadmin", tempat: "dashboard", tindakan: keluar ? "keluar-daerah" : "pindah-sekolah",
+      t, olehId: aktor.id, olehNama: aktor.nama, olehTahap: aktor.roles.includes("superadmin") ? "superadmin" : "admin", tempat: "dashboard", tindakan: keluar ? "keluar-daerah" : "pindah-sekolah",
       sasaranId: uid, sasaranNama: u.nama, dari: namaOrg(dari), ke: keNama, peranan: tarik, ...(o.sebab ? { sebab: o.sebab.slice(0, 300) } : {}),
     }, aktor.id);
     return { ok: true as const, dari: namaOrg(dari), ke: keNama, perananDitarik: tarik, perananKekal: kekal, rekodDicop, kelasDilepas, ppPbppp };

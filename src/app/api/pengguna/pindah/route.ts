@@ -4,11 +4,14 @@ import {
   bacaKoleksi, bacaPermohonanPindah, bolehUrusSekolah, cariPengguna, KELUAR_DAERAH, pindahPengguna, semuaPermohonanPindah, senaraiPengguna, simpanPermohonanPindah, tambahAudit,
   type PenggunaStor, type PermohonanPindah,
 } from "@/lib/pelayan/stor";
+import { adaSkopAkaun, bolehUrusAkaun, kodDalamSkopAdmin } from "@/lib/pelayan/skop-stor";
 
 // Pertukaran sekolah atau pejabat (termasuk pegawai PPD ke sekolah, sekolah ke PPD, dan keluar daerah).
 // - Pengguna: mohon / batal permohonan sendiri. Pengguna tidak boleh menukar sekolah sendiri secara terus.
 // - Pentadbir Sekolah / Admin: laporkan guru di sekolahnya yang telah berpindah tanpa memohon (Superadmin memutuskan).
 // - Superadmin: lihat permohonan, lulus / tolak, atau pindah terus mana-mana pengguna (termasuk mengaktifkan semula akaun keluar daerah).
+// - Admin aplikasi (SK@S, e-Fasiliti, SPM): sama seperti Superadmin, tetapi hanya bagi pengguna sekolah dalam skop
+//   aplikasinya dan ke sekolah dalam skop yang sama (atau keluar daerah). Lihat kodDalamSkopAdmin() dalam skop-stor.ts.
 const jawab = (b: unknown, status = 200) => NextResponse.json(b, { status, headers: { "Cache-Control": "no-store" } });
 const superadmin = (u: PenggunaStor) => u.roles.includes("superadmin");
 const teks = (v: unknown, had: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, had);
@@ -18,6 +21,15 @@ export async function GET(req: NextRequest) {
   const u = await penggunaSemasa(req);
   if (!u) return tidakSah();
   const milikSaya = await bacaPermohonanPindah(u.id);
+  if (!superadmin(u) && adaSkopAkaun(u)) {
+    // Admin aplikasi: permohonan dan akaun keluar daerah bagi pengguna sekolah dalam skopnya
+    const [semua, pengguna, org] = await Promise.all([semuaPermohonanPindah(), senaraiPengguna(), bacaKoleksi<Org[]>("ppd_organisasi")]);
+    const o = org || [], dalam = kodDalamSkopAdmin(u, o), peta = new Map(pengguna.map((x) => [x.id, x]));
+    const menunggu = Object.values(semua).filter((m) => m.status === "menunggu" && bolehUrusAkaun(u, peta.get(m.uid), o)).sort((a, b) => a.t - b.t)
+      .map((m) => ({ ...m, bolehLulus: !m.ke || m.ke === KELUAR_DAERAH || dalam(m.ke) }));
+    const keluar = pengguna.filter((x) => x.keluar && bolehUrusAkaun(u, x, o)).map((x) => ({ id: x.id, nama: x.nama, emel: x.emel, keluar: x.keluar }));
+    return jawab({ saya: milikSaya || null, menunggu, keluar, admin: true });
+  }
   if (!superadmin(u)) {
     // Pentadbir sekolah: permohonan/laporan yang menunggu bagi pengguna di sekolahnya
     if (!u.roles.some((r) => r.startsWith("sekolah_")) || u.belumSah) return jawab({ saya: milikSaya || null });
@@ -79,13 +91,18 @@ export async function POST(req: NextRequest) {
     return jawab({ ok: true });
   }
 
-  if (!superadmin(u)) return jawab({ ralat: "Hanya Superadmin boleh menukar sekolah pengguna." }, 403);
   const uid = teks(b.uid, 60);
+  // Admin aplikasi: pengguna sekolah dalam skopnya sahaja (destinasi disemak di bawah)
+  if (!superadmin(u)) {
+    if (!adaSkopAkaun(u)) return jawab({ ralat: "Hanya Superadmin boleh menukar sekolah pengguna." }, 403);
+    if (!bolehUrusAkaun(u, await cariPengguna(uid), org)) return jawab({ ralat: "Pengguna ini di luar skop aplikasi anda. Superadmin akan memutuskan." }, 403);
+  }
+  const destinasiSah = (ke: string) => superadmin(u) || ke === KELUAR_DAERAH || kodDalamSkopAdmin(u, org)(ke);
   if (b.tindakan === "tolak") {
     const m = await bacaPermohonanPindah(uid);
     if (!m || m.status !== "menunggu") return jawab({ ralat: "Permohonan tidak dijumpai." }, 404);
     await simpanPermohonanPindah(uid, { ...m, status: "tolak", ulasan: teks(b.ulasan, 300), olehKeputusan: u.nama, tKeputusan: Date.now() }, u.id);
-    await tambahAudit({ t: Date.now(), olehId: u.id, olehNama: u.nama, olehTahap: "superadmin", tempat: "dashboard", tindakan: "tolak-pindah", sasaranId: uid, sasaranNama: m.nama });
+    await tambahAudit({ t: Date.now(), olehId: u.id, olehNama: u.nama, olehTahap: superadmin(u) ? "superadmin" : "admin", tempat: "dashboard", tindakan: "tolak-pindah", sasaranId: uid, sasaranNama: m.nama });
     return jawab({ ok: true });
   }
   if (b.tindakan === "lulus" || b.tindakan === "pindah") {
@@ -96,6 +113,7 @@ export async function POST(req: NextRequest) {
       ke = m.ke || teks(b.ke, 40); keTeks = m.keTeks || keTeks; sebab = m.sebab;
     }
     if (!sah(ke)) return jawab({ ralat: "Pilih sekolah atau pejabat baharu daripada senarai." }, 400);
+    if (!destinasiSah(ke)) return jawab({ ralat: "Destinasi ini di luar skop aplikasi anda. Superadmin akan memutuskan pertukaran ini." }, 403);
     if (uid === u.id && ke === KELUAR_DAERAH) return jawab({ ralat: "Anda tidak boleh menandakan akaun sendiri keluar daerah." }, 400);
     const h = await pindahPengguna(u, uid, ke, { keTeks, sebab });
     return h.ok ? jawab(h) : jawab({ ralat: h.mesej }, 400);

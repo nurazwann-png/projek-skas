@@ -17,6 +17,8 @@ const tinggi = (k: KonteksPanduan) => k.roles.some((r) => r === "superadmin" || 
 const admin = (app: string) => (k: KonteksPanduan) => ada(k, app) && (superadmin(k) || k.roles.includes(`admin_${app}`));
 const pentadbir = (app: string) => (k: KonteksPanduan) => admin(app)(k) || (ada(k, app) && k.roles.includes(`sekolah_${app}`));
 const semua = () => true;
+// Superadmin, atau Admin aplikasi yang mengurus akaun pengguna sekolah (SK@S, e-Fasiliti, SPM)
+const urusAkaun = (k: KonteksPanduan) => superadmin(k) || ["skas", "efasiliti", "spm"].some((a) => k.roles.includes(`admin_${a}`));
 const skas = (k: KonteksPanduan) => ada(k, "skas") && k.skas !== false;
 const spm = (k: KonteksPanduan) => ada(k, "spm") && k.spm;
 const efasiliti = (k: KonteksPanduan) => ada(k, "efasiliti");
@@ -86,9 +88,10 @@ const TOPIK: Topik[] = [
   },
   {
     id: "pindah-urus", tajuk: "Luluskan pertukaran atau pindahkan pengguna", kata: "lulus permohonan pindah tukar sekolah pindahkan pengguna aktifkan semula keluar daerah serahkan kelas guru berpindah",
-    boleh: superadmin, siapa: "Superadmin", halaman: "utama",
+    boleh: urusAkaun, siapa: "Superadmin, dan Admin SK@S, e-Fasiliti atau SPM bagi pengguna sekolah dalam skop aplikasinya", halaman: "utama",
     langkah: [
-      "Buka \"Urus Pengguna & Peranan\". Permohonan yang menunggu dipaparkan di bahagian atas senarai pengguna.",
+      "Buka \"Urus Pengguna & Peranan\" (Superadmin) atau \"Urus Peranan Pentadbir Sekolah\" (Admin aplikasi). Permohonan yang menunggu dipaparkan di bahagian atas senarai pengguna.",
+      "Admin aplikasi: hanya pengguna sekolah yang boleh menggunakan aplikasinya (Admin SPM: sekolah menengah sahaja), dan pindah ke sekolah dalam skop yang sama atau keluar daerah. Pertukaran ke pejabat PPD, atau pengguna yang memegang peranan Admin, diputuskan oleh Superadmin.",
       "Tekan \"Semak & luluskan\" untuk melihat kesannya (peranan ditarik, rekod SK@S, kelas SPM) sebelum meluluskan, atau \"Tolak\" dengan ulasan.",
       "Laporan daripada Pentadbir sekolah (\"Dilaporkan oleh…\") yang tiada destinasi: tekan \"Pilih destinasi & pindahkan\" dan pilih sekolah, pejabat, atau keluar daerah.",
       "Untuk memindahkan terus tanpa permohonan, tekan \"Pindah\" pada baris pengguna. Akaun yang keluar daerah boleh diaktifkan semula daripada senarai \"Akaun keluar daerah\".",
@@ -127,6 +130,7 @@ const TOPIK: Topik[] = [
       "Klik nama anda di penjuru kanan atas.",
       "Pilih \"Urus Pengguna & Peranan\" (Superadmin) atau \"Urus Peranan Pentadbir Sekolah\" (Admin).",
       "Cari pengguna, kemudian tandakan atau buang peranan dan simpan.",
+      "Admin SK@S, e-Fasiliti dan SPM juga mengurus akaun pengguna sekolah dalam skop aplikasinya: dalam tab Pengguna Sekolah, pilih sekolah untuk mendaftar pengguna baharu, atau tekan \"Ubah\" (nama/emel), \"Pindah\" atau \"Nyahaktif\" pada baris pengguna.",
     ],
     nota: "Peranan Admin dan Superadmin memerlukan emel @moe.gov.my. Admin tidak boleh menukar peranan sendiri.",
   },

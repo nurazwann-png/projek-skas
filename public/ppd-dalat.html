@@ -649,6 +649,14 @@ a.notice { text-decoration: none; color: inherit; }
 @keyframes ppd-pudar { from { opacity: 0 } to { opacity: 1 } }
 @keyframes ppd-naik { from { opacity: 0; transform: translateY(8px) scale(.98) } to { opacity: 1; transform: none } }
 .modal-ov:not([hidden]) { animation: ppd-pudar .15s ease-out; }
+/* Urus Pengguna: mod skrin penuh (butang Besarkan; pilihan diingati dalam pelayar ini) */
+.upg-alat { display: flex; align-items: center; gap: 2px; margin: -6px -6px 0 0; flex-shrink: 0; }
+.upg-alat button { background: none; border: 0; cursor: pointer; color: var(--t3); padding: 10px; border-radius: 8px; display: grid; place-items: center; }
+.upg-alat button:hover { background: var(--surface-2); color: var(--t1); }
+.upg-alat svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#modal-pengguna.penuh { padding: 0 !important; align-items: stretch !important; }
+#modal-pengguna.penuh > .modal-box { max-width: none !important; max-height: none !important; height: 100vh; height: 100dvh; border-radius: 0; border-left: 0; border-right: 0; border-bottom: 0; padding: 24px max(24px, calc((100vw - 1400px) / 2)); }
+#modal-pengguna.penuh:not([hidden]) > .modal-box { animation: none; }
 .modal-ov:not([hidden]) .modal-box { animation: ppd-naik .18s cubic-bezier(.2,.8,.2,1); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 /* Butang dan medan borang mewarisi fon portal (pelayar lalai kepada Arial) */
@@ -941,9 +949,15 @@ button, input, select, textarea { font-family: inherit; }
         <div id="upg-tajuk" style="font-size:16px;font-weight:800;color:var(--t1)">Urus Pengguna &amp; Peranan</div>
         <div id="upg-terang" style="font-size:12px;color:var(--t3)"></div>
       </div>
-      <button onclick="closeUrusPengguna()" aria-label="Tutup" style="background:none;border:none;cursor:pointer;color:var(--t3);padding:10px;margin:-6px">
-        <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <div class="upg-alat">
+      <button type="button" id="upg-penuh" onclick="togolPenuhUpg()" aria-pressed="false" aria-label="Besarkan ke skrin penuh" title="Besarkan ke skrin penuh">
+        <svg viewBox="0 0 24 24" class="ik-besar"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+        <svg viewBox="0 0 24 24" class="ik-kecil" hidden><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
       </button>
+      <button onclick="closeUrusPengguna()" aria-label="Tutup" title="Tutup">
+        <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke-width:2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      </div>
     </div>
 
     <form id="upg-form" style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:14px" novalidate>
@@ -1519,7 +1533,7 @@ function senaraiPersediaan(u, lv) {
     const n = PPDPindah.belumSah().length;
     if (n) item.push({ app: 'Portal', ok: false, t: `${n} pendaftaran baharu menunggu pengesahan`, d: 'Biasanya disahkan oleh Pentadbir sekolah masing-masing. Admin dan Superadmin juga boleh mengesahkan dalam Urus Pengguna.', aksi: 'Semak', fn: 'openUrusPengguna()' });
   }
-  if (sa && pindahMenunggu) {
+  if ((sa || A.adaSkopAkaun(u, lv)) && pindahMenunggu) {
     item.push({ app: 'Portal', ok: false, t: `${pindahMenunggu} permohonan tukar sekolah menunggu`, d: 'Pengguna memohon pertukaran sekolah atau pejabat. Semak dan luluskan dalam Urus Pengguna.', aksi: 'Semak', fn: 'openUrusPengguna()' });
   }
   if (sa) {
@@ -1788,9 +1802,12 @@ function bukaPenambahbaikan() {
 function tutupPenambahbaikan() { document.getElementById('modal-pbmb').hidden = true; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeProfileMenu(); closeUrusPengguna(); tutupPenambahbaikan(); if (!document.getElementById('modal-pengumuman').hidden) closePengumumanModal(); } });
 
-/* ── Urus pengguna (Superadmin penuh; Admin PPD: Pentadbir Sekolah bagi aplikasinya sahaja) ── */
+/* ── Urus pengguna (Superadmin penuh; Admin aplikasi: peranan Pentadbir Sekolah aplikasinya, dan akaun
+   pengguna sekolah dalam skop aplikasinya — daftar, ubah, pindah antara sekolah, nyahaktif) ── */
 const bolehUrusPengguna = lv => lv === 'superadmin' || lv === 'admin';
-let upgSuper = false;
+let upgSuper = false, upgAkaun = false;
+// Sekolah dalam skop akaun pengguna semasa (Superadmin: semua)
+const dalamSkopAkaun = kod => A.kodDalamSkop(getUser(), activeLevel())(kod);
 const ROLE_GROUPS = [
   ['Admin',             ['admin_skas', 'admin_spm', 'admin_efasiliti', 'admin_ppk', 'admin_pbppp']],
   ['Pentadbir Sekolah', ['sekolah_skas', 'sekolah_spm', 'sekolah_efasiliti']],
@@ -1798,7 +1815,7 @@ const ROLE_GROUPS = [
 ];
 function isiPilihanOrg() {
   const sel = document.getElementById('upg-org');
-  sel.innerHTML = '<option value="">Pilih kod</option>' + A.organisasi().map(o => `<option value="${A.esc(o.kod)}">${A.esc(o.kod)}</option>`).join('');
+  sel.innerHTML = '<option value="">Pilih kod</option>' + A.organisasi().filter(o => upgSuper || dalamSkopAkaun(o.kod)).map(o => `<option value="${A.esc(o.kod)}">${A.esc(o.kod)}</option>`).join('');
   paparNamaOrg();
 }
 function paparNamaOrg() {
@@ -1824,8 +1841,9 @@ function tunjukPaneUpg() {
   document.getElementById('upg-pane-sekolah').hidden = !senaraiSekolah;
   document.getElementById('upg-pane-audit').hidden = upgTab !== 'audit';
   document.getElementById('upg-cari').value = '';
-  // Admin PPD: tiada pendaftaran/pemadaman pengguna, tab Pengguna PPD atau suntingan senarai sekolah
-  document.getElementById('upg-form').hidden = !upgSuper;
+  // Admin aplikasi: daftar pengguna hanya semasa melihat sekolah dalam skopnya; tiada tab Pengguna PPD
+  // atau suntingan senarai sekolah
+  document.getElementById('upg-form').hidden = !(upgSuper || (upgAkaun && upgTab === 'sekolah' && upgKod && dalamSkopAkaun(upgKod)));
   document.querySelector('[data-upgtab="ppd"]').hidden = !upgSuper;
   document.getElementById('sk-form').hidden = !upgSuper;
   if (senaraiSekolah) renderSenaraiSekolah(); else renderUrusPengguna();
@@ -1835,6 +1853,7 @@ function openUrusPengguna() {
   const lv = activeLevel();
   if (!bolehUrusPengguna(lv)) return;
   upgSuper = lv === 'superadmin';
+  upgAkaun = A.adaSkopAkaun(getUser(), lv);
   isiPilihanOrg();
   document.getElementById('upg-err').hidden = true;
   // Tajuk dan penerangan ikut tahap kuasa
@@ -1842,14 +1861,33 @@ function openUrusPengguna() {
   document.getElementById('upg-tajuk').textContent = upgSuper ? 'Urus Pengguna & Peranan' : 'Urus Peranan Pentadbir Sekolah';
   document.getElementById('upg-terang').textContent = upgSuper
     ? 'Superadmin menetapkan Admin dan Pentadbir Sekolah bagi semua aplikasi. Admin setiap aplikasi boleh menetapkan Pentadbir Sekolah aplikasinya sendiri. Semua pengguna mempunyai akses Pengguna Biasa.'
-    : `Sebagai Admin ${appAdmin.join(', ')}, anda boleh memberi atau menarik peranan Pentadbir Sekolah bagi ${appAdmin.length > 1 ? 'aplikasi tersebut' : 'aplikasi ini'} sahaja. Pendaftaran dan pemadaman pengguna diurus oleh Superadmin.`;
+    : upgAkaun
+      ? `Sebagai Admin ${appAdmin.join(', ')}, anda mengurus pengguna sekolah yang menggunakan ${appAdmin.length > 1 ? 'aplikasi tersebut' : 'aplikasi ini'}: daftar, ubah nama/emel, pindah antara sekolah, nyahaktif, dan peranan Pentadbir Sekolah ${appAdmin.length > 1 ? 'aplikasi tersebut' : 'aplikasi ini'}. Pegawai PPD dan pemegang peranan Admin diurus oleh Superadmin.`
+      : `Sebagai Admin ${appAdmin.join(', ')}, anda boleh memberi atau menarik peranan Pentadbir Sekolah bagi ${appAdmin.length > 1 ? 'aplikasi tersebut' : 'aplikasi ini'} sahaja. Pendaftaran dan pemadaman pengguna diurus oleh Superadmin.`;
   upgTab = upgSuper ? 'ppd' : 'sekolah'; upgKod = null;
   tunjukPaneUpg();
   const panelPindah = document.getElementById('upg-pindah-panel');
-  if (upgSuper) PPDPindah.panel(panelPindah, () => { renderUrusPengguna(); semakPindah(); }); else panelPindah.hidden = true;
+  if (upgSuper || upgAkaun) PPDPindah.panel(panelPindah, () => { renderUrusPengguna(); semakPindah(); }); else panelPindah.hidden = true;
   PPDPindah.panelSah(document.getElementById('upg-sah-panel'), null, () => { renderUrusPengguna(); updateUI(); });
   muatAktif();
+  let penuh = false;
+  try { penuh = localStorage.getItem('ppd_upg_penuh') === '1'; } catch {}
+  pasangPenuhUpg(penuh);
   document.getElementById('modal-pengguna').hidden = false;
+}
+// Skrin penuh: pilihan diingati dalam pelayar ini untuk kali seterusnya
+function pasangPenuhUpg(on) {
+  const m = document.getElementById('modal-pengguna'), b = document.getElementById('upg-penuh');
+  m.classList.toggle('penuh', on);
+  b.setAttribute('aria-pressed', on);
+  const lbl = on ? 'Kecilkan ke tetingkap' : 'Besarkan ke skrin penuh';
+  b.setAttribute('aria-label', lbl); b.title = lbl;
+  b.querySelector('.ik-besar').hidden = on; b.querySelector('.ik-kecil').hidden = !on;
+}
+function togolPenuhUpg() {
+  const on = !document.getElementById('modal-pengguna').classList.contains('penuh');
+  pasangPenuhUpg(on);
+  try { localStorage.setItem('ppd_upg_penuh', on ? '1' : ''); } catch {}
 }
 function closeUrusPengguna() {
   const m = document.getElementById('modal-pengguna');
@@ -1897,6 +1935,7 @@ function renderUrusPengguna() {
   document.getElementById('upg-list').innerHTML = list.length ? list.map(u => {
     const lvs = A.levelsFor(u), top = lvs[lvs.length - 1];
     const isMe = u.id === me.id;
+    const urusAkaun = A.bolehUrusAkaun(me, activeLevel(), u);
     const groups = kumpulan.map(([nama, keys]) => [nama, keys.filter(k => k !== 'sekolah_spm' || u.roles.includes(k) || A.aksesApp({ ...u, roles: [] }, 'spm'))]).filter(([, ks]) => ks.length).map(([nama, keys]) => `<div class="upg-grp"><span>${nama}</span>${keys.map(k => {
       const on = u.roles.includes(k);
       const lock = k === 'superadmin' && on && (isMe || superCount <= 1);
@@ -1908,8 +1947,9 @@ function renderUrusPengguna() {
       <div class="upg-top">
         <span class="upg-av" style="background:${A.LEVELS[top].color}">${A.esc(A.initials(u.nama))}</span>
         <div style="min-width:0"><div class="upg-n">${A.esc(u.nama)}${u.belumSah ? '<span class="upg-lencana">Belum disahkan</span>' : ''}${isMe ? ' <span class="rchip" style="--lv:var(--gold)">Anda</span>' : ''}</div><div class="upg-e">${A.esc(u.emel)} · ${u.kodSekolah ? `<b>${A.esc(u.kodSekolah)}</b> ` : ''}${A.esc(u.org || '—')}</div>${upgAktif ? `<div class="upg-aktif${tidakAktif(u) ? ' lama' : ''}">${teksAktif(upgAktif[u.id])}</div>` : ''}</div>
-        ${upgSuper ? `<button type="button" class="upg-pindah" data-pindah="${A.esc(u.id)}" title="Pindah ke sekolah atau pejabat lain">Pindah</button>` : ''}
-        ${isMe || !upgSuper ? '' : `<button type="button" class="upg-del" data-nyah="${A.esc(u.id)}">Nyahaktif</button>`}
+        ${urusAkaun ? `<button type="button" class="upg-pindah" data-ubah="${A.esc(u.id)}" title="Betulkan nama atau emel">Ubah</button>` : ''}
+        ${urusAkaun ? `<button type="button" class="upg-pindah" data-pindah="${A.esc(u.id)}" title="${upgSuper ? 'Pindah ke sekolah atau pejabat lain' : 'Pindah ke sekolah lain dalam skop aplikasi anda'}">Pindah</button>` : ''}
+        ${isMe || !urusAkaun ? '' : `<button type="button" class="upg-del" data-nyah="${A.esc(u.id)}">Nyahaktif</button>`}
       </div>
       ${groups}
     </div>`;
@@ -1927,6 +1967,8 @@ document.getElementById('upg-list').addEventListener('click', async e => {
   const tg = e.target.closest('.tg');
   const pdh = e.target.closest('[data-pindah]');
   const nyah = e.target.closest('[data-nyah]');
+  const ubh = e.target.closest('[data-ubah]');
+  if (ubh) return PPDPindah.ubah(ubh.dataset.ubah, () => { renderUrusPengguna(); updateUI(); });
   if (nyah) {
     const u = A.findById(nyah.dataset.nyah);
     if (!u) return;
@@ -2037,6 +2079,9 @@ document.getElementById('upg-form').addEventListener('submit', e => {
   if (!kodSekolah) return fail('Pilih kod sekolah pengguna.');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emel)) return fail('Masukkan emel yang sah, contohnya nama@moe-dl.edu.my.');
   if (A.findByEmail(emel)) return fail('Emel ini sudah didaftarkan.');
+  // Admin aplikasi: sekolah dalam skopnya dan emel rasmi KPM sahaja (disemak juga di pelayan)
+  if (!upgSuper && !dalamSkopAkaun(kodSekolah)) return fail('Anda hanya boleh mendaftar pengguna di sekolah dalam skop aplikasi anda.');
+  if (!upgSuper && !A.domainRasmi(emel)) return fail(`Gunakan emel rasmi KPM (${A.DOMAIN_RASMI.map(d => '@' + d).join(' atau ')}).`);
   err.hidden = true;
   const uid = 'u_' + Date.now().toString(36);
   A.saveUsers([...A.users(), { id: uid, nama, emel, kodSekolah, roles: [] }]);

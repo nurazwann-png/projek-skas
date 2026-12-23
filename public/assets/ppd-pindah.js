@@ -86,9 +86,10 @@
     return { isi: ov.querySelector('.pdh-isi'), tutup };
   }
 
-  // Pilihan destinasi: pejabat dahulu, kemudian sekolah (abjad), dan keluar daerah
-  function pilihan(kecuali) {
-    const org = A.organisasi().filter(o => o.kod !== kecuali);
+  // Pilihan destinasi: pejabat dahulu, kemudian sekolah (abjad), dan keluar daerah.
+  // dalam: penapis skop Admin aplikasi (sekolah dalam skopnya sahaja); kosong = semua (Superadmin / pengguna memohon)
+  function pilihan(kecuali, dalam) {
+    const org = A.organisasi().filter(o => o.kod !== kecuali && (!dalam || dalam(o.kod)));
     const kump = (j, l) => {
       const ls = org.filter(o => o.jenis === j).sort((a, b) => a.nama.localeCompare(b.nama, 'ms'));
       return ls.length ? `<optgroup label="${l}">${ls.map(o => `<option value="${esc(o.kod)}">${esc(o.nama)} (${esc(o.kod)})</option>`).join('')}</optgroup>` : '';
@@ -107,7 +108,7 @@
     const rekod = window.PPDData ? PPDData.skas.rekod(u.id).length : 0;
     const apps = keluar ? [] : ['skas', 'spm', 'ppk', 'pbppp'].filter(a => A.aksesApp({ ...u, kodSekolah: ke, org: oBaru.nama, roles: (u.roles || []).filter(r => !tarik.includes(r)) }, a)).map(a => A.APPS[a].label);
     const li = [];
-    if (keluar) li.push('Akaun tidak lagi boleh log masuk. Superadmin boleh mengaktifkan semula jika pengguna kembali ke Daerah Dalat.');
+    if (keluar) li.push('Akaun tidak lagi boleh log masuk. Superadmin atau Admin aplikasi boleh mengaktifkan semula jika pengguna kembali ke Daerah Dalat.');
     if (tarik.length) li.push(`Peranan ditarik: <b>${esc(tarik.map(labelPeranan).join(', '))}</b>`);
     else li.push('Tiada peranan ditarik.');
     if (tarik.includes('superadmin')) li.push('<b>Superadmin:</b> pastikan ada Superadmin lain yang aktif.');
@@ -165,16 +166,24 @@
     });
   }
 
-  /* ── Superadmin: pindah terus / lulus permohonan / aktifkan semula ── */
+  // Penapis destinasi bagi tahap semasa: null untuk Superadmin, skop sekolah untuk Admin aplikasi
+  function skopSemasa() {
+    const s = A.session(), me = A.currentUser();
+    return s && me && !(s.level === 'superadmin' && me.roles.includes('superadmin')) ? A.kodDalamSkop(me, s.level) : null;
+  }
+
+  /* ── Superadmin / Admin aplikasi: pindah terus / lulus permohonan / aktifkan semula ── */
   function pindah(uid, o = {}) {
     const u = A.findById(uid);
     if (!u) return;
+    const dalam = skopSemasa();
     const m = modal(o.permohonan ? 'Luluskan pertukaran' : u.keluar ? 'Aktifkan semula akaun' : o.pilih === KELUAR ? 'Nyahaktif akaun' : 'Pindah sekolah atau pejabat', `${u.nama}${u.emel ? ' · ' + u.emel : ''}`);
     const p = o.permohonan, lap = o.laporan;
     m.isi.innerHTML = `<div class="pdh-kini"><div><span>${u.keluar ? 'Keluar daerah sejak' : 'Kini di'}</span><br><b>${esc(u.keluar ? `${tarikh(u.keluar.t)} (dahulu ${namaOrg(u.keluar.dari)})` : (u.org || namaOrg(u.kodSekolah)))}</b></div></div>
       ${lap ? `<div class="pdh-status menunggu">Dilaporkan telah berpindah oleh <b>${esc(lap.dilapor ? lap.dilapor.nama : '-')}</b> pada ${tarikh(lap.t)}${lap.sebab ? `<br>${esc(lap.sebab)}` : ''}<br>Pilih destinasi untuk melengkapkan pertukaran.</div>` : ''}
       ${p ? `<div class="pdh-status menunggu">${p.dilapor ? `Dilaporkan oleh ${esc(p.dilapor.nama)}: ke` : 'Dipohon ke'} <b>${esc(namaOrg(p.ke))}</b>${p.keTeks ? ` (${esc(p.keTeks)})` : ''} pada ${tarikh(p.t)}<br>Sebab: ${esc(p.sebab)}</div>`
-        : `<div><label for="pdh-ke">${u.keluar ? 'Kembali ke' : o.pilih === KELUAR ? 'Sebab nyahaktif' : 'Pindah ke'}</label><select class="inp" id="pdh-ke">${pilihan(u.keluar ? '' : u.kodSekolah)}</select></div>
+        : `<div><label for="pdh-ke">${u.keluar ? 'Kembali ke' : o.pilih === KELUAR ? 'Sebab nyahaktif' : 'Pindah ke'}</label><select class="inp" id="pdh-ke">${pilihan(u.keluar ? '' : u.kodSekolah, dalam)}</select></div>
+      ${dalam ? '<p class="m" style="margin:0;font-size:12px;color:var(--t3)">Senarai menunjukkan sekolah dalam skop aplikasi anda. Pertukaran ke pejabat PPD atau sekolah lain diputuskan oleh Superadmin.</p>' : ''}
       <div id="pdh-luar" hidden><label for="pdh-keteks">Destinasi baharu (pilihan)</label><input class="inp" id="pdh-keteks" maxlength="120" placeholder="Contoh: PPD Mukah"></div>
       <div><label for="pdh-sebab">Sebab atau rujukan surat (untuk log audit)</label><textarea class="inp" id="pdh-sebab" rows="2" maxlength="300"></textarea></div>`}
       <div id="pdh-kesan">${p ? kesan(u, p.ke) : ''}</div>
@@ -227,7 +236,36 @@
     });
   }
 
-  /* Panel Superadmin dalam Urus Pengguna: permohonan menunggu + akaun keluar daerah */
+  /* ── Ubah nama dan emel pengguna (Superadmin; Admin aplikasi bagi pengguna sekolah dalam skopnya) ── */
+  function ubah(uid, selepas) {
+    const u = A.findById(uid);
+    if (!u) return;
+    const m = modal('Ubah maklumat pengguna', `${u.org || namaOrg(u.kodSekolah)}`);
+    m.isi.innerHTML = `<div><label for="pdh-nama">Nama penuh</label><input class="inp" id="pdh-nama" maxlength="120" value="${esc(u.nama)}"></div>
+      <div><label for="pdh-emel">Emel rasmi</label><input class="inp" id="pdh-emel" type="email" maxlength="120" value="${esc(u.emel)}"></div>
+      <p class="m" style="margin:0;font-size:12px;color:var(--t3)">Pengguna log masuk dengan akaun Google bagi emel ini. Untuk menukar sekolah, gunakan Pindah.</p>
+      <div class="pdh-ralat" id="pdh-ralat" hidden></div>
+      <div class="pdh-tb"><button type="button" class="pdh-btn" data-t="tutup">Batal</button><button type="button" class="pdh-btn utama" data-t="simpan">Simpan</button></div>`;
+    m.isi.addEventListener('click', e => {
+      const t = e.target.closest('[data-t]');
+      if (!t) return;
+      if (t.dataset.t === 'tutup') return m.tutup();
+      const nama = A.besar(m.isi.querySelector('#pdh-nama').value), emel = A.normEmail(m.isi.querySelector('#pdh-emel').value);
+      const ralat = m.isi.querySelector('#pdh-ralat');
+      const gagal = x => { ralat.textContent = x; ralat.hidden = false; };
+      if (nama.length < 3) return gagal('Masukkan nama penuh seperti dalam rekod rasmi.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emel) || !A.domainRasmi(emel)) return gagal(`Gunakan emel rasmi KPM (${A.DOMAIN_RASMI.map(d => '@' + d).join(' atau ')}).`);
+      const lain = A.findByEmail(emel);
+      if (lain && lain.id !== u.id) return gagal(`Emel ini sudah digunakan oleh ${lain.nama}.`);
+      if (nama === u.nama && emel === A.normEmail(u.emel)) return m.tutup();
+      A.saveUsers(A.users().map(x => x.id === u.id ? { ...x, nama, emel } : x));
+      m.tutup();
+      toast(`Maklumat ${nama} dikemas kini`);
+      if (selepas) selepas();
+    });
+  }
+
+  /* Panel dalam Urus Pengguna (Superadmin; Admin aplikasi bagi skopnya): permohonan menunggu + akaun keluar daerah */
   async function panel(el, selepas) {
     if (!el) return;
     const s = await status(true);
@@ -238,7 +276,8 @@
         <div><b>${esc(p.nama)}</b>: ${esc(namaOrg(p.dari))} → <b>${esc(namaOrg(p.ke))}</b>${p.keTeks ? ` (${esc(p.keTeks)})` : ''}</div>
         <div class="m">${tarikh(p.t)} · ${esc(p.sebab)}</div>
         ${p.dilapor ? `<div class="m">Dilaporkan oleh ${esc(p.dilapor.nama)} (Pentadbir sekolah)</div>` : ''}
-        <div class="tb"><button type="button" class="pdh-btn utama" data-lulus="${esc(p.uid)}">${p.ke ? 'Semak &amp; luluskan' : 'Pilih destinasi &amp; pindahkan'}</button><button type="button" class="pdh-btn bahaya" data-tolak="${esc(p.uid)}" data-nama="${esc(p.nama)}">Tolak</button></div></div>`).join('')}</div>` : ''}
+        ${p.bolehLulus === false ? '<div class="m"><b>Destinasi di luar skop aplikasi anda.</b> Superadmin akan memutuskan permohonan ini.</div>'
+          : `<div class="tb"><button type="button" class="pdh-btn utama" data-lulus="${esc(p.uid)}">${p.ke ? 'Semak &amp; luluskan' : 'Pilih destinasi &amp; pindahkan'}</button><button type="button" class="pdh-btn bahaya" data-tolak="${esc(p.uid)}" data-nama="${esc(p.nama)}">Tolak</button></div>`}</div>`).join('')}</div>` : ''}
       ${keluar.length ? `<details class="pdh-panel"><summary style="cursor:pointer;font-weight:700;color:var(--t1)">Akaun keluar daerah (${keluar.length})</summary>${keluar.map(k => `<div class="pdh-kad">
         <div><b>${esc(k.nama)}</b> · ${esc(k.emel)}</div>
         <div class="m">Keluar ${tarikh(k.keluar.t)} dari ${esc(namaOrg(k.keluar.dari))}${k.keluar.ke ? ` ke ${esc(k.keluar.ke)}` : ''}</div>
@@ -336,5 +375,5 @@
 
   function toast(m) { if (window.toast) window.toast(m); else if (window.PPDUI && PPDUI.toast) PPDUI.toast(m); }
 
-  window.PPDPindah = { mohon, pindah, panel, panelSah, sekolah, belumSah, status, KELUAR, apabilaBerubah: f => dengar.add(f) };
+  window.PPDPindah = { mohon, pindah, ubah, panel, panelSah, sekolah, belumSah, status, KELUAR, apabilaBerubah: f => dengar.add(f) };
 })();
