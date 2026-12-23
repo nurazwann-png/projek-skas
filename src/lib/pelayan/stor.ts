@@ -216,6 +216,19 @@ export async function bacaSemua(): Promise<Record<string, unknown>> {
   return bina(r.rows);
 }
 
+/** Versi ringkas seluruh stor (tanpa membaca jsonb): berubah apabila mana-mana baris ditambah, diubah atau dipadam.
+ *  Cincang setiap (koleksi, id, dikemas) dijumlahkan, jadi tidak bergantung pada susunan commit transaksi.
+ *  ppd_aktif dikecualikan kerana dikemas kini setiap kali pengguna aktif dan tidak dihantar ke pelayar. */
+export async function versiStor(): Promise<string> {
+  await pastikanBenih();
+  const p = await db();
+  const r = await p.query<{ n: number; h: string | null }>(
+    `SELECT count(*)::int AS n, sum(hashtextextended(koleksi || chr(1) || id || chr(1) || dikemas::text, 0)::numeric)::text AS h
+       FROM stor_item WHERE koleksi <> 'ppd_aktif'`,
+  );
+  return `${r.rows[0]?.n ?? 0}.${r.rows[0]?.h ?? 0}`;
+}
+
 export async function bacaKoleksi<T = unknown>(kunci: string): Promise<T | undefined> {
   await pastikanBenih();
   const p = await db();

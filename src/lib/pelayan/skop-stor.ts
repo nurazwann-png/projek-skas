@@ -187,14 +187,28 @@ export function gabungTertib(lama: string[], klien: string[]): string[] {
 
 /* ── Semakan tulis koleksi SPM ── */
 const HAD_MURID_KELAS = 150;
+// Kelas yang berkaitan sahaja (ikut ID kelas, atau yang mengandungi ID murid tertentu): elak membaca semua kelas
+// daerah bagi setiap simpanan markah/kelas (prestasi semasa ramai guru mengisi markah serentak).
+async function kelasBerkaitan(q: Pertanyaan, ids: string[], pids: string[]): Promise<Map<string, KelasS>> {
+  if (!ids.length && !pids.length) return new Map();
+  const r = await q.query<{ id: string; nilai: KelasS }>(
+    `SELECT s.id, s.nilai FROM stor_item s
+      WHERE s.koleksi = 'skas_kelas'
+        AND (s.id = ANY($1::text[])
+          OR (jsonb_typeof(s.nilai->'pelajar') = 'array'
+              AND EXISTS (SELECT 1 FROM jsonb_array_elements(s.nilai->'pelajar') p WHERE p->>'id' = ANY($2::text[]))))`,
+    [ids, pids],
+  );
+  return new Map(r.rows.map((x) => [x.id, x.nilai]));
+}
+const pidKelas = (v: unknown) => (Array.isArray((v as KelasS)?.pelajar) ? (v as KelasS).pelajar!.map((p) => String(p?.id ?? "")) : []);
 export async function semakTulisSpm(
   q: Pertanyaan, s: Skop, koleksi: string, set: [string, unknown][], del: string[],
 ): Promise<string | null> {
   if (s.spmTulisDaerah) return null;
   const TOLAK_KELAS = "Anda hanya boleh mengubah kelas anda sendiri, atau kelas di sekolah anda sebagai Pentadbir SPM.";
   if (koleksi === "skas_kelas") {
-    const r = await q.query<{ id: string; nilai: KelasS }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'skas_kelas'`);
-    const lama = new Map(r.rows.map((x) => [x.id, x.nilai]));
+    const lama = await kelasBerkaitan(q, [...set.map(([id]) => id), ...del], [...new Set(set.flatMap(([, v]) => pidKelas(v)))].slice(0, 5000));
     // Murid yang sudah berada dalam kelas yang TIDAK boleh ditulis oleh pengguna ini (sekolah lain / guru lain):
     // tidak boleh "disalin" ke kelas sendiri, kerana markah dibaca dan ditulis mengikut ID murid.
     const muridLain = new Map<string, string>();
@@ -220,15 +234,18 @@ export async function semakTulisSpm(
     return null;
   }
   if (koleksi === "skas_marks" || koleksi === "ppd_peringatan") {
-    const r = await q.query<{ nilai: KelasS }>(`SELECT nilai FROM stor_item WHERE koleksi = 'skas_kelas'`);
-    const kelas = r.rows.map((x) => x.nilai);
     if (koleksi === "skas_marks") {
-      const ikutMurid = new Map<string, KelasS>();
-      for (const k of kelas) for (const p of k.pelajar || []) ikutMurid.set(String(p.id), k);
-      for (const [id] of set) { const k = ikutMurid.get(id); if (!k || !tulisKelas(k, s)) return "Anda hanya boleh mengisi markah murid dalam kelas anda."; }
-      for (const id of del) { const k = ikutMurid.get(id); if (k && !tulisKelas(k, s)) return "Anda hanya boleh mengubah markah murid dalam kelas anda."; }
+      const ids = [...set.map(([id]) => id), ...del];
+      const kelasM = [...(await kelasBerkaitan(q, [], ids)).values()];
+      // Murid dalam lebih daripada satu kelas (data lama): dibenarkan jika SALAH SATU kelasnya boleh ditulis pengguna ini
+      const ikutMurid = new Map<string, KelasS[]>();
+      for (const k of kelasM) for (const p of k.pelajar || []) { const pid = String(p?.id); ikutMurid.set(pid, [...(ikutMurid.get(pid) || []), k]); }
+      const boleh = (pid: string) => (ikutMurid.get(pid) || []).some((k) => tulisKelas(k, s));
+      for (const [id] of set) if (!boleh(id)) return "Anda hanya boleh mengisi markah murid dalam kelas anda.";
+      for (const id of del) if (ikutMurid.has(id) && !boleh(id)) return "Anda hanya boleh mengubah markah murid dalam kelas anda.";
       return null;
     }
+    const kelas = [...(await kelasBerkaitan(q, [...set.map(([id]) => id), ...del], [])).values()];
     // Peringatan pengisian: Pentadbir SPM bagi kelas di sekolahnya
     const ikutId = new Map(kelas.map((k) => [String(k.id), k]));
     for (const id of [...set.map(([id]) => id), ...del]) {

@@ -85,6 +85,8 @@
   const simpananBaris = baca(K_BARIS);
   const sahBaris = simpananBaris && !Array.isArray(simpananBaris) && Array.isArray(simpananBaris.ops) && simpananBaris.tag && simpananBaris.uid;
   let baris = sahBaris ? simpananBaris.ops : []; // op yang belum disahkan pelayan
+  // ETag respons terakhir: pelayan menjawab 304 (tanpa data) jika stor tidak berubah sejak itu
+  let etagStor = null;
   let pemilikBaris = sahBaris ? { uid: simpananBaris.uid, tag: simpananBaris.tag } : null;
   if (simpananBaris && !sahBaris) buangMentah(K_BARIS);
   let luarTalian = false, sedangHantar = 0, masa = null;
@@ -115,7 +117,7 @@
     } catch { return null; }
     if (!x.status) return null;
     let j = null; try { j = JSON.parse(x.responseText); } catch {}
-    return { status: x.status, j };
+    return { status: x.status, j, etag: x.getResponseHeader('ETag') };
   }
 
   const kunciKongsiTempatan = () => {
@@ -166,7 +168,7 @@
     // Data contoh hanya dijana oleh pelayar dalam mod demo; sistem sebenar bermula kosong
     // Data ditapis ikut skop: senarai kosong di pelayar tidak bermakna pangkalan data kosong, jadi jangan jana data contoh
     window.PPD_TANPA_BENIH = !keadaan.demo || !!r.j.ditapis;
-    if (r.status === 200) { tetapSesi(r.j); guna(r.j, true); }
+    if (r.status === 200) { tetapSesi(r.j); guna(r.j, true); etagStor = r.etag || null; }
     else {
       // Tidak log masuk: hanya data awam dikekalkan; salinan data peribadi pada peranti dibuang
       if (!keadaan.demo) kosongkanData(Object.keys(r.j.stor || {}));
@@ -240,11 +242,13 @@
   async function segar() {
     if (baris.length || sedangHantar || document.hidden || !baca(K_SESI)) return;
     try {
-      const res = await fetch('/api/stor', { cache: 'no-store' });
+      const res = await fetch('/api/stor', { cache: 'no-store', headers: etagStor ? { 'If-None-Match': etagStor } : {} });
+      if (res.status === 304) { luarTalian = false; lukisPetunjuk(); return; }
       if (res.status === 401) { keWelcome(); return; }
       if (!res.ok) return;
       const j = await res.json();
       if (baris.length || sedangHantar) return; // pengguna menulis semasa menunggu: jangan timpa
+      etagStor = res.headers.get('ETag');
       luarTalian = false;
       guna(j, true).forEach(k => { try { dispatchEvent(new StorageEvent('storage', { key: k })); } catch {} });
       lukisPetunjuk();
