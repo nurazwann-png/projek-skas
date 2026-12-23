@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Circle, Download, FlaskConical, Link2, Lock, RotateCcw, Trash2, Upload } from "lucide-react";
+import { CheckCircle2, Circle, Download, FlaskConical, KeyRound, Link2, Lock, RotateCcw, ShieldCheck, Trash2, Upload } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { Badge, Button, Card, Input, Label, Metrik, Modal, Select, Table, TableRoot, TabPil, Td, Th, TajukBahagian } from "@/components/tremor/ui";
 import { notaGuru, notaSekolah, type Hasil, type Isyarat } from "@/lib/ppk/enjin";
@@ -61,20 +61,42 @@ function KadPeti({ peti }: { peti: Peti }) {
   const [pin2, setPin2] = useState("");
   const [mesej, setMesej] = useState("");
   const [sahPadam, setSahPadam] = useState(false);
+  const [tukar, setTukar] = useState(false);
+  const [sibuk, setSibuk] = useState(false);
+  const semakPin = () => (pin.length < 6 ? "PIN sekurang-kurangnya 6 aksara." : pin !== pin2 ? "PIN tidak sepadan." : "");
   return (
     <Card>
-      <TajukBahagian tajuk="Simpan data dalam pelayar ini" sub="Data 7 set, kehadiran kursus dan snapshot kitaran disulitkan dengan PIN anda (AES-256) dan disimpan dalam pelayar ini sahaja. Tidak dihantar ke pelayan. PIN tidak boleh dipulihkan." />
+      <TajukBahagian tajuk="Simpan data dalam pelayar ini" sub="Data 7 set, kehadiran kursus dan snapshot kitaran disulitkan dengan PIN anda (AES-256) dan disimpan dalam pelayar ini sahaja; data tidak dihantar ke pelayan. Jika lupa PIN, anda boleh memulihkannya dengan log masuk semula Google (akaun yang sama)." />
       {peti.kunci ? (
-        <div className="mt-3 flex flex-wrap items-center gap-3 text-sm">
-          <Badge variant="success"><Lock className="size-3" aria-hidden /> Disulitkan · disimpan automatik</Badge>
-          {peti.disimpan && <span className="text-gray-500">Terakhir disimpan {new Date(peti.disimpan).toLocaleTimeString("ms-MY")}</span>}
-          <Button variant="danger" onClick={() => setSahPadam(true)}><Trash2 className="size-4" aria-hidden /> Padam data tersimpan</Button>
+        <div className="mt-3 space-y-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3">
+            <Badge variant="success"><Lock className="size-3" aria-hidden /> Disulitkan · disimpan automatik</Badge>
+            {peti.kunci.pulih
+              ? <Badge variant="neutral"><ShieldCheck className="size-3" aria-hidden /> Pemulihan PIN aktif</Badge>
+              : <span className="flex items-center gap-2 text-amber-700">Pemulihan PIN belum aktif.
+                  <button type="button" className="font-semibold underline" disabled={sibuk} onClick={async () => { setSibuk(true); setMesej((await peti.aktifkanPemulihan()) ? "" : "Tidak dapat menghubungi pelayan. Cuba lagi kemudian."); setSibuk(false); }}>Aktifkan</button></span>}
+            {peti.disimpan && <span className="text-gray-500">Terakhir disimpan {new Date(peti.disimpan).toLocaleTimeString("ms-MY")}</span>}
+            <Button variant="secondary" onClick={() => { setTukar((t) => !t); setMesej(""); setPin(""); setPin2(""); }}><KeyRound className="size-4" aria-hidden /> Tukar PIN</Button>
+            <Button variant="danger" onClick={() => setSahPadam(true)}><Trash2 className="size-4" aria-hidden /> Padam data tersimpan</Button>
+          </div>
+          {tukar && (
+            <form className="flex flex-wrap items-end gap-3" onSubmit={async (e) => {
+              e.preventDefault(); const m = semakPin(); if (m) return setMesej(m);
+              setSibuk(true);
+              try { await peti.tukarPin(pin); setPin(""); setPin2(""); setTukar(false); setMesej("PIN ditukar."); } catch (err) { setMesej((err as Error).message); }
+              setSibuk(false);
+            }}>
+              <div><Label htmlFor="pin-baru1">PIN baharu</Label><Input id="pin-baru1" type="password" autoComplete="new-password" value={pin} onChange={(e) => setPin(e.target.value)} className="w-44" /></div>
+              <div><Label htmlFor="pin-baru2">Ulang PIN</Label><Input id="pin-baru2" type="password" autoComplete="new-password" value={pin2} onChange={(e) => setPin2(e.target.value)} className="w-44" /></div>
+              <Button type="submit" disabled={sibuk}>Simpan PIN baharu</Button>
+            </form>
+          )}
+          {mesej && <p className={mesej === "PIN ditukar." ? "text-emerald-700" : "text-red-700"} role="status">{mesej}</p>}
         </div>
       ) : (
         <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={async (e) => {
           e.preventDefault(); setMesej("");
-          if (pin.length < 6) return setMesej("PIN sekurang-kurangnya 6 aksara.");
-          if (pin !== pin2) return setMesej("PIN tidak sepadan.");
+          const m = semakPin(); if (m) return setMesej(m);
           await peti.simpanDengan(pin); setPin(""); setPin2("");
         }}>
           <div><Label htmlFor="pin1">PIN baharu</Label><Input id="pin1" type="password" autoComplete="new-password" value={pin} onChange={(e) => setPin(e.target.value)} className="w-44" /></div>

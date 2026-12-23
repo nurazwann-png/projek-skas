@@ -369,6 +369,18 @@ const TOPIK: Topik[] = [
   },
 
   {
+    id: "ppk_pin", tajuk: "PIN penyulitan data Analisis PPK (tetapkan, tukar, lupa PIN)", kata: "pin penyulitan sulit kunci peti lupa pin tukar pin pulih pulihkan simpan data pelayar dikunci buka data tersimpan kata laluan google",
+    boleh: ppk, siapa: "Pegawai PPD, Admin Analisis PPK dan Superadmin", halaman: "ppk",
+    langkah: [
+      "Tetapkan PIN: buka \"Muat Naik Data\", turun ke kad \"Simpan data dalam pelayar ini\", isi \"PIN baharu\" dan \"Ulang PIN\" (sekurang-kurangnya 6 aksara), kemudian tekan \"Sulitkan dan simpan\". Data disimpan automatik selepas itu.",
+      "Buka data: setiap kali Analisis PPK dibuka, masukkan PIN pada jalur \"Data tersimpan anda … dikunci\" dan tekan \"Buka\".",
+      "Tukar PIN: selepas data dibuka, tekan \"Tukar PIN\" dalam kad \"Simpan data dalam pelayar ini\", isi PIN baharu dua kali dan tekan \"Simpan PIN baharu\".",
+      "Lupa PIN: tekan \"Lupa PIN?\" pada jalur PIN, log masuk dengan akaun Google KPM yang sama dengan akaun portal, masukkan kata laluan Google jika diminta, kemudian tetapkan PIN baharu. Semua data kekal.",
+      "Jika muncul \"anda perlu memasukkan kata laluan Google sekali lagi\": log keluar dari akaun Google (pautan disediakan dalam tetingkap), kembali dan tekan butang Google semula.",
+    ],
+    nota: "Data guru individu disulitkan dan disimpan dalam pelayar pegawai sahaja; tidak dihantar ke pelayan. Pemulihan PIN hanya untuk pemilik data sendiri, memerlukan kata laluan Google dimasukkan dalam 10 minit terakhir, dan setiap pemulihan direkodkan dalam log audit. Lencana \"Pemulihan PIN aktif\" menunjukkan pemulihan tersedia; jika tertulis \"belum aktif\", tekan \"Aktifkan\". Data yang disimpan sebelum ciri ini wujud akan diaktifkan secara automatik apabila dibuka dengan PIN. Data dalam pelayar lain atau komputer lain tidak dikongsi; muat naik semula fail di sana.",
+  },
+  {
     id: "ppk_ejen", tajuk: "Analisis keperluan latihan oleh Pembantu tidak berfungsi", kata: "ejen ppk tanya ejen analisis pembantu amaran peraturan jpn belum disahkan sektor belum ditetapkan tidak berfungsi",
     boleh: ppk, siapa: "Pegawai PPD, Admin Analisis PPK dan Superadmin", halaman: "ppk",
     langkah: [

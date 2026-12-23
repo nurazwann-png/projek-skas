@@ -19,6 +19,8 @@ export const HAD_AI = {
   "skas-pps": [20, 100],
   laluan: [120, 500],
   "maklum-balas": [30, 100],
+  // Pemulihan PIN Analisis PPK (ikut pengguna): cubaan mengambil kunci pemulihan
+  "ppk-pulih": [10, 30],
   // Ikut IP (bukan pengguna). Longgar kerana ramai guru sekolah yang sama berkongsi satu IP (NAT): menyekat skrip sahaja
   "log-masuk": [300, 2000],
 } as const satisfies Record<string, readonly [number, number]>;

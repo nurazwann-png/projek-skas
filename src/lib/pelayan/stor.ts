@@ -759,6 +759,29 @@ async function simpanDalam(koleksi: string, id: string, v: { oleh: string } | nu
 }
 export const semuaPenetapanPp = () => semuaDalam<PenetapanPp>(K_PBPPP_PP);
 
+/* ── Analisis PPK: kunci pemulihan PIN (pelayan sahaja; TIDAK disegerak ke pelayar) ──
+ * Kunci rawak 256-bit yang dijana di pelayar pegawai dan membungkus kunci data peti bersulitnya.
+ * Data guru individu kekal dalam pelayar pegawai sahaja, jadi kunci ini sahaja tidak membuka apa-apa.
+ * Dikeluarkan hanya kepada pemiliknya selepas log masuk semula Google (lihat /api/ppk/pulih).
+ * id baris: "<uid>:<kid>"; beberapa kunci terkini disimpan supaya peralihan kunci tidak memutuskan pemulihan. */
+const K_PPK_PULIH = "ppk_pulih";
+export interface KunciPulihPpk { uid: string; kid: string; kunci: string; oleh: string; t: number }
+export async function bacaKunciPulihPpk(uid: string, kid: string): Promise<KunciPulihPpk | undefined> {
+  const p = await db();
+  const r = await p.query<{ nilai: KunciPulihPpk }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_PPK_PULIH, `${uid}:${kid}`]);
+  return r.rows[0]?.nilai;
+}
+export async function simpanKunciPulihPpk(v: KunciPulihPpk, simpan = 3) {
+  const p = await db();
+  await upsert(p, K_PPK_PULIH, `${v.uid}:${v.kid}`, v, v.oleh);
+  // Simpan beberapa kunci terkini sahaja bagi pengguna ini
+  await p.query(
+    `DELETE FROM stor_item WHERE koleksi = $1 AND id LIKE $2 ESCAPE '\\' AND id NOT IN (
+       SELECT id FROM stor_item WHERE koleksi = $1 AND id LIKE $2 ESCAPE '\\' ORDER BY dikemas DESC LIMIT $3)`,
+    [K_PPK_PULIH, `${v.uid.replace(/[\\%_]/g, (m) => "\\" + m)}:%`, simpan],
+  );
+}
+
 /* ── Pembantu Portal: maklum balas pengguna dan nota pembaikan (pelayan sahaja; tidak disegerak ke pelayar) ── */
 export interface MaklumBalasPembantu {
   nilai: 1 | -1; sebab?: string; komen?: string; soalan: string; jawapan: string; halaman: string; tahap: string; oleh: string; t: number;

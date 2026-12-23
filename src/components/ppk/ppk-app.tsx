@@ -19,7 +19,8 @@ import { skas541DariPortal, skas542DariPortal, spmDariPortal, type RekodSkas } f
 type DataPortal = PPDDataApi & { skas: { all(): Record<string, RekodSkas[]>; sekolahAll(): Record<string, RekodSkas[]> } };
 import { janaSimulasi } from "@/lib/ppk/simulasi";
 import { fmtTarikhPanjang, jadual, JADUAL_LALAI, labelTempoh, sahJadual, tetapkanJadual, type Jadual, type SenaraiLayak } from "@/lib/ppk/kpm";
-import { baca, bukaPeti, infoPeti, K, kunciBaharu, padamPeti, simpanPeti, tulis, type Kehadiran, type KunciPeti, type Kitaran, type RancanganPol, type SkopPegawai, type Snapshot, type VersiPeraturan } from "@/lib/ppk/stor";
+import { PulihPin } from "./pulih-pin";
+import { baca, bukaPeti, infoPeti, K, kunciBaharu, padamPeti, pulihPeti, simpanPeti, tambahPemulihan, tukarPin, tulis, type InfoPeti, type Kehadiran, type KunciPeti, type Kitaran, type RancanganPol, type SkopPegawai, type Snapshot, type VersiPeraturan } from "@/lib/ppk/stor";
 import { TabPeraturan } from "./tab-peraturan";
 import { TabData } from "./tab-data";
 import { TabPapan } from "./tab-papan";
@@ -60,7 +61,17 @@ const LAWATAN: LangkahLawatan[] = [
 ];
 
 type Keadaan = { status: "memuat" } | { status: "ralat"; mesej: string } | { status: "sedia"; auth: PPDAuthApi; data: PPDDataApi; pengguna: Pengguna; level: string };
-export interface Peti { ada: { t: number } | null; kunci: KunciPeti | null; simpanDengan(pin: string): Promise<void>; buka(pin: string): Promise<void>; padam(): Promise<void>; disimpan: number | null }
+export interface Peti {
+  ada: InfoPeti | null; kunci: KunciPeti | null; disimpan: number | null;
+  simpanDengan(pin: string): Promise<void>; buka(pin: string): Promise<void>; padam(): Promise<void>;
+  tukarPin(pinBaru: string): Promise<void>;
+  /** Pulihkan dengan kunci daripada pelayan (selepas log masuk semula Google) dan tetapkan PIN baharu. */
+  pulih(kunciPulih: string, pinBaru: string): Promise<void>;
+  /** Cuba aktifkan pemulihan PIN jika belum (contohnya pelayan tidak dapat dihubungi semasa PIN ditetapkan). */
+  aktifkanPemulihan(): Promise<boolean>;
+}
+
+const infoDari = (k: KunciPeti | null): InfoPeti => ({ t: Date.now(), bolehPulih: !!k?.pulih, kid: k?.pulih?.kid, lama: false });
 
 export function PpkApp() {
   const [k, setK] = useState<Keadaan>({ status: "memuat" });
@@ -87,7 +98,8 @@ export function PpkApp() {
   const [laci, setLaci] = useState<Sasaran>(null);
   // Hantar soalan terus kepada Pembantu Portal (butang "Tanya Pembantu tentang ini" dan "Minta Pembantu isi draf")
   const tanyaEjen = useCallback((teks: string) => { window.PPDPembantu?.buka(teks); }, []);
-  const [peti, setPeti] = useState<{ ada: { t: number } | null; kunci: KunciPeti | null; disimpan: number | null }>({ ada: null, kunci: null, disimpan: null });
+  const [peti, setPeti] = useState<{ ada: InfoPeti | null; kunci: KunciPeti | null; disimpan: number | null }>({ ada: null, kunci: null, disimpan: null });
+  const [lupaPin, setLupaPin] = useState(false);
   const [pinBuka, setPinBuka] = useState("");
   // Sumber SK@S 5.4.1, 5.4.2 dan SPM: fail dimuat naik (lalai, sebelum sistem digunakan secara langsung) atau portal
   const [sumber, setSumberState] = useState<Partial<Record<SetId, SumberSet>>>(() => {
@@ -388,25 +400,48 @@ export function PpkApp() {
     if (!peti.kunci || !uid) return;
     const t = setTimeout(async () => {
       await simpanPeti(uid, peti.kunci!, isiRef.current);
-      setPeti((p) => ({ ...p, ada: { t: Date.now() }, disimpan: Date.now() }));
+      setPeti((p) => ({ ...p, ada: infoDari(p.kunci), disimpan: Date.now() }));
     }, 800);
     return () => clearTimeout(t);
   }, [data, kehadiran, snapshot, peti.kunci, uid]);
+  // Kunci baharu disimpan segera (bukan menunggu simpan automatik) supaya bungkusan PIN/pemulihan tidak hilang
+  const pasangKunci = async (k: KunciPeti) => {
+    await simpanPeti(uid, k, isiRef.current);
+    setPeti({ ada: infoDari(k), kunci: k, disimpan: Date.now() });
+  };
   const petiApi: Peti = {
     ada: peti.ada, kunci: peti.kunci, disimpan: peti.disimpan,
     async simpanDengan(pin) {
-      const kunci = await kunciBaharu(pin);
-      await simpanPeti(uid, kunci, isiRef.current);
-      setPeti({ ada: { t: Date.now() }, kunci, disimpan: Date.now() });
+      await pasangKunci(await kunciBaharu(pin));
     },
     async buka(pin) {
       const r = await bukaPeti(uid, pin);
       setData(r.isi.data); setKehadiran(r.isi.kehadiran); setSnapshot(r.isi.snapshot);
-      setPeti((p) => ({ ...p, kunci: r.k }));
+      isiRef.current = r.isi;
+      let k = r.k;
+      if (!k.pulih) k = (await tambahPemulihan(k)) || k; // peti lama atau pendaftaran yang gagal sebelum ini
+      await pasangKunci(k);
     },
     async padam() {
       await padamPeti(uid);
       setPeti({ ada: null, kunci: null, disimpan: null });
+    },
+    async tukarPin(pinBaru) {
+      if (!peti.kunci) throw new Error("Buka data tersimpan dahulu.");
+      await pasangKunci(await tukarPin(peti.kunci, pinBaru));
+    },
+    async pulih(kunciPulih, pinBaru) {
+      const r = await pulihPeti(uid, kunciPulih, pinBaru);
+      setData(r.isi.data); setKehadiran(r.isi.kehadiran); setSnapshot(r.isi.snapshot);
+      isiRef.current = r.isi;
+      setPeti({ ada: infoDari(r.k), kunci: r.k, disimpan: Date.now() });
+    },
+    async aktifkanPemulihan() {
+      if (!peti.kunci) return false;
+      const k = await tambahPemulihan(peti.kunci);
+      if (!k) return false;
+      await pasangKunci(k);
+      return true;
     },
   };
 
@@ -555,11 +590,13 @@ export function PpkApp() {
                 <span className="flex shrink-0 items-center gap-2">
                   <Input type="password" inputMode="numeric" autoComplete="off" aria-label="PIN" placeholder="PIN" value={pinBuka} onChange={(e) => setPinBuka(e.target.value)} className="h-9 w-32" />
                   <Button type="submit" disabled={pinBuka.length < 4} className="h-9">Buka</Button>
+                  <button type="button" onClick={() => setLupaPin(true)} className="text-xs font-semibold text-primer underline-offset-2 hover:underline">Lupa PIN?</button>
                 </span>
                 {ralatPin && <span className="font-medium text-rose-700" role="alert">{ralatPin}</span>}
                 <button type="button" onClick={() => setTutupPeti(true)} className="grid size-8 place-items-center rounded-lg text-slate-500 hover:bg-white" title="Teruskan dengan data simulasi"><X className="size-4" aria-hidden /><span className="sr-only">Tutup</span></button>
               </form>
             )}
+            {sedia && lupaPin && <PulihPin tutup={() => setLupaPin(false)} peti={petiApi} />}
             {sedia && superadmin && tab === "peraturan" && (
               <TabPeraturan disahkan={kongsi.disahkan} lalai={PERATURAN_LALAI} bolehSahkan={superadmin} sahkan={sahkan} versi={kongsi.versi}
                 domainSektor={!adminPpk && peraturanPaparan ? new Set(peraturanPaparan.domain.map((d) => d.id)) : tanpaSektor ? new Set<string>() : null}

@@ -98,7 +98,15 @@ export const tidakSah = (mesej = "Sila log masuk.") => NextResponse.json({ ralat
 /* ── Google ─────────────────────────────────────────────────────────────── */
 const JWKS = createRemoteJWKSet(new URL("https://www.googleapis.com/oauth2/v3/certs"));
 
-export async function sahkanGoogle(kredensial: string): Promise<{ ok: true; emel: string; nama: string } | { ok: false; mesej: string }> {
+export interface GoogleSah {
+  ok: true; emel: string; nama: string;
+  /** Masa token dikeluarkan (saat epoch). */
+  iat?: number;
+  /** Masa pengguna kali terakhir benar-benar log masuk ke Google (saat epoch). Hanya ada jika
+   *  "Session age claims" dihidupkan bagi klien OAuth dalam Google Cloud Console. */
+  authTime?: number;
+}
+export async function sahkanGoogle(kredensial: string): Promise<GoogleSah | { ok: false; mesej: string }> {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) return { ok: false, mesej: "Log masuk Google belum dikonfigurasi (GOOGLE_CLIENT_ID)." };
   try {
@@ -116,7 +124,8 @@ export async function sahkanGoogle(kredensial: string): Promise<{ ok: true; emel
     if (hd && hd !== domain(emel)) return { ok: false, mesej: "Akaun Google ini bukan akaun rasmi domain emel tersebut." };
     if (!hd && wajibHd.includes(domain(emel))) return { ok: false, mesej: "Sila log masuk menggunakan akaun DELIMa rasmi (bukan akaun Google peribadi)." };
     if (!hd) console.warn("log masuk Google tanpa hd:", domain(emel));
-    return { ok: true, emel, nama: String(payload.name || "") };
+    const nombor = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+    return { ok: true, emel, nama: String(payload.name || ""), iat: nombor(payload.iat), authTime: nombor(payload.auth_time) };
   } catch {
     return { ok: false, mesej: "Token Google tidak sah atau telah tamat. Cuba log masuk semula." };
   }
