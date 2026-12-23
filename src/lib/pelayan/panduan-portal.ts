@@ -102,14 +102,17 @@ const TOPIK: Topik[] = [
     ],
   },
   {
-    id: "sah-daftar", tajuk: "Sahkan pendaftaran guru baharu dan laporkan guru yang telah berpindah", kata: "sahkan pendaftaran daftar baharu belum disahkan pengesahan akaun guru baharu lapor laporkan berpindah bersara pengguna sekolah",
+    id: "sah-daftar", tajuk: "Sahkan pendaftaran guru baharu dan laporkan guru yang telah berpindah", kata: "sahkan pendaftaran daftar baharu belum disahkan pengesahan akaun guru baharu lapor laporkan berpindah bersara pengguna sekolah urus pengguna pentadbir tiada pentadbir skrin penuh besarkan",
     boleh: semua, siapa: "Pentadbir Sekolah, Admin dan Superadmin", halaman: "utama",
     langkah: [
       "Guru yang mendaftar sendiri hanya melihat data sendiri sehingga disahkan; mereka belum boleh mendaftar kelas SPM atau membuat aduan e-Fasiliti.",
-      "Pentadbir Sekolah: klik nama anda di penjuru kanan atas dan pilih \"Pengguna sekolah\" (atau tekan \"Semak\" pada notis di papan pemuka). Tekan \"Sahkan\", atau \"Bukan dari sekolah ini\" untuk menolak (akaun tanpa data dibuang).",
+      "Pentadbir Sekolah: tukar dahulu ke peranan Pentadbir Sekolah (baris \"Guna peranan\" di papan pemuka, atau menu nama). Kemudian tekan butang \"Urus Pengguna\" di sebelah pil peranan; nombor merah pada butang itu ialah bilangan pendaftaran yang menunggu. Dalam peranan Pengguna Biasa, butang ini tidak dipaparkan dan anda hanya boleh memohon pindah untuk diri sendiri melalui \"Tukar sekolah / pejabat\".",
+      "Dalam tetingkap \"Pengguna sekolah\", tekan \"Sahkan\", atau \"Bukan dari sekolah ini\" untuk menolak (akaun tanpa data dibuang). Gunakan kotak \"Cari nama\" untuk mencari guru, dan butang besarkan (ikon anak panah di sebelah butang tutup) untuk paparan skrin penuh; pilihan itu diingati dalam pelayar.",
       "Dalam senarai \"Guru dan staf\" yang sama, tekan \"Laporkan berpindah\" bagi guru yang telah bertukar atau bersara tetapi belum memohon. Nyatakan destinasi jika diketahui dan maklumat pertukaran. Superadmin akan melengkapkannya.",
       "Guru yang dilaporkan boleh melihat laporan itu dalam \"Tukar sekolah / pejabat\" dan menekan \"Saya belum berpindah\" jika laporan tidak betul.",
-      "Admin dan Superadmin juga boleh mengesahkan pendaftaran dalam \"Urus Pengguna & Peranan\".",
+      "Admin dan Superadmin juga boleh mengesahkan pendaftaran dalam \"Urus Pengguna & Peranan\" (tapis \"Belum disahkan\").",
+      "Sekolah yang belum ada Pentadbir Sekolah: pendaftaran guru di sekolah itu disahkan oleh Admin aplikasi (bagi sekolah dalam skopnya) atau Superadmin. Guru yang menunggu akan melihat mesej bahawa Admin atau Superadmin PPD akan mengesahkannya. Notis pendaftaran di papan pemuka Admin dan Superadmin menyatakan berapa pendaftaran yang perlu disahkan oleh mereka sendiri.",
+      "Superadmin melihat item persediaan \"sekolah belum ada Pentadbir Sekolah\" bersama nama sekolah; lantik Pentadbir melalui Urus Pengguna & Peranan. Pendaftaran di pejabat PPD hanya disahkan oleh Superadmin.",
     ],
   },
   {
