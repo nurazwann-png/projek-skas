@@ -22,8 +22,7 @@
 <script src="assets/ppd-roles.js" data-app="spm" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="assets/ppd-theme.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
 /* ── Tokens ── */
 :root {
@@ -4290,7 +4289,7 @@ function janaLaporan(jenis, skId) {
       <div style="background:#1e3a5f;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px">
         <div style="background:#fff2;width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px">#${rank}</div>
         <div style="flex:1">
-          <div style="font-size:14px;font-weight:800">${s.nama}</div>
+          <div style="font-size:14px;font-weight:800">${esc(s.nama)}</div>
           <div style="font-size:11px;opacity:.75">${s.bil} pelajar · ${s.hantar==='Belum'?'⚠ Belum hantar data':'✓ Data lengkap'}</div>
         </div>
         <div style="text-align:right">
@@ -4349,7 +4348,7 @@ function janaLaporan(jenis, skId) {
                 <th style="padding:4px 8px;text-align:center;color:#475569">Trend</th>
               </tr></thead>
               <tbody>${s.panitia.map(p=>`<tr style="border-bottom:1px solid #f1f5f9">
-                <td style="padding:4px 8px;color:#1e293b">${p.subjek}</td>
+                <td style="padding:4px 8px;color:#1e293b">${esc(p.subjek)}</td>
                 <td style="padding:4px 8px;text-align:center">${gpsChip(p.gpmp)}</td>
                 <td style="padding:4px 8px;text-align:center;font-size:10px">${trendStr(p.gpmp,p.prev)}</td>
               </tr>`).join('')}</tbody>
@@ -4389,7 +4388,7 @@ function janaLaporan(jenis, skId) {
             ${pedPct>40?`<div style="font-size:10px;color:#dc2626;margin-top:6px">⚠ ${pedPct}% Pedalaman — semak capaian PdPR</div>`:''}
           </div>
         </div>
-        ${lemah.length?`<div style="margin-top:10px;padding:8px 12px;background:#fef2f2;border-left:3px solid #ef4444;border-radius:0 6px 6px 0;font-size:11px;color:#7f1d1d">⚠ Panitia memerlukan perhatian: <strong>${lemah.map(p=>p.subjek).join(', ')}</strong> (GPMP > 5.50)</div>`:''}
+        ${lemah.length?`<div style="margin-top:10px;padding:8px 12px;background:#fef2f2;border-left:3px solid #ef4444;border-radius:0 6px 6px 0;font-size:11px;color:#7f1d1d">⚠ Panitia memerlukan perhatian: <strong>${esc(lemah.map(p=>p.subjek).join(', '))}</strong> (GPMP > 5.50)</div>`:''}
       </div>
     </div>`;
   }
@@ -4441,7 +4440,7 @@ function janaLaporan(jenis, skId) {
     if (!s) return;
     const rank = sorted.findIndex(x=>x.id===skId)+1;
     bukaWin(`
-      ${headerHTML(`Laporan Sekolah — ${s.nama}`, `Analisis Prestasi SPM 2024 · GPS ${s.gps.toFixed(2)}`)}
+      ${headerHTML(`Laporan Sekolah — ${esc(s.nama)}`, `Analisis Prestasi SPM 2024 · GPS ${s.gps.toFixed(2)}`)}
       <div class="body-pad">${sekolahBlockHTML(s, rank)}</div>
     `);
     return;
@@ -4503,7 +4502,7 @@ function janaLaporan(jenis, skId) {
           </tr></thead>
           <tbody>${sorted.map((s,i)=>`<tr style="border-bottom:1px solid #f1f5f9">
             <td style="padding:8px 12px;text-align:center;font-weight:700;color:#64748b">${i+1}</td>
-            <td style="padding:8px 12px;color:#1e293b;font-weight:600">${s.nama}</td>
+            <td style="padding:8px 12px;color:#1e293b;font-weight:600">${esc(s.nama)}</td>
             <td style="padding:8px 12px;text-align:center">${gpsChip(s.gps)}</td>
             <td style="padding:8px 12px;text-align:center;color:#94a3b8">${s.prev.toFixed(2)}</td>
             <td style="padding:8px 12px;text-align:center;font-size:11px">${trendStr(s.gps,s.prev)}</td>
@@ -4535,7 +4534,7 @@ function janaLaporan(jenis, skId) {
                 <th style="padding:8px 12px;text-align:center;color:#475569">% Lulus</th>
               </tr></thead>
               <tbody>${d.map(r=>`<tr style="border-bottom:1px solid #f1f5f9">
-                <td style="padding:8px 12px;font-weight:700;color:#1e293b">${r.label}</td>
+                <td style="padding:8px 12px;font-weight:700;color:#1e293b">${esc(r.label)}</td>
                 <td style="padding:8px 12px;text-align:center;color:#475569">${r.bil}</td>
                 <td style="padding:8px 12px;text-align:center">${gpsChip(r.gps)}</td>
                 <td style="padding:8px 12px;text-align:center;color:#94a3b8">${r.prev_gps.toFixed(2)}</td>
@@ -4576,7 +4575,7 @@ function janaLaporan(jenis, skId) {
           </tr></thead>
           <tbody>${sorted.map((s,i)=>`<tr style="border-bottom:1px solid #f1f5f9;${i<3?'background:#f0fdf4':''}">
             <td style="padding:10px 12px;text-align:center;font-weight:800;font-size:16px;color:${i===0?'#16a34a':i===1?'#ca8a04':i===2?'#b45309':'#64748b'}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</td>
-            <td style="padding:10px 12px;font-weight:700;color:#1e293b">${s.nama}</td>
+            <td style="padding:10px 12px;font-weight:700;color:#1e293b">${esc(s.nama)}</td>
             <td style="padding:10px 12px;text-align:center">${gpsChip(s.gps)}</td>
             <td style="padding:10px 12px;text-align:center;color:#94a3b8">${s.prev.toFixed(2)}</td>
             <td style="padding:10px 12px;text-align:center;font-size:11px">${trendStr(s.gps,s.prev)}</td>
@@ -4612,7 +4611,7 @@ function janaLaporan(jenis, skId) {
           <tbody>${[...SEKOLAH_DAERAH].sort((a,b)=>b.berisiko-a.berisiko).map(s=>{
             const pct = (s.berisiko/s.bil*100).toFixed(1);
             return `<tr style="border-bottom:1px solid #fee2e2">
-              <td style="padding:8px 12px;font-weight:700;color:#1e293b">${s.nama}</td>
+              <td style="padding:8px 12px;font-weight:700;color:#1e293b">${esc(s.nama)}</td>
               <td style="padding:8px 12px;text-align:center;font-weight:800;color:#dc2626;font-size:16px">${s.berisiko}</td>
               <td style="padding:8px 12px;text-align:center">${gpsChip(s.gps)}</td>
               <td style="padding:8px 12px;text-align:center;color:${parseFloat(pct)>5?'#dc2626':'#475569'}">${pct}%</td>
@@ -4647,7 +4646,7 @@ function janaLaporan(jenis, skId) {
             <th style="padding:8px 12px;text-align:left;color:#475569">Tindakan</th>
           </tr></thead>
           <tbody>${SEKOLAH_DAERAH.map(s=>`<tr style="border-bottom:1px solid #f1f5f9">
-            <td style="padding:8px 12px;font-weight:700;color:#1e293b">${s.nama}</td>
+            <td style="padding:8px 12px;font-weight:700;color:#1e293b">${esc(s.nama)}</td>
             <td style="padding:8px 12px;text-align:center">
               ${s.hantar==='Lengkap'
                 ? '<span style="background:#dcfce7;color:#16a34a;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:700">✓ Lengkap</span>'
@@ -4686,7 +4685,7 @@ function janaLaporan(jenis, skId) {
             <th style="padding:6px 10px;text-align:center;color:#475569">% Lulus</th>
           </tr></thead>
           <tbody>${d.map(r=>`<tr style="border-bottom:1px solid #f1f5f9">
-            <td style="padding:6px 10px;font-weight:700;color:#1e293b">${r.label}</td>
+            <td style="padding:6px 10px;font-weight:700;color:#1e293b">${esc(r.label)}</td>
             <td style="padding:6px 10px;text-align:center;color:#475569">${r.bil}</td>
             <td style="padding:6px 10px;text-align:center">${gpsChip(r.gps)}</td>
             <td style="padding:6px 10px;text-align:center;color:#94a3b8">${r.prev_gps.toFixed(2)}</td>
@@ -4751,7 +4750,7 @@ function janaLaporan(jenis, skId) {
           </tr></thead>
           <tbody>${sorted.map((s,i)=>`<tr style="border-bottom:1px solid #f1f5f9;${i<3?'background:#f0fdf4':''}">
             <td style="padding:8px 12px;text-align:center;font-weight:800;color:${i===0?'#16a34a':i===1?'#ca8a04':i===2?'#b45309':'#64748b'}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</td>
-            <td style="padding:8px 12px;font-weight:700;color:#1e293b">${s.nama}</td>
+            <td style="padding:8px 12px;font-weight:700;color:#1e293b">${esc(s.nama)}</td>
             <td style="padding:8px 12px;text-align:center">${gpsChip(s.gps)}</td>
             <td style="padding:8px 12px;text-align:center;color:#94a3b8">${s.prev.toFixed(2)}</td>
             <td style="padding:8px 12px;text-align:center;font-size:11px">${trendStr(s.gps,s.prev)}</td>
@@ -4782,7 +4781,7 @@ function janaLaporan(jenis, skId) {
           <tbody>${[...sorted].sort((a,b)=>b.berisiko-a.berisiko).map(s=>{
             const pct=(s.berisiko/s.bil*100).toFixed(1);
             return `<tr style="border-bottom:1px solid #fee2e2">
-              <td style="padding:8px 12px;font-weight:700;color:#1e293b">${s.nama}</td>
+              <td style="padding:8px 12px;font-weight:700;color:#1e293b">${esc(s.nama)}</td>
               <td style="padding:8px 12px;text-align:center;font-weight:800;color:#dc2626;font-size:16px">${s.berisiko}</td>
               <td style="padding:8px 12px;text-align:center;color:${parseFloat(pct)>5?'#dc2626':'#475569'}">${pct}%</td>
               <td style="padding:8px 12px;text-align:center">${gpsChip(s.gps)}</td>
@@ -4839,7 +4838,7 @@ function janaLaporan(jenis, skId) {
       const avg = (gpsList.reduce((a,g)=>a+g,0)/gpsList.length).toFixed(2);
       const status = parseFloat(avg)<=5.0?'Cemerlang':parseFloat(avg)<=6.0?'Memuaskan':'Perlu Intervensi';
       const clr = parseFloat(avg)<=5.0?'#16a34a':parseFloat(avg)<=6.0?'#ca8a04':'#dc2626';
-      return `<tr><td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;font-weight:600">${subj}</td>
+      return `<tr><td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;font-weight:600">${esc(subj)}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center">${gpsList.length}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center">${gpsChip(parseFloat(avg))}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center"><span style="color:${clr};font-weight:700;font-size:12px">${status}</span></td>
@@ -4885,14 +4884,14 @@ function janaLaporan(jenis, skId) {
       const allGPS = kl2.map(k=>k.gps);
       const avgSubjGPS = (allGPS.reduce((a,g)=>a+g,0)/allGPS.length).toFixed(2);
       const rows = kl2.map(k=>`<tr>
-        <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9">${k.guru}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9">${esc(k.guru)}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center">${k.bil}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center">${gpsChip(k.gps)}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center">${k.lulus}%</td>
       </tr>`).join('');
       return `<div style="margin-bottom:20px;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden">
         <div style="background:#1e3a5f;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center">
-          <span style="font-weight:700">${subj}</span>
+          <span style="font-weight:700">${esc(subj)}</span>
           <span style="font-size:12px;opacity:.8">GPS Purata Panitia: ${avgSubjGPS}</span>
         </div>
         <table style="width:100%;border-collapse:collapse;font-size:13px">
@@ -4936,8 +4935,8 @@ function janaLaporan(jenis, skId) {
       const status = p.mark<40?'GAGAL':p.gps>7?'Sangat Berisiko':'Berisiko';
       return `<tr>
         <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;font-size:12px">${i+1}</td>
-        <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;font-weight:600">${p.nama}</td>
-        <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;font-size:12px">${p.kelas||'—'}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;font-weight:600">${esc(p.nama)}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;font-size:12px">${esc(p.kelas||'—')}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;font-size:12px">${p.ses||'—'}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center">${p.mark}</td>
         <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center">${gpsChip(p.gps)}</td>
@@ -4983,8 +4982,8 @@ function janaLaporan(jenis, skId) {
     const totalIsi = summary.reduce((a,k)=>a+k.withMark,0);
     const kelasPenuh = summary.filter(k=>k.pct>=90).length;
     const rows = summary.map(k=>`<tr>
-      <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;font-weight:600">${k.subjek}</td>
-      <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9">${k.guru}</td>
+      <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;font-weight:600">${esc(k.subjek)}</td>
+      <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9">${esc(k.guru)}</td>
       <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center">${k.total}</td>
       <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center">${k.withMark}</td>
       <td style="padding:8px 12px;border-bottom:1px solid #f1f5f9;text-align:center">
@@ -5856,9 +5855,13 @@ Chart.defaults.elements.bar.borderRadius = 4;
 Chart.defaults.font.size   = 12;
 
 ROLE = getRole();
-// Semua peranan menggunakan paparan baharu (/spm). Versi asal kekal untuk penjana laporan daerah (?tab=…) atau ?lama=1.
+// Semua peranan menggunakan paparan baharu (/spm). Halaman lama ini kekal HANYA untuk penjana laporan daerah
+// (Admin PPD, ?tab=ppd-laporan). Paparan lama yang lain (?lama=1) telah ditamatkan kerana tidak melarikan data.
 const _qMula = new URLSearchParams(location.search);
-if (!_qMula.get('tab') && !_qMula.has('lama')) location.replace('/spm' + (_qMula.get('kelas') ? '?kelas=' + encodeURIComponent(_qMula.get('kelas')) + '&ujian=' + encodeURIComponent(_qMula.get('ujian') || '') : ''));
+if (_qMula.get('tab') !== 'ppd-laporan' || ROLE !== 'ppd_admin') {
+  location.replace('/spm' + (_qMula.get('kelas') ? '?kelas=' + encodeURIComponent(_qMula.get('kelas')) + '&ujian=' + encodeURIComponent(_qMula.get('ujian') || '') : ''));
+  throw new Error('dialihkan ke /spm');
+}
 buildApp();
 (function bukaTabDariPautan() {
   const t = _qMula.get('tab');

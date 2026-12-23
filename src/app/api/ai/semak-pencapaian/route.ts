@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
 import { penggunaSemasa } from "@/lib/pelayan/sesi";
+import { tolakJikaPerlu } from "@/lib/pelayan/had-kadar";
 import { aiSedia, klienAIDenganSandaran, MODEL_AI } from "@/lib/pelayan/ai";
 import { PANDUAN_GURU, PANDUAN_SEKOLAH } from "@/lib/pelayan/peraturan-skpm";
 import { bacaJson, konteksSkas, TAHUN_ASAS, type Panduan } from "@/lib/pelayan/panduan";
@@ -138,12 +139,14 @@ type Badan = { dokumen?: Dokumen[]; namaGuru?: string; jenis?: "guru" | "sekolah
 
 export async function POST(req: NextRequest) {
   // Hanya pengguna yang log masuk (perkhidmatan ini berbayar mengikut penggunaan)
-  if (!(await penggunaSemasa(req))) return Response.json({ ralat: "Sila log masuk." }, { status: 401 });
+  const aktor = await penggunaSemasa(req);
+  if (!aktor) return Response.json({ ralat: "Sila log masuk." }, { status: 401 });
   // Prototaip: hanya terima panggilan dari halaman portal sendiri (asal yang sama)
   const asal = req.headers.get("origin");
   if (asal && new URL(asal).host !== req.headers.get("host")) {
     return Response.json({ ralat: "Permintaan tidak dibenarkan." }, { status: 403 });
   }
+  { const tolak = await tolakJikaPerlu(aktor, "semak-pencapaian"); if (tolak) return tolak; }
   let badan: Badan;
   try {
     badan = await req.json();

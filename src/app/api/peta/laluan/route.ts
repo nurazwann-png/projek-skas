@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { penggunaSemasa } from "@/lib/pelayan/sesi";
+import { tolakJikaPerlu } from "@/lib/pelayan/had-kadar";
 
 // Arah memandu melalui Google Routes API (computeRoutes) untuk peta Lokasi Sekolah.
 // Kunci pelayan (GOOGLE_ROUTES_KEY) kekal di pelayan; pelayar hanya menerima laluan yang sudah diringkaskan.
@@ -41,11 +42,13 @@ const cache = new Map<string, { t: number; hasil: Hasil }>();
 
 export async function POST(req: NextRequest) {
   // Hanya pengguna yang log masuk (perkhidmatan ini berbayar mengikut penggunaan)
-  if (!(await penggunaSemasa(req))) return Response.json({ ralat: "Sila log masuk." }, { status: 401 });
+  const aktor = await penggunaSemasa(req);
+  if (!aktor) return Response.json({ ralat: "Sila log masuk." }, { status: 401 });
   const asal = req.headers.get("origin");
   if (asal && new URL(asal).host !== req.headers.get("host")) {
     return Response.json({ ralat: "Permintaan tidak dibenarkan." }, { status: 403 });
   }
+  { const tolak = await tolakJikaPerlu(aktor, "laluan"); if (tolak) return tolak; }
   const kunci = process.env.GOOGLE_ROUTES_KEY;
   if (!kunci) return Response.json({ ralat: "Arah Google belum dikonfigurasi di pelayan (GOOGLE_ROUTES_KEY)." }, { status: 503 });
 

@@ -356,7 +356,9 @@ export function binaLaporan(jenis: JenisLaporan, k: KonteksSekolah): Laporan {
 
 export function laporanKeCsv(l: Laporan): string {
   const sel = (v: string | number) => {
-    const s = String(v);
+    // Teks yang bermula dengan = + - @ (atau tab/CR) dijalankan sebagai formula oleh Excel: awali dengan ' (bukan nombor)
+    let s = String(v);
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   return [l.lajur.map((c) => sel(c.tajuk)).join(","), ...l.baris.map((b) => b.map(sel).join(","))].join("\r\n");

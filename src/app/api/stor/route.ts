@@ -4,6 +4,7 @@ import { penggunaSemasa, tagBaris, tagBarisSah } from "@/lib/pelayan/sesi";
 import { tapisStor } from "@/lib/pelayan/skop-stor";
 
 const TANPA_CACHE = { "Cache-Control": "no-store" };
+const HAD_BADAN = 12 * 1024 * 1024; // sama dengan src/proxy.ts; baris gilir pelayar dihadkan oleh kuota localStorage
 
 // Stor kongsi bagi pengguna yang log masuk, DITAPIS mengikut skop perananya (lib/pelayan/skop-stor.ts);
 // sebelum log masuk hanya maklumat awam (senarai sekolah).
@@ -22,7 +23,9 @@ export async function POST(req: NextRequest) {
   let ops: Op[];
   let tempat = "";
   try {
-    const b = await req.json();
+    const teks = await req.text();
+    if (teks.length > HAD_BADAN) return NextResponse.json({ ralat: "Permintaan terlalu besar." }, { status: 413, headers: TANPA_CACHE });
+    const b = JSON.parse(teks);
     ops = Array.isArray(b?.ops) ? b.ops : [];
     tempat = String(b?.tempat || "").slice(0, 40);
     // Baris gilir milik pengguna lain (cth. pelayar dikongsi): tolak supaya tidak ditulis atas nama sesi ini

@@ -93,7 +93,8 @@ export async function terapkanPemetaan(m: Mentah, t: TakrifSet, p: Record<string
 const namaSelamat = (n: string) => n.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "_");
 export function muatTurunCSV(nama: string, tajuk: string[], baris: (string | number)[][]) {
   const sel = (v: string | number) => {
-    const s = String(v ?? "");
+    let s = String(v ?? "");
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s; // elak suntikan formula Excel
     return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const teks = "﻿" + [tajuk, ...baris].map((r) => r.map(sel).join(",")).join("\r\n");

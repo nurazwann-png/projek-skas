@@ -1,6 +1,6 @@
 /* Pekerja servis Portal PPD Dalat (PWA): rangkaian dahulu, salinan simpanan jika tiada talian.
    Panggilan /api tidak disentuh (data disegerakkan oleh assets/ppd-segerak.js). */
-const NAMA = 'ppd-dalat-v3';
+const NAMA = 'ppd-dalat-v4'; // v4: skrip CDN kini dengan SRI (respons opaque lama dibuang)
 // Cengkerang aplikasi disimpan semasa pemasangan supaya portal boleh dibuka tanpa talian sejak awal
 const CENGKERANG = [
   '/welcome.html', '/ppd-dalat.html', '/skas-preview.html', '/offline.html', '/manifest.webmanifest',

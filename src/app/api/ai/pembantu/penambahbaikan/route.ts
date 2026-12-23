@@ -2,6 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
 import { randomUUID } from "node:crypto";
 import { penggunaSemasa } from "@/lib/pelayan/sesi";
+import { tolakJikaPerlu } from "@/lib/pelayan/had-kadar";
 import { aiSedia, klienAI, MODEL_AI } from "@/lib/pelayan/ai";
 import { semuaMaklumBalas, semuaNotaPembantu, simpanNotaPembantu, type PenggunaStor } from "@/lib/pelayan/stor";
 import { semuaTajukTopik } from "@/lib/pelayan/panduan-portal";
@@ -100,6 +101,7 @@ export async function POST(req: NextRequest) {
     return Response.json({ ok: true });
   }
   if (b?.tindakan !== "analisis") return Response.json({ ralat: "Tindakan tidak sah." }, { status: 400 });
+  { const tolak = await tolakJikaPerlu(aktor, "penambahbaikan"); if (tolak) return tolak; }
   if (!aiSedia()) return Response.json({ ralat: "Perkhidmatan AI belum dikonfigurasi di pelayan." }, { status: 503 });
 
   const tidak = Object.values(await semuaMaklumBalas()).filter((x) => x.nilai === -1).sort((a, c) => c.t - a.t).slice(0, 80);

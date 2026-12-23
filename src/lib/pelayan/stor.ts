@@ -91,7 +91,8 @@ const DEMO_ORGANISASI = [
 ];
 
 function takrif(kunci: string): { t: TakrifKoleksi; koleksi: string; idTetap?: string } | null {
-  if (KOLEKSI[kunci]) return { t: KOLEKSI[kunci], koleksi: kunci, idTetap: KOLEKSI[kunci].jenis === "nilai" ? "_" : undefined };
+  // Object.hasOwn: kunci seperti "__proto__" atau "constructor" tidak boleh dianggap koleksi sah
+  if (Object.hasOwn(KOLEKSI, kunci)) return { t: KOLEKSI[kunci], koleksi: kunci, idTetap: KOLEKSI[kunci].jenis === "nilai" ? "_" : undefined };
   for (const a of Object.keys(AWALAN)) {
     if (kunci.startsWith(a) && kunci.length > a.length) return { t: AWALAN[a], koleksi: a, idTetap: kunci.slice(a.length) };
   }
@@ -255,6 +256,36 @@ export async function tambahAudit(e: Record<string, unknown> & { t: number; oleh
 }
 
 /* ── Penulisan daripada pelayar ─────────────────────────────────────────── */
+const ID_SAH = /^[\w.:-]{1,80}$/;
+const AKSARA_HTML = /[<>"`]/;
+const teksDalam = (v: unknown, keluar = new Set<string>(), d = 0): Set<string> => {
+  if (d > 6) return keluar;
+  if (typeof v === "string") keluar.add(v);
+  else if (Array.isArray(v)) v.forEach((y) => teksDalam(y, keluar, d + 1));
+  else if (v && typeof v === "object") Object.values(v).forEach((y) => teksDalam(y, keluar, d + 1));
+  return keluar;
+};
+/** Kelas SPM: ID kelas/murid berformat selamat dan tiada aksara penanda HTML dalam teks BAHARU.
+ *  Teks yang sudah wujud dalam kelas itu dikekalkan supaya data lama masih boleh disunting. */
+function semakTeksKelas(id: string, v: unknown, lama?: unknown): string | null {
+  const sedia = lama ? teksDalam(lama) : new Set<string>();
+  if (!ID_SAH.test(String(id)) && !lama) return "ID kelas tidak sah.";
+  let salah = false;
+  const jalan = (x: unknown, d: number) => {
+    if (salah || d > 6) return;
+    if (typeof x === "string") { if (AKSARA_HTML.test(x) && !sedia.has(x)) salah = true; }
+    else if (Array.isArray(x)) x.forEach((y) => jalan(y, d + 1));
+    else if (x && typeof x === "object") Object.values(x).forEach((y) => jalan(y, d + 1));
+  };
+  jalan(v, 0);
+  if (salah) return "Teks kelas atau nama murid tidak boleh mengandungi aksara < > \" atau `.";
+  for (const p of ((v as { pelajar?: { id?: unknown }[] })?.pelajar || [])) {
+    const pid = String(p?.id ?? "");
+    if (!ID_SAH.test(pid) && !sedia.has(pid)) return "ID murid tidak sah.";
+  }
+  return null;
+}
+
 // Tindakan audit yang boleh dihantar oleh pelayar (selainnya ditulis oleh pelayan sahaja).
 const AUDIT_PELAYAR: Record<string, (aktor: PenggunaStor, e: Record<string, unknown>) => boolean> = {
   "daftar-sendiri": (aktor, e) => e.sasaranId === aktor.id,
@@ -272,6 +303,18 @@ export interface Ditolak { k: string; id?: string; sebab: string }
 
 const sama = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const tanpa = (u: PenggunaStor | undefined) => (u ? { ...u, roles: undefined, org: undefined } : undefined);
+
+// Bentuk rekod pengguna daripada pelayar (elak ralat 500 dan medan berbahaya sebelum semakan kebenaran)
+function bentukPenggunaSalah(id: string, v: unknown, lama?: PenggunaStor): string | null {
+  const u = v as Partial<PenggunaStor> | null;
+  if (!u || typeof u !== "object" || Array.isArray(u)) return "Data pengguna tidak sah.";
+  if ((!lama && !/^[\w.:-]{1,80}$/.test(id)) || u.id !== id) return "ID pengguna tidak sah.";
+  if (typeof u.nama !== "string" || typeof u.emel !== "string" || u.emel.length > 200 || u.nama.length > 200) return "Nama atau emel pengguna tidak sah.";
+  if ((/[<>"`]/.test(u.nama) && u.nama !== lama?.nama) || (u.emel !== lama?.emel && !/^[^\s@<>"']+@[^\s@<>"']+$/.test(u.emel.trim()))) return "Nama atau emel pengguna tidak sah.";
+  if (u.roles !== undefined && (!Array.isArray(u.roles) || u.roles.length > 30 || u.roles.some((r) => typeof r !== "string"))) return "Peranan pengguna tidak sah.";
+  if (u.kodSekolah !== undefined && typeof u.kodSekolah !== "string") return "Kod sekolah tidak sah.";
+  return null;
+}
 
 // Siapa boleh mengubah akaun & peranan: Superadmin semua; Admin X hanya Pentadbir Sekolah X bagi orang lain.
 function semakPengguna(aktor: PenggunaStor, lama: PenggunaStor | undefined, baru: PenggunaStor | undefined, org: OrgSkop[]): string | null {
@@ -412,6 +455,14 @@ export async function tulis(aktor: PenggunaStor, ops: Op[], tempatAsal = ""): Pr
       if (aktor.belumSah && ["skas_kelas", "skas_marks", "ppd_peringatan", "ppd_spm_intervensi", "ppd_efasiliti_tiket", "skas_gps_sejarah:", "skas_gps_sasaran:"].includes(koleksi)) {
         ditolak.push({ k: op.k, sebab: "Akaun anda belum disahkan oleh Pentadbir sekolah. Fungsi ini boleh digunakan selepas disahkan." }); continue;
       }
+      // Kelas SPM (nama murid, guru, kelas dan sekolah dipaparkan dalam banyak halaman): tolak aksara penanda HTML
+      // dan ID yang tidak sah. Berlaku kepada semua pengguna termasuk Admin SPM.
+      if (koleksi === "skas_kelas") {
+        const r = set.length ? await q.query<{ id: string; nilai: unknown }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'skas_kelas' AND id = ANY($1::text[])`, [set.map(([id]) => id)]) : { rows: [] };
+        const lamaK = new Map(r.rows.map((x) => [x.id, x.nilai]));
+        const salah = set.map(([id, v]) => semakTeksKelas(id, v, lamaK.get(id))).find(Boolean);
+        if (salah) { ditolak.push({ k: op.k, sebab: salah }); continue; }
+      }
       // Kelas, markah, peringatan, intervensi dan GPS: dalam skop pengguna sahaja
       if (["skas_kelas", "skas_marks", "ppd_peringatan", "ppd_spm_intervensi", "skas_gps_sejarah:", "skas_gps_sasaran:"].includes(koleksi)) {
         const sebab = await semakTulisSpm(q, sk, koleksi, set, del);
@@ -466,6 +517,8 @@ export async function tulis(aktor: PenggunaStor, ops: Op[], tempatAsal = ""): Pr
         };
         for (const [id, v] of set) {
           const baru = v as PenggunaStor;
+          const salahBentuk = bentukPenggunaSalah(id, v, lama.get(id));
+          if (salahBentuk) { ditolak.push({ k: op.k, id, sebab: salahBentuk }); gagal = true; continue; }
           if ((baru.roles || []).includes("sekolah_spm") && !(lama.get(id)?.roles || []).includes("sekolah_spm") && !bolehSpm(baru.kodSekolah)) {
             ditolak.push({ k: op.k, id, sebab: "Analitik SPM hanya untuk sekolah menengah (SMK)." }); gagal = true; continue;
           }

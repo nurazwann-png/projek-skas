@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
 import { penggunaSemasa } from "@/lib/pelayan/sesi";
+import { tolakJikaPerlu } from "@/lib/pelayan/had-kadar";
 import { aiSedia, klienAI, MODEL_AI } from "@/lib/pelayan/ai";
 import { bacaJson } from "@/lib/pelayan/panduan";
 import { pegawaiPpd } from "@/lib/pelayan/ppk";
@@ -40,6 +41,7 @@ export async function POST(req: NextRequest) {
   if (!(await pegawaiPpd(aktor))) return Response.json({ ralat: "Analisis PPK hanya untuk pegawai PPD." }, { status: 403 });
   const asal = req.headers.get("origin");
   if (asal && new URL(asal).host !== req.headers.get("host")) return Response.json({ ralat: "Permintaan tidak dibenarkan." }, { status: 403 });
+  { const tolak = await tolakJikaPerlu(aktor, "ppk-peraturan"); if (tolak) return tolak; }
   if (!aiSedia()) return Response.json({ ralat: "Perkhidmatan AI belum dikonfigurasi di pelayan." }, { status: 503 });
 
   const b = await req.json().catch(() => ({}));

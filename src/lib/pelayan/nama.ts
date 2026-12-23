@@ -5,5 +5,6 @@ export function bersihNama(nama: string): string {
   let n = String(nama || "").replace(/\s+/g, " ").trim();
   n = n.replace(/^\(?\s*(PPD|PEJABAT PENDIDIKAN DAERAH|JPN|KPM)\b[^-–—:|()]*\)?\s*[-–—:|]\s*/i, "");
   for (let i = 0; i < 3; i++) n = n.replace(/\s*\([^()]*\)\s*$/, "").replace(/\s*[-–—]\s*(GURU|CIKGU|TEACHER|PENGETUA|GURU BESAR|GPK|PPD DALAT)\s*$/i, "");
-  return n.replace(/\s+/g, " ").trim().toLocaleUpperCase("ms-MY");
+  // Aksara penanda HTML tidak pernah sah dalam nama: dibuang (pertahanan berlapis terhadap XSS)
+  return n.replace(/[<>"`]/g, "").replace(/\s+/g, " ").trim().toLocaleUpperCase("ms-MY");
 }

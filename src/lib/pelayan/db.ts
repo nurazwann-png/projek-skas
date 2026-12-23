@@ -22,6 +22,13 @@ CREATE TABLE IF NOT EXISTS stor_item (
   PRIMARY KEY (koleksi, id)
 );
 CREATE INDEX IF NOT EXISTS stor_item_dikemas ON stor_item (dikemas);
+-- Had kadar dikongsi semua instance (AI, Routes API, log masuk): kiraan ikut tetingkap masa
+CREATE TABLE IF NOT EXISTS had_kadar (
+  kunci     text NOT NULL,
+  tetingkap bigint NOT NULL,
+  n         integer NOT NULL DEFAULT 0,
+  PRIMARY KEY (kunci, tetingkap)
+);
 `;
 
 const g = globalThis as unknown as { __ppdDb?: Promise<Pangkalan> };

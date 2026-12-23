@@ -3,7 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 import { aiSedia, klienAIDenganSandaran, MODEL_AI } from "@/lib/pelayan/ai";
 import { aksesPbppp } from "@/lib/pelayan/pbppp";
 import { penggunaSemasa } from "@/lib/pelayan/sesi";
+import { semakHad } from "@/lib/pelayan/had-kadar";
 import { tambahAudit } from "@/lib/pelayan/stor";
+import { tapisSensitif } from "@/lib/pelayan/tapis-sensitif";
+import { bersihNama } from "@/lib/pelayan/nama";
 
 // Bantuan AI MyKeberhasilan PBPPP melalui Claude portal (Vertex), menggantikan kunci API peribadi dalam pelayar.
 // Pelayar menghantar arahan yang dibina daripada teks sasaran/aktiviti (tanpa nama, No. K/P, nama PP atau tempat bertugas)
@@ -19,20 +22,12 @@ Hanya bantu tugasan dokumen PBPPP; tolak permintaan lain.`;
 const JENIS: Record<string, number> = { kemasBahasa: 4000, semakSasaran: 4000, rangkaSasaran: 8000, cadangBidang: 6000 };
 const MAKS_ARAHAN = 32_000; // aksara (Rangka Sasaran: hingga 40 aktiviti + semua sasaran)
 const MAKS_SKEMA = 8_000; // aksara JSON
-const HAD_SEJAM = 40; // permintaan setiap pengguna setiap jam (satu instance)
-
-const guna = new Map<string, number[]>();
-function dalamHad(uid: string): boolean {
-  const kini = Date.now();
-  const l = (guna.get(uid) || []).filter((t) => kini - t < 3_600_000);
-  if (l.length >= HAD_SEJAM) { guna.set(uid, l); return false; }
-  l.push(kini); guna.set(uid, l);
-  return true;
-}
 
 export async function POST(req: NextRequest) {
   const u = await penggunaSemasa(req);
   if (!u) return jawab({ ralat: "Sesi portal tamat. Log masuk semula." }, 401);
+  const asal = req.headers.get("origin");
+  if (asal && new URL(asal).host !== req.headers.get("host")) return jawab({ ralat: "Permintaan tidak dibenarkan." }, 403);
   if (!(await aksesPbppp(u))) return jawab({ ralat: "MyKeberhasilan PBPPP hanya untuk pegawai PPD Dalat." }, 403);
   if (!aiSedia()) return jawab({ ralat: "Bantuan AI belum dihidupkan pada pelayan portal." }, 503);
 
@@ -44,14 +39,19 @@ export async function POST(req: NextRequest) {
   if (!jenis) return jawab({ ralat: "Jenis bantuan AI tidak dikenali." }, 400);
   if (!arahan || arahan.length > MAKS_ARAHAN) return jawab({ ralat: "Teks terlalu panjang untuk bantuan AI. Ringkaskan dan cuba lagi." }, 400);
   if (!skema || typeof skema !== "object" || skema.type !== "object" || JSON.stringify(skema).length > MAKS_SKEMA) return jawab({ ralat: "Format jawapan tidak sah." }, 400);
-  if (!dalamHad(u.id)) return jawab({ ralat: `Had ${HAD_SEJAM} permintaan AI sejam dicapai. Cuba sebentar lagi.` }, 429);
+  // Had kadar dikongsi semua instance (jadual had_kadar)
+  { const had = await semakHad("pbppp", u.id); if (had) return jawab({ ralat: had }, 429); }
 
   const { $schema: _abaikan, ...schema } = skema as Record<string, unknown>;
   void _abaikan;
   // Vertex (projek ini): structured outputs dan tool_choice paksa tidak dibenarkan, jadi jawapan diminta melalui alat biasa
   // (seperti padanan PPS) dengan satu cubaan semula jika alat tidak dipanggil. Pelayar mengesahkan semula dengan skema Zod.
   const alat: Anthropic.Tool = { name: "hantar_jawapan", description: "Hantar jawapan akhir dalam format yang ditetapkan.", input_schema: schema as Anthropic.Tool.InputSchema };
-  const mesej: Anthropic.MessageParam[] = [{ role: "user", content: `${arahan}\n\nJawab dengan memanggil alat hantar_jawapan sekali sahaja.` }];
+  // Dasar PII PBPPP dikuatkuasakan juga di pelayan: No. K/P, emel, telefon, kunci dan nama pengguna sendiri dibuang
+  const namaSendiri = bersihNama(u.nama || "");
+  let selamat = tapisSensitif(arahan).teks;
+  if (namaSendiri.length >= 5) selamat = selamat.replace(new RegExp(namaSendiri.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "[nama dilindungi]");
+  const mesej: Anthropic.MessageParam[] = [{ role: "user", content: `${selamat}\n\nJawab dengan memanggil alat hantar_jawapan sekali sahaja.` }];
   try {
     let hasil: unknown;
     for (let cubaan = 0; cubaan < 2 && hasil === undefined; cubaan++) {

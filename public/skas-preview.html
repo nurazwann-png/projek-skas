@@ -20,7 +20,7 @@
 <script src="assets/skas-pps.js"></script>
 <script src="assets/ppd-pembantu.js" defer></script>
 <script src="assets/ppd-peranan.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-CQBWl4fJHWbryGE+Pc7UAxWMUMNMWzWxF4SQo9CgkJIN1kx6djDQZjh3Y8SZ1d+6I+1zze6Z7kHXO7q3UyZAWw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="assets/ppd-carta.js" defer></script>
 <script src="assets/ppd-roles.js" data-app="skas" defer></script>
 <link rel="stylesheet" href="assets/ppd-theme.css">
@@ -2038,6 +2038,7 @@ function muatPdfLib() {
   return _pdfLib || (_pdfLib = new Promise((ok, gagal) => {
     const sc = document.createElement('script');
     sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js';
+    sc.integrity = 'sha512-z8IYLHO8bTgFqj+yrPyIJnzBDf7DDhWwiEsk4sY+Oe6J2M+WQequeGS7qioI5vT6rXgVRb4K1UVQC5ER7MKzKQ=='; sc.crossOrigin = 'anonymous';
     sc.onload = () => ok(window.PDFLib);
     sc.onerror = () => { _pdfLib = null; gagal(new Error('Pustaka PDF tidak dapat dimuatkan. Semak sambungan internet.')); };
     document.head.appendChild(sc);
@@ -2447,7 +2448,7 @@ function viewPPDMaklumBalasAI() {
       : '<div class="empty">Belum ada maklum balas daripada pengguna.</div>'}</div></div>`;
 }
 function muatTurunCsvMaklumBalas() {
-  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const q = v => { let s = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
   const baris = [['Tarikh', 'Pengguna', 'Sekolah', 'Jenis', 'Fail', 'Keputusan AI', 'Kategori AI', 'Keyakinan', 'Program', 'Peringkat', 'Tahap', 'Tarikh sijil', 'Bahagian salah', 'Komen']]
     .concat(mbSemua().map(x => [new Date(x.t).toISOString(), x.oleh, x.sekolah, x.jenis, (x.fail || []).join('; '), x.keputusan, x.kategori, x.keyakinan,
       x.maklumat?.program, x.maklumat?.peringkat, x.maklumat?.tahap, x.maklumat?.tarikh, (x.salah || []).join('; '), x.komen]));
@@ -5193,7 +5194,7 @@ function bind() {
       const sP=sR.length?Math.round(sL/sR.length*100):0;
       rows.push([sch.name,sch.kod,sch.jenis,tL,tR.length,tP+'%',sL,sR.length,sP+'%']);
     });
-    const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
+    const csv=rows.map(r=>r.map(c=>{let s=String(c);if(typeof c==='string'&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}).join(',')).join('\n');
     const blob=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
     const url=URL.createObjectURL(blob);
     const a=document.createElement('a'); a.href=url; a.download='skpm-ppd-gombak-'+yr+'.csv'; a.click();

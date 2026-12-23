@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { NextRequest } from "next/server";
 import { penggunaSemasa } from "@/lib/pelayan/sesi";
+import { tolakJikaPerlu } from "@/lib/pelayan/had-kadar";
 import { aiSedia, klienAI, MODEL_AI } from "@/lib/pelayan/ai";
 import { cariTempat, type Tempat } from "@/lib/pelayan/tempat";
 import { aduanFasiliti, kelasBolehDiingatkan, muatData, prestasiSpm, rekodSkas, statusPengisian, type Data, type Skop } from "@/lib/pelayan/ringkasan";
@@ -140,6 +141,7 @@ const SAIZ_MAKS = 8_000_000;
 // Sambungan perbualan selepas alat PPK dijalankan di pelayar: sahkan bentuk setiap mesej dan blok
 function sahSambung(v: unknown): Anthropic.MessageParam[] | null {
   if (!Array.isArray(v) || !v.length || v.length > 60) return null;
+  let gambar = 0;
   const ok = v.every((m) => {
     if (!m || typeof m !== "object") return false;
     const x = m as { role?: unknown; content?: unknown };
@@ -148,7 +150,8 @@ function sahSambung(v: unknown): Anthropic.MessageParam[] | null {
     return Array.isArray(x.content) && x.content.every((c) => {
       const t = (c as { type?: string })?.type || "";
       if (!BLOK_SAH.has(t)) return false;
-      if (t === "image") return (c as { source?: { type?: string } }).source?.type === "base64";
+      if (t === "image") return ++gambar <= 3 && (c as { source?: { type?: string } }).source?.type === "base64";
+      if (t === "text") return typeof (c as { text?: unknown }).text === "string" && (c as { text: string }).text.length <= 20_000;
       if (t === "tool_result") return typeof (c as { content?: unknown }).content === "string" && ((c as { content: string }).content.length <= 60_000);
       return true;
     });
@@ -157,7 +160,12 @@ function sahSambung(v: unknown): Anthropic.MessageParam[] | null {
   const m = v as Anthropic.MessageParam[];
   if (m[0].role !== "user" || m[m.length - 1].role !== "user") return null;
   // Teks pengguna ditapis semula (tiada kesan jika sudah ditapis pada giliran pertama)
-  return m.map((x) => (x.role === "user" && typeof x.content === "string" ? { ...x, content: tapisSensitif(x.content).teks } : x));
+  // Teks pengguna (rentetan atau blok teks) ditapis semula: laluan sambung tidak memintas tapisSensitif
+  return m.map((x) => {
+    if (x.role !== "user") return x;
+    if (typeof x.content === "string") return { ...x, content: tapisSensitif(x.content).teks };
+    return { ...x, content: x.content.map((c) => (c.type === "text" ? { ...c, text: tapisSensitif(c.text).teks } : c)) };
+  });
 }
 
 export async function POST(req: NextRequest) {
@@ -165,6 +173,7 @@ export async function POST(req: NextRequest) {
   if (!aktor) return Response.json({ ralat: "Sila log masuk." }, { status: 401 });
   const asal = req.headers.get("origin");
   if (asal && new URL(asal).host !== req.headers.get("host")) return Response.json({ ralat: "Permintaan tidak dibenarkan." }, { status: 403 });
+  { const tolak = await tolakJikaPerlu(aktor, "pembantu"); if (tolak) return tolak; }
   if (!aiSedia()) {
     return Response.json({ ralat: "Perkhidmatan AI belum dikonfigurasi di pelayan. Hubungi Unit ICT PPD Dalat." }, { status: 503 });
   }

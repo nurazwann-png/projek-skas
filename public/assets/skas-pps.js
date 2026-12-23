@@ -280,7 +280,9 @@
   }
 
   /* ── Eksport ── */
-  const csv = (baris) => '﻿' + baris.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  // Teks bermula = + - @ diawali ' supaya Excel tidak menjalankannya sebagai formula
+  const selCsv = (v) => { let s = String(v ?? ''); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+  const csv = (baris) => '﻿' + baris.map((r) => r.map(selCsv).join(',')).join('\r\n');
   function muatTurun(nama, isi) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([isi], { type: 'text/csv;charset=utf-8' })); a.download = nama; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);

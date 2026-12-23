@@ -186,18 +186,35 @@ export function gabungTertib(lama: string[], klien: string[]): string[] {
 }
 
 /* ── Semakan tulis koleksi SPM ── */
+const HAD_MURID_KELAS = 150;
 export async function semakTulisSpm(
   q: Pertanyaan, s: Skop, koleksi: string, set: [string, unknown][], del: string[],
 ): Promise<string | null> {
   if (s.spmTulisDaerah) return null;
   const TOLAK_KELAS = "Anda hanya boleh mengubah kelas anda sendiri, atau kelas di sekolah anda sebagai Pentadbir SPM.";
   if (koleksi === "skas_kelas") {
-    const ids = [...set.map(([id]) => id), ...del];
-    const r = ids.length ? await q.query<{ id: string; nilai: KelasS }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'skas_kelas' AND id = ANY($1::text[])`, [ids]) : { rows: [] };
+    const r = await q.query<{ id: string; nilai: KelasS }>(`SELECT id, nilai FROM stor_item WHERE koleksi = 'skas_kelas'`);
     const lama = new Map(r.rows.map((x) => [x.id, x.nilai]));
+    // Murid yang sudah berada dalam kelas yang TIDAK boleh ditulis oleh pengguna ini (sekolah lain / guru lain):
+    // tidak boleh "disalin" ke kelas sendiri, kerana markah dibaca dan ditulis mengikut ID murid.
+    const muridLain = new Map<string, string>();
+    for (const [kid, k] of lama) {
+      if (tulisKelas(k, s)) continue;
+      for (const p of k.pelajar || []) muridLain.set(String(p?.id), kid);
+    }
     for (const [id, v] of set) {
       const l = lama.get(id);
-      if ((l && !tulisKelas(l, s)) || !tulisKelas((v || {}) as KelasS, s)) return TOLAK_KELAS;
+      const baru = (v || {}) as KelasS;
+      if ((l && !tulisKelas(l, s)) || !tulisKelas(baru, s)) return TOLAK_KELAS;
+      const pelajar = Array.isArray(baru.pelajar) ? baru.pelajar : [];
+      if (pelajar.length > Math.max(HAD_MURID_KELAS, l?.pelajar?.length || 0)) return `Satu kelas dihadkan kepada ${HAD_MURID_KELAS} murid.`;
+      const lamaMurid = new Set((l?.pelajar || []).map((p) => String(p?.id)));
+      for (const p of pelajar) {
+        const pid = String(p?.id ?? "");
+        if (!lamaMurid.has(pid) && !/^[\w.:-]{1,80}$/.test(pid)) return "ID murid tidak sah.";
+        if (!lamaMurid.has(pid) && muridLain.has(pid) && muridLain.get(pid) !== id)
+          return "Murid ini berada dalam kelas guru atau sekolah lain. Minta Pentadbir SPM sekolah memindahkan murid tersebut.";
+      }
     }
     for (const id of del) { const l = lama.get(id); if (l && !tulisKelas(l, s)) return TOLAK_KELAS; }
     return null;

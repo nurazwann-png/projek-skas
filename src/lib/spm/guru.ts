@@ -50,7 +50,9 @@ export function simpanStor(data: PPDDataApi, ubah: (kelas: Kelas[], marks: Marks
 }
 
 let pembilangId = 0;
-export const idBaharu = (awalan: "k" | "p") => `${awalan}${Date.now()}${pembilangId++ ? `_${pembilangId}` : ""}`;
+// Akhiran rawak: ID murid tidak boleh diteka (markah dibaca dan ditulis mengikut ID murid)
+const rawak = () => { try { return crypto.getRandomValues(new Uint32Array(1))[0].toString(36); } catch { return Math.random().toString(36).slice(2, 8); } };
+export const idBaharu = (awalan: "k" | "p") => `${awalan}${Date.now()}${pembilangId++ ? `_${pembilangId}` : ""}_${rawak()}`;
 
 /* ── Status pengisian ── */
 export type StatusUjian = "tiada" | "belum" | "separa" | "lengkap";

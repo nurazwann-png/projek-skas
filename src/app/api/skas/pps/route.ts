@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { semakHad } from "@/lib/pelayan/had-kadar";
 import { NextResponse, type NextRequest } from "next/server";
 import { adminPps, aksesPps } from "@/lib/pelayan/pps-akses";
 import { penggunaSemasa } from "@/lib/pelayan/sesi";
@@ -163,7 +164,8 @@ export async function POST(req: NextRequest) {
 
   const { agihan, pgb, pencerap, takDikenali } = agihMengikutPeraturan(guru);
   let ai: "ok" | "tiada" | "gagal" | "tidak-perlu" = takDikenali.size ? "tiada" : "tidak-perlu";
-  if (takDikenali.size && aiSedia()) {
+  // AI hanya untuk jawatan yang tidak dikenali; dikira dalam had kadar (jika had dicapai, kekal tanpa AI)
+  if (takDikenali.size && aiSedia() && !(await semakHad("skas-pps", a.u.id))) {
     try {
       const hasil = await padanAi([...takDikenali.keys()].slice(0, 150));
       for (const h of hasil) for (const id of takDikenali.get(h.tugas) || []) for (const k of h.aspek) {

@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { randomUUID } from "node:crypto";
 import { penggunaSemasa } from "@/lib/pelayan/sesi";
+import { tolakJikaPerlu } from "@/lib/pelayan/had-kadar";
 import { semuaMaklumBalas, simpanMaklumBalas } from "@/lib/pelayan/stor";
 import { tapisSensitif } from "@/lib/pelayan/tapis-sensitif";
 
@@ -14,6 +15,7 @@ export async function POST(req: NextRequest) {
   if (!aktor) return Response.json({ ralat: "Sila log masuk." }, { status: 401 });
   const asal = req.headers.get("origin");
   if (asal && new URL(asal).host !== req.headers.get("host")) return Response.json({ ralat: "Permintaan tidak dibenarkan." }, { status: 403 });
+  { const tolak = await tolakJikaPerlu(aktor, "maklum-balas"); if (tolak) return tolak; }
   const b = await req.json().catch(() => ({}));
   const nilai = b?.nilai === 1 ? 1 : b?.nilai === -1 ? -1 : 0;
   if (!nilai) return Response.json({ ralat: "Maklum balas tidak sah." }, { status: 400 });

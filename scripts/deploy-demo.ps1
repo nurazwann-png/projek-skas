@@ -27,7 +27,10 @@ foreach ($e in @($c.env)) {
 $ev['MOD_DEMO'] = '1'
 $ev['DATABASE_NAME'] = $DB
 # Sesi demo berasingan daripada sesi sebenar
-$ev['SESSION_SECRET'] = -join ((1..48) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+# Dijana dengan penjana rawak kriptografi (Get-Random tidak sesuai untuk rahsia)
+$bait = New-Object byte[] 48
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bait)
+$ev['SESSION_SECRET'] = -join ($bait | ForEach-Object { $_.ToString('x2') })
 
 $fail = Join-Path $env:TEMP 'ppd-demo-env.yaml'
 $rahsia = @($rahsia | Where-Object { -not $ev.Contains(($_ -split '=')[0]) })

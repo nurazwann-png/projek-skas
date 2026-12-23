@@ -138,6 +138,8 @@ export function semakTiket(aktor: AktorTiket, lamaPeta: Map<string, TiketStor>, 
   for (const [id, v] of set) {
     const baru = (v || {}) as TiketStor;
     if (baru.id !== id) return "ID aduan tidak sepadan.";
+    // ID dipaparkan tanpa pelarian dalam halaman lama (e-fasiliti.html?lama=1): format tetap sahaja
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(id))) return "ID aduan tidak sah.";
     const lama = lamaPeta.get(id);
     if (!lama) {
       const sebab = semakBaharu(aktor, baru);
