@@ -650,6 +650,7 @@ a.notice { text-decoration: none; color: inherit; }
 @keyframes ppd-naik { from { opacity: 0; transform: translateY(8px) scale(.98) } to { opacity: 1; transform: none } }
 .modal-ov:not([hidden]) { animation: ppd-pudar .15s ease-out; }
 /* Urus Pengguna: mod skrin penuh (butang Besarkan; pilihan diingati dalam pelayar ini) */
+.ub-bil { display: inline-grid; place-items: center; min-width: 18px; height: 18px; padding: 0 5px; margin-left: 2px; border-radius: 9px; background: #b42318; color: #fff; font-size: 11px; font-weight: 800; line-height: 1; }
 .upg-alat { display: flex; align-items: center; gap: 2px; margin: -6px -6px 0 0; flex-shrink: 0; }
 .upg-alat button { background: none; border: 0; cursor: pointer; color: var(--t3); padding: 10px; border-radius: 8px; display: grid; place-items: center; }
 .upg-alat button:hover { background: var(--surface-2); color: var(--t1); }
@@ -1305,7 +1306,9 @@ function renderLevelPills() {
   const el = document.getElementById('user-banner');
   el.innerHTML = `<span class="ub-lbl">${lvs.length > 1 ? 'Guna peranan:' : 'Peranan:'}</span>
     <div class="lv-pills" role="radiogroup" aria-label="Pilih peranan aktif">${pills}</div>
-    ${bolehUrusPengguna(lv) ? `<button type="button" class="ub-admin" onclick="openUrusPengguna()">${ICON_USERS}${lv === 'superadmin' ? 'Urus Pengguna' : 'Urus Peranan'}</button>` : ''}`;
+    ${bolehUrusPengguna(lv) ? `<button type="button" class="ub-admin" onclick="openUrusPengguna()">${ICON_USERS}${lv === 'superadmin' ? 'Urus Pengguna' : 'Urus Peranan'}</button>`
+      : lv === 'sekolah' && !u.belumSah ? (() => { const n = PPDPindah.belumSah(u.kodSekolah).length;
+        return `<button type="button" class="ub-admin" onclick="PPDPindah.sekolah()" title="Sahkan pendaftaran guru dan laporkan guru berpindah">${ICON_USERS}Urus Pengguna${n ? ` <span class="ub-bil" aria-label="${n} pendaftaran baharu">${n}</span>` : ''}</button>`; })() : ''}`;
   el.querySelectorAll('.lv-pill').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.lv === activeLevel()) return;
     A.setLevel(b.dataset.lv);
@@ -1533,13 +1536,29 @@ function senaraiPersediaan(u, lv) {
     const n = PPDPindah.belumSah(u.kodSekolah).length;
     if (n) item.push({ app: 'Portal', ok: false, t: `${n} pendaftaran baharu menunggu pengesahan`, d: `Pengguna yang mendaftar di ${A.esc(u.org || '')} perlu disahkan sebelum dapat melihat data sekolah.`, aksi: 'Semak', fn: 'PPDPindah.sekolah()' });
   } else if (lv === 'admin' || sa) {
-    const n = PPDPindah.belumSah().length;
-    if (n) item.push({ app: 'Portal', ok: false, t: `${n} pendaftaran baharu menunggu pengesahan`, d: 'Biasanya disahkan oleh Pentadbir sekolah masing-masing. Admin dan Superadmin juga boleh mengesahkan dalam Urus Pengguna.', aksi: 'Semak', fn: 'openUrusPengguna()' });
+    const ls = PPDPindah.belumSah(), n = ls.length;
+    // Pendaftaran yang hanya boleh disahkan oleh Admin / Superadmin: di pejabat PPD, atau di sekolah tanpa Pentadbir
+    const pejabat = x => (A.orgByKod(x.kodSekolah) || {}).jenis === 'Pejabat';
+    const diPejabat = sa ? ls.filter(pejabat).length : 0; // hanya Superadmin boleh mengesahkan pendaftaran pejabat
+    const yatim = ls.filter(x => !pejabat(x) && !PPDPindah.adaPentadbir(x.kodSekolah));
+    const sekYatim = [...new Set(yatim.map(x => x.org || (A.orgByKod(x.kodSekolah) || {}).nama || x.kodSekolah))];
+    const sebab = [
+      yatim.length ? `${yatim.length} dari ${A.esc(sekYatim.slice(0, 3).join(', '))}${sekYatim.length > 3 ? ` dan ${sekYatim.length - 3} sekolah lagi` : ''} yang belum ada Pentadbir Sekolah` : '',
+      diPejabat ? `${diPejabat} di pejabat PPD` : '',
+    ].filter(Boolean);
+    const perluAnda = yatim.length + diPejabat;
+    if (n) item.push({ app: 'Portal', ok: false, t: `${n} pendaftaran baharu menunggu pengesahan`, d: perluAnda
+      ? `<b>${perluAnda === n ? (n === 1 ? 'Pendaftaran ini' : 'Semuanya') : `${perluAnda} daripadanya`} perlu disahkan oleh anda:</b> ${sebab.join('; ')}.${perluAnda < n - (sa ? 0 : ls.filter(pejabat).length) ? ' Selebihnya boleh disahkan oleh Pentadbir sekolah masing-masing.' : ''}`
+      : 'Biasanya disahkan oleh Pentadbir sekolah masing-masing. Admin dan Superadmin juga boleh mengesahkan dalam Urus Pengguna.', aksi: 'Semak', fn: 'openUrusPengguna()' });
   }
   if ((sa || A.adaSkopAkaun(u, lv)) && pindahMenunggu) {
     item.push({ app: 'Portal', ok: false, t: `${pindahMenunggu} permohonan tukar sekolah menunggu`, d: 'Pengguna memohon pertukaran sekolah atau pejabat. Semak dan luluskan dalam Urus Pengguna.', aksi: 'Semak', fn: 'openUrusPengguna()' });
   }
   if (sa) {
+    const tp = PPDPindah.tanpaPentadbir();
+    item.push(tp.length
+      ? { app: 'Portal', ok: false, t: `${tp.length} sekolah belum ada Pentadbir Sekolah`, d: `${A.esc(tp.slice(0, 4).map(o => o.nama).join(', '))}${tp.length > 4 ? ` dan ${tp.length - 4} lagi` : ''}. Tanpa Pentadbir, pendaftaran guru dan laporan guru berpindah di sekolah ini perlu diurus oleh Admin atau Superadmin.`, aksi: 'Urus Pengguna', fn: 'openUrusPengguna()' }
+      : { app: 'Portal', ok: true, t: 'Setiap sekolah ada Pentadbir Sekolah', d: 'Pendaftaran guru boleh disahkan di peringkat sekolah.' });
     const tiada = ['skas', 'spm', 'efasiliti', 'ppk', 'pbppp'].filter(app => !A.users().some(x => (x.roles || []).includes('admin_' + app)));
     item.push(tiada.length
       ? { app: 'Portal', ok: false, t: 'Admin aplikasi belum dilantik', d: `Belum ada Admin untuk: ${tiada.map(a => A.APPS[a].label).join(', ')}. Superadmin terpaksa mengurus semuanya sendiri.`, aksi: 'Urus Pengguna', fn: 'openUrusPengguna()' }
@@ -1603,7 +1622,10 @@ function renderTugasan(u, lv) {
   const list = PPDData.tugasan(u).filter(t => bolehApp(t.app, u));
   // Profil belum lengkap (jawatan/gred): diperlukan oleh SK@S dan PBPPP
   if (!PPDProfil.lengkap(PPDData.skas.profil(u.id))) list.unshift({ app: 'profil', tahap: 'kuning', tajuk: 'Lengkapkan Profil Saya', butiran: 'Isi jawatan dan gred anda. Maklumat ini digunakan oleh SK@S dan MyKeberhasilan PBPPP.', url: '#profil' });
-  if (u.belumSah) list.unshift({ app: 'profil', tahap: 'biru', tajuk: 'Akaun anda menunggu pengesahan', butiran: `Pentadbir sekolah ${u.org || ''} akan mengesahkan pendaftaran anda. Sementara itu anda boleh merekod pencapaian sendiri dalam SK@S; kelas SPM dan aduan e-Fasiliti boleh digunakan selepas disahkan.`, url: '#utama' });
+  if (u.belumSah && PPDPindah.adaPentadbirSaya() === undefined) PPDPindah.status(true).then(() => { if (PPDPindah.adaPentadbirSaya() !== undefined) renderTugasan(u, lv); });
+  const pengesah = A.orgByKod(u.kodSekolah) && A.orgByKod(u.kodSekolah).jenis === 'Pejabat' ? 'Superadmin PPD'
+    : PPDPindah.adaPentadbirSaya() === false ? `Admin atau Superadmin PPD (${u.org || 'sekolah anda'} belum ada Pentadbir Sekolah dalam portal)` : `Pentadbir sekolah ${u.org || ''}`;
+  if (u.belumSah) list.unshift({ app: 'profil', tahap: 'biru', tajuk: 'Akaun anda menunggu pengesahan', butiran: `${pengesah} akan mengesahkan pendaftaran anda. Sementara itu anda boleh merekod pencapaian sendiri dalam SK@S; kelas SPM dan aduan e-Fasiliti boleh digunakan selepas disahkan.`, url: '#utama' });
   document.getElementById('tugasan-meta').textContent = list.length ? `${list.length} perkara perlu perhatian` : '';
   document.getElementById('tugasan-list').innerHTML = list.length ? list.map(t => {
     const [lbl, c, ic] = APP_GAYA[t.app];
@@ -1760,7 +1782,7 @@ function toggleProfileMenu() {
     }).join('')}</div>` : `<div class="pmenu-roles"><span class="lbl">Peranan diberi</span>${chips}</div>`}
     <button class="mi" role="menuitem" onclick="closeProfileMenu();bukaProfilSaya()"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Profil Saya${PPDProfil.lengkap(PPDData.skas.profil(u.id)) ? '' : '<span class="mi-perlu">Lengkapkan</span>'}</button>
     <button class="mi" role="menuitem" onclick="closeProfileMenu();PPDPindah.mohon()"><svg viewBox="0 0 24 24"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Tukar sekolah / pejabat${pindahSaya ? `<span class="mi-perlu">${pindahSaya === 'menunggu' ? 'Disemak' : 'Keputusan'}</span>` : ''}</button>
-    ${(u.roles || []).some(r => r.startsWith('sekolah_')) && !u.belumSah ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();PPDPindah.sekolah()">${ICON_USERS}Pengguna sekolah${PPDPindah.belumSah(u.kodSekolah).length ? `<span class="mi-perlu">${PPDPindah.belumSah(u.kodSekolah).length} baharu</span>` : ''}</button>` : ''}
+    <!-- Pengguna sekolah: melalui butang Urus Pengguna pada baris peranan (Pentadbir Sekolah) -->
     ${bolehUrusPengguna(lv) ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();openUrusPengguna()">${ICON_USERS}${lv === 'superadmin' ? 'Urus Pengguna &amp; Peranan' : 'Urus Peranan Pentadbir Sekolah'}</button>` : ''}
     ${lv === 'superadmin' ? `<button class="mi" role="menuitem" onclick="closeProfileMenu();bukaPenambahbaikan()"><svg viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>Penambahbaikan Pembantu AI</button>` : ''}
     <button class="mi" role="menuitem" onclick="closeProfileMenu();mulaLawatanPortal(true)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>Tunjukkan panduan</button>
@@ -1891,7 +1913,7 @@ function pasangPenuhUpg(on) {
   b.setAttribute('aria-pressed', on);
   const lbl = on ? 'Kecilkan ke tetingkap' : 'Besarkan ke skrin penuh';
   b.setAttribute('aria-label', lbl); b.title = lbl;
-  b.querySelector('.ik-besar').hidden = on; b.querySelector('.ik-kecil').hidden = !on;
+  b.querySelector('.ik-besar').toggleAttribute('hidden', on); b.querySelector('.ik-kecil').toggleAttribute('hidden', !on); // SVG: .hidden tidak memberi kesan
 }
 function togolPenuhUpg() {
   const on = !document.getElementById('modal-pengguna').classList.contains('penuh');

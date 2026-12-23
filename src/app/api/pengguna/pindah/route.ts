@@ -32,7 +32,12 @@ export async function GET(req: NextRequest) {
   }
   if (!superadmin(u)) {
     // Pentadbir sekolah: permohonan/laporan yang menunggu bagi pengguna di sekolahnya
-    if (!u.roles.some((r) => r.startsWith("sekolah_")) || u.belumSah) return jawab({ saya: milikSaya || null });
+    if (u.belumSah) {
+      // Hanya ya/tidak: siapa Pentadbir sekolah tidak didedahkan kepada pengguna yang belum disahkan
+      const adaPentadbir = !!u.kodSekolah && (await senaraiPengguna()).some((x) => x.id !== u.id && x.kodSekolah === u.kodSekolah && !x.keluar && !x.belumSah && x.roles.some((r) => r.startsWith("sekolah_")));
+      return jawab({ saya: milikSaya || null, adaPentadbir });
+    }
+    if (!u.roles.some((r) => r.startsWith("sekolah_"))) return jawab({ saya: milikSaya || null });
     const sekolah = Object.values(await semuaPermohonanPindah()).filter((m) => m.status === "menunggu" && m.dari === u.kodSekolah && m.uid !== u.id)
       .map((m) => ({ uid: m.uid, nama: m.nama, ke: m.ke, t: m.t, dilapor: m.dilapor || null }));
     return jawab({ saya: milikSaya || null, sekolah });

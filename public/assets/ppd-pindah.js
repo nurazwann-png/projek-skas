@@ -17,6 +17,15 @@
   const gaya = document.createElement('style');
   gaya.textContent = `
 .pdh-box{max-width:520px;max-height:88vh;overflow-y:auto}
+.pdh-box.lebar{max-width:min(960px,calc(100vw - 32px));width:100%}
+.pdh-alat{display:flex;align-items:center;gap:2px;margin:-6px -6px 0 0;flex-shrink:0}
+.pdh-alat .pdh-x{margin:0;border-radius:8px}
+.pdh-penuh{background:none;border:0;cursor:pointer;color:var(--t3);padding:10px;border-radius:8px;display:grid;place-items:center}
+.pdh-penuh:hover,.pdh-alat .pdh-x:hover{background:var(--surface-2,#f1f4f8);color:var(--t1)}
+.pdh-penuh svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pdh-penuh svg[hidden]{display:none}
+.modal-ov.pdh-ov-penuh{padding:0!important;align-items:stretch!important}
+.modal-ov.pdh-ov-penuh>.pdh-box{max-width:none;width:100%;max-height:none;height:100vh;height:100dvh;border-radius:0;border-left:0;border-right:0;border-bottom:0;padding:24px max(24px,calc((100vw - 1400px) / 2));animation:none}
 .pdh-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
 .pdh-h b{font-size:16px;font-weight:800;color:var(--t1)}
 .pdh-h small{display:block;font-size:12px;color:var(--t3);margin-top:2px}
@@ -45,6 +54,12 @@
 .pdh-panel h4{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--t1)}
 .pdh-kad{border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .pdh-kad .m{font-size:12px;color:var(--t3)}
+#pdh-ahli{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr));gap:8px;margin-top:8px}
+#pdh-ahli b{overflow-wrap:anywhere;line-height:1.35}
+#pdh-ahli .pdh-kad{flex-wrap:wrap}
+#pdh-ahli .pdh-kad>div{flex:1 1 180px}
+#pdh-ahli .pdh-kad{margin-top:0}
+#pdh-ahli .pdh-btn{white-space:nowrap;flex:none}
 .pdh-kad .tb{display:flex;flex-wrap:wrap;gap:6px}
 .pdh-kad .tb .pdh-btn{min-height:32px;padding:0 11px;font-size:12.5px}
 .upg-pindah{border:1px solid var(--border);background:var(--surface);color:var(--t2);border-radius:7px;padding:0 10px;min-height:30px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}`;
@@ -69,12 +84,26 @@
   }
 
   /* Modal ringkas (guna gaya .modal-ov / .modal-box papan pemuka) */
-  function modal(tajuk, sub) {
+  function modal(tajuk, sub, lebar) {
     const ov = document.createElement('div');
     ov.className = 'modal-ov'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     ov.style.cssText = 'align-items:flex-start;padding-top:40px;z-index:10001';
-    ov.innerHTML = `<div class="modal-box pdh-box"><div class="pdh-h"><div><b id="pdh-t">${esc(tajuk)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>
-      <button type="button" class="pdh-x" aria-label="Tutup">&times;</button></div><div class="pdh-isi"></div></div>`;
+    ov.innerHTML = `<div class="modal-box pdh-box${lebar ? ' lebar' : ''}"><div class="pdh-h"><div><b id="pdh-t">${esc(tajuk)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>
+      <div class="pdh-alat">${lebar ? `<button type="button" class="pdh-penuh" aria-pressed="false"><svg viewBox="0 0 24 24" class="ik-besar"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg><svg viewBox="0 0 24 24" class="ik-kecil" hidden><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg></button>` : ''}<button type="button" class="pdh-x" aria-label="Tutup">&times;</button></div></div><div class="pdh-isi"></div></div>`;
+    // Skrin penuh (tetingkap lebar sahaja): pilihan diingati dalam pelayar ini, seperti Urus Pengguna
+    const bp = ov.querySelector('.pdh-penuh');
+    const pasangPenuh = on => {
+      ov.classList.toggle('pdh-ov-penuh', on);
+      const lbl = on ? 'Kecilkan ke tetingkap' : 'Besarkan ke skrin penuh';
+      bp.setAttribute('aria-pressed', on); bp.setAttribute('aria-label', lbl); bp.title = lbl;
+      bp.querySelector('.ik-besar').toggleAttribute('hidden', on); bp.querySelector('.ik-kecil').toggleAttribute('hidden', !on); // SVG: .hidden tidak memberi kesan
+    };
+    if (bp) {
+      let on = false;
+      try { on = localStorage.getItem('ppd_pdh_penuh') === '1'; } catch {}
+      pasangPenuh(on);
+      bp.addEventListener('click', () => { const b = !ov.classList.contains('pdh-ov-penuh'); pasangPenuh(b); try { localStorage.setItem('ppd_pdh_penuh', b ? '1' : ''); } catch {} });
+    }
     ov.setAttribute('aria-labelledby', 'pdh-t');
     const asal = document.activeElement;
     const tutup = () => { ov.remove(); document.removeEventListener('keydown', esc_); if (asal && asal.focus) asal.focus(); };
@@ -298,6 +327,12 @@
 
   /* ── Pengesahan pendaftaran sendiri (Pentadbir sekolah, Admin, Superadmin) ── */
   const belumSah = kod => A.users().filter(u => u.belumSah && !u.keluar && (!kod || u.kodSekolah === kod)).sort((a, b) => a.belumSah - b.belumSah);
+  // Sekolah yang ada sekurang-kurangnya seorang Pentadbir Sekolah yang sah (berdasarkan senarai pengguna yang dilihat)
+  const adaPentadbir = kod => !!kod && A.users().some(u => u.kodSekolah === kod && !u.keluar && !u.belumSah && (u.roles || []).some(r => r.startsWith('sekolah_')));
+  // Sekolah (bukan pejabat) tanpa Pentadbir Sekolah: untuk Superadmin dan Admin yang melihat semua pengguna
+  const tanpaPentadbir = () => A.organisasi().filter(o => o.jenis !== 'Pejabat' && !adaPentadbir(o.kod));
+  // Pengguna belum disahkan tidak melihat rakan sekolah: guna jawapan pelayan (ya/tidak sahaja). undefined = belum diketahui.
+  const adaPentadbirSaya = () => (cache && typeof cache.adaPentadbir === 'boolean' ? cache.adaPentadbir : undefined);
   function kadSah(u, sekolahSahaja) {
     return `<div class="pdh-kad" data-uid="${esc(u.id)}">
       <div><b>${esc(u.nama)}</b> · ${esc(u.emel)}</div>
@@ -333,7 +368,10 @@
   async function sekolah() {
     const me = A.currentUser();
     if (!me) return;
-    const m = modal('Pengguna sekolah', `${me.org || namaOrg(me.kodSekolah)} · pengesahan pendaftaran dan pertukaran guru`);
+    // Urus pengguna sekolah hanya dalam peranan aktif Pentadbir Sekolah; sebagai Pengguna Biasa, hanya permohonan pindah diri sendiri
+    const s = A.session && A.session();
+    if (!s || s.level !== 'sekolah') { toast('Tukar peranan kepada Pentadbir Sekolah untuk mengurus pengguna sekolah.'); return; }
+    const m = modal('Pengguna sekolah', `${me.org || namaOrg(me.kodSekolah)} · pengesahan pendaftaran dan pertukaran guru`, true);
     const lukis = async () => {
       const st = await status(true);
       const lapor = new Map((st.sekolah || []).map(x => [x.uid, x]));
@@ -341,7 +379,7 @@
       m.isi.innerHTML = `<div id="pdh-sah"></div>
         <div class="pdh-panel"><h4>Guru dan staf (${ahli.length})</h4>
         <p style="margin:0 0 6px;font-size:12px;color:var(--t3)">Jika seseorang telah berpindah atau bersara tetapi belum memohon, laporkan di sini. Superadmin akan melengkapkan pertukaran dan kelas SPM mereka akan dilepaskan untuk diserahkan.</p>
-        <input class="inp" id="pdh-cari" type="search" placeholder="Cari nama" aria-label="Cari nama" style="margin-bottom:6px">
+        <input class="inp" id="pdh-cari" type="search" placeholder="Cari nama" aria-label="Cari nama" style="max-width:360px">
         <div id="pdh-ahli">${ahli.map(u => `<div class="pdh-kad" data-nama="${esc(u.nama.toLowerCase())}" style="flex-direction:row;align-items:center;justify-content:space-between;gap:8px">
           <div style="min-width:0"><b>${esc(u.nama)}</b>${lapor.has(u.id) ? `<div class="m">${lapor.get(u.id).dilapor ? 'Telah dilaporkan berpindah' : 'Telah memohon pertukaran'}, menunggu Superadmin</div>` : ''}</div>
           ${lapor.has(u.id) ? '' : `<button type="button" class="pdh-btn" style="min-height:32px;font-size:12.5px" data-lapor="${esc(u.id)}">Laporkan berpindah</button>`}</div>`).join('') || '<p>Tiada pengguna lain.</p>'}</div></div>`;
@@ -377,5 +415,5 @@
 
   function toast(m) { if (window.toast) window.toast(m); else if (window.PPDUI && PPDUI.toast) PPDUI.toast(m); }
 
-  window.PPDPindah = { mohon, pindah, ubah, panel, panelSah, sekolah, belumSah, status, KELUAR, apabilaBerubah: f => dengar.add(f) };
+  window.PPDPindah = { mohon, pindah, ubah, panel, panelSah, sekolah, belumSah, adaPentadbir, tanpaPentadbir, adaPentadbirSaya, status, KELUAR, apabilaBerubah: f => dengar.add(f) };
 })();
