@@ -248,12 +248,23 @@ export async function bacaAwam() {
 export async function senaraiPengguna(): Promise<PenggunaStor[]> {
   return ((await bacaKoleksi<PenggunaStor[]>("ppd_users")) || []).map((u) => ({ ...u, roles: u.roles || [] }));
 }
+// Satu baris sahaja (dipanggil pada setiap permintaan API melalui penggunaSemasa): jangan baca semua pengguna.
+// Hasil sama dengan senaraiPengguna(): roles lalai [] dan nama dibersihkan.
+const pengguna1 = (u: PenggunaStor | undefined) => (u ? { ...u, roles: u.roles || [], nama: bersihNama(u.nama) } : null);
 export async function cariPengguna(id: string) {
-  return (await senaraiPengguna()).find((u) => u.id === id) || null;
+  await pastikanBenih();
+  const p = await db();
+  const r = await p.query<{ nilai: PenggunaStor }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_users' AND id = $1`, [id]);
+  return pengguna1(r.rows[0]?.nilai);
 }
 export async function cariPenggunaEmel(emel: string) {
   const e = emel.trim().toLowerCase();
-  return (await senaraiPengguna()).find((u) => u.emel.trim().toLowerCase() === e) || null;
+  if (!e) return null;
+  await pastikanBenih();
+  const p = await db();
+  const r = await p.query<{ nilai: PenggunaStor }>(
+    `SELECT nilai FROM stor_item WHERE koleksi = 'ppd_users' AND lower(trim(nilai->>'emel')) = $1 ORDER BY dikemas LIMIT 1`, [e]);
+  return pengguna1(r.rows[0]?.nilai);
 }
 export async function tambahPengguna(u: PenggunaStor, oleh: string | null) {
   const p = await db();
