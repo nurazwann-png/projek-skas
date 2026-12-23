@@ -107,6 +107,20 @@ img { max-width: 100%; }
   font: inherit; color: inherit; flex-shrink: 0;
 }
 .profile-chip:hover { border-color: var(--accent); background: var(--accent-l); }
+/* Panel bersudut serong (chamfered): lapisan luar = warna sempadan, ::before = isi panel */
+.profile-chip {
+  --ch: 10px;
+  --serong: polygon(var(--ch) 0, calc(100% - var(--ch)) 0, 100% var(--ch), 100% calc(100% - var(--ch)), calc(100% - var(--ch)) 100%, var(--ch) 100%, 0 calc(100% - var(--ch)), 0 var(--ch));
+  position: relative; isolation: isolate;
+  border: 0; border-radius: 0; padding: 6px 14px 6px 6px;
+  background: var(--border); clip-path: var(--serong);
+}
+.profile-chip::before { content: ''; position: absolute; inset: 1px; z-index: -1; background: var(--surface); clip-path: var(--serong); transition: background .15s; }
+.profile-chip::after { content: ''; position: absolute; left: 0; top: 0; width: 14px; height: 14px; background: linear-gradient(135deg, var(--gold) 0 50%, transparent 50%); opacity: .9; }
+.profile-chip:hover, .profile-chip[aria-expanded="true"] { background: var(--accent); }
+.profile-chip:hover::before, .profile-chip[aria-expanded="true"]::before { background: var(--accent-l); }
+.profile-chip:focus-visible { outline: 0; background: var(--gold); }
+.profile-chip .profile-av { border-radius: 0; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
 .profile-av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; }
 .profile-info { line-height: 1.25; text-align: left; }
 .profile-name { font-size: 13px; font-weight: 700; color: var(--t1); }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Log Masuk · Portal PPD Dalat</title>
+<title>Portal PPD Dalat</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#0b2a4a">
 <link rel="icon" href="/icons/ikon-32.png" sizes="32x32">
@@ -68,7 +68,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
     radial-gradient(60% 55% at 70% 28%, rgba(19,64,110,.6), transparent 70%),
     linear-gradient(180deg, rgba(6,24,41,.94) 0%, rgba(6,24,41,.78) 55%, rgba(6,24,41,.92) 100%);
 }
-#net { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+/* Kanvas rangkaian memenuhi seluruh skrin dan kekal semasa diskrol */
+#net { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 0; pointer-events: none; }
 .stage > *:not(canvas) { position: relative; z-index: 1; }
 
 .stage-top {
@@ -88,13 +89,13 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 /* Nama portal */
 .head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 300px); align-items: center; gap: 24px; }
-.brand { display: flex; align-items: center; gap: 14px; }
-.brand img { height: 48px; width: auto; border-radius: 6px; background: #fff; padding: 3px; }
-.brand-org { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #9fb4cc; }
-.brand-name { font-size: 16px; font-weight: 800; line-height: 1.25; }
+.brand { display: flex; align-items: center; gap: 18px; }
+.brand img { height: 58px; width: auto; border-radius: 8px; background: #fff; padding: 4px; }
+.brand-org { font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #9fb4cc; }
+.brand-name { font-size: clamp(17px, 1.7vw, 20px); font-weight: 800; line-height: 1.25; margin-top: 2px; white-space: nowrap; }
 h1 {
   font-size: clamp(32px, 4.6vw, 54px); font-weight: 800; line-height: 1.04; letter-spacing: -.025em;
-  text-wrap: balance; margin-top: 18px;
+  text-wrap: balance; margin-top: 0;
 }
 h1 em { font-style: normal; color: var(--gold-2); position: relative; white-space: nowrap; }
 h1 em::after {
@@ -222,9 +223,9 @@ form { display: flex; flex-direction: column; gap: 5px; }
 .ccard {
   --c: #2fd1c4;
   position: relative; overflow: hidden; border-radius: 14px; padding: 16px 18px 14px;
-  background: linear-gradient(155deg, rgba(255,255,255,.1), rgba(255,255,255,.035));
+  background: linear-gradient(155deg, rgba(11,42,74,.32), rgba(6,24,41,.18));
   border: 1px solid rgba(255,255,255,.13);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(1.5px); -webkit-backdrop-filter: blur(1.5px);
   box-shadow: 0 24px 60px -28px rgba(0,0,0,.7);
   display: flex; flex-direction: column; gap: 10px;
   transition: border-color .5s;
@@ -291,7 +292,9 @@ form { display: flex; flex-direction: column; gap: 5px; }
 @media (max-width: 520px) {
   .stage-top { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .main { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-  .brand img { height: 40px; }
+  .brand img { height: 52px; }
+  .brand-org { font-size: 11.5px; }
+  .brand-name { font-size: 17px; white-space: normal; }
   .ccard { padding: 18px 18px 14px; }
   .sl { grid-template-columns: 1fr; }
   .sl-viz { display: none; }
@@ -313,6 +316,97 @@ form { display: flex; flex-direction: column; gap: 5px; }
   .sl.on .sl-viz .draw { stroke-dashoffset: 0; }
 }
 button, input, select, textarea { font-family: inherit; }
+
+/* ── Carousel tanpa kotak: kandungan terapung terus di atas animasi peta ── */
+.ccard {
+  background: none; border: 0; box-shadow: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  border-radius: 0; overflow: visible;
+  padding: 4px 0 4px 22px; gap: 14px;
+}
+.ccard::before { display: none; }
+/* Garis penanda di kiri mengikut warna aplikasi semasa */
+.ccard::after {
+  content: ''; position: absolute; left: 0; top: 6px; bottom: 6px; width: 2px; border-radius: 2px;
+  background: linear-gradient(180deg, var(--c), color-mix(in srgb, var(--c) 10%, transparent));
+  transition: background .6s;
+}
+.ccard .c-label { color: rgba(255,255,255,.55); }
+.ccard .sl-name, .ccard .sl-desc, .ccard .sl-full { text-shadow: 0 1px 12px rgba(6,24,41,.9), 0 0 2px rgba(6,24,41,.6); }
+.ccard .sl-name { font-size: 30px; }
+.ccard .sl-desc { font-size: 13.5px; color: rgba(255,255,255,.85); }
+.ccard .sl-ic { background: color-mix(in srgb, var(--c) 16%, rgba(6,24,41,.4)); }
+.ccard .sl-chips span { background: rgba(6,24,41,.35); border-color: color-mix(in srgb, var(--c) 35%, rgba(255,255,255,.12)); }
+.ccard .sl-viz { background: none; border: 0; }
+.ccard .sl-viz .dim { stroke: rgba(255,255,255,.14); }
+.ccard .arr { background: rgba(6,24,41,.35); border-radius: 50%; }
+.ccard .arr:hover { background: color-mix(in srgb, var(--c) 25%, rgba(6,24,41,.4)); }
+
+/* ── Halaman utama: butang log masuk kecil; halaman log masuk berasingan (#log-masuk) ── */
+.masuk-btn {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 22px;
+  padding: 9px 18px; border-radius: 999px; text-decoration: none;
+  background: var(--gold-2); color: var(--navy-0); font-size: 13.5px; font-weight: 700;
+  transition: background .15s, transform .15s;
+}
+.masuk-btn:hover { background: #f0d48a; }
+.masuk-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.masuk-btn svg { width: 15px; height: 15px; stroke-width: 2.5; transition: transform .15s; }
+.masuk-btn:hover svg { transform: translateX(3px); }
+
+body:not(.mod-masuk) .lcard { display: none; }
+body:not(.mod-masuk) .cards { grid-template-columns: 1fr; }
+/* Halaman utama: tajuk di kiri, carousel di kanan, kedua-duanya di tengah halaman */
+body:not(.mod-masuk) .main {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center; align-content: center; gap: 56px;
+  width: min(1180px, 100%); padding-block: 72px;
+}
+body:not(.mod-masuk) .head { grid-template-columns: 1fr; }
+body:not(.mod-masuk) .hubspot { display: none; }
+body:not(.mod-masuk) h1 { font-size: clamp(28px, 3.3vw, 42px); }
+.h1-baris { white-space: nowrap; }
+@media (max-width: 520px) { .h1-baris { white-space: normal; } }
+@media (max-width: 900px) {
+  body:not(.mod-masuk) .main { grid-template-columns: 1fr; gap: 32px; padding-block: 40px; }
+}
+.mod-masuk h1, .mod-masuk .lede, .mod-masuk .masuk-btn, .mod-masuk .ccard { display: none; }
+.mod-masuk .cards { grid-template-columns: minmax(0, 420px); justify-content: center; }
+.mod-masuk .main { gap: 20px; padding-top: 20px; }
+.mod-masuk .hubspot { min-height: 70px; }
+
+/* Kad log masuk pada halaman sendiri: saiz yang selesa dibaca */
+.lcard { padding: 24px 28px 22px; gap: 14px; border-radius: 16px; }
+.kembali { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; font-size: 12.5px; font-weight: 600; color: var(--t3); text-decoration: none; margin: -4px 0 0 -4px; padding: 4px; border-radius: 6px; }
+.kembali:hover { color: var(--t1); }
+.kembali svg { width: 14px; height: 14px; }
+.salam { font-size: 12px; gap: 6px; }
+.salam svg { width: 14px; height: 14px; }
+.lcard h2 { font-size: 24px; margin-top: 4px; }
+.gate-sub { font-size: 13px; margin-top: 4px; }
+form { gap: 10px; }
+.field { height: 44px; padding: 0 12px; border-radius: 10px; gap: 9px; }
+.field svg { width: 16px; height: 16px; }
+.field input, .field select { font-size: 14px; }
+.btn { height: 44px; border-radius: 10px; font-size: 14px; }
+.btn svg { width: 15px; height: 15px; }
+.err-msg { font-size: 12.5px; }
+.who { padding: 9px 11px; border-radius: 10px; gap: 10px; }
+.who .av { width: 32px; height: 32px; font-size: 11px; border-radius: 50%; }
+.who-n { font-size: 13px; } .who-o { font-size: 11.5px; }
+.who-into { font-size: 10.5px; } .who-into b { font-size: 12px; }
+.daftar { gap: 8px; }
+.d-emel { padding: 9px 11px; border-radius: 10px; font-size: 13px; }
+.d-lbl { font-size: 12px; }
+.d-sekolah { font-size: 12.5px; }
+#demo-wrap { padding-top: 14px; border-top: 1px solid var(--border); }
+.demo-lbl { font-size: 10.5px; }
+.demo { gap: 6px; }
+.dchip { font-size: 12px; padding: 3px 10px 3px 3px; }
+.dchip .av { width: 22px; height: 22px; font-size: 8.5px; }
+.note { font-size: 11px; }
+.done h3 { font-size: 18px; } .done p { font-size: 13px; }
+@media (pointer: coarse) { .dchip { min-height: 40px; } .masuk-btn { min-height: 44px; } }
 </style>
 </head>
 <body>
@@ -320,22 +414,22 @@ button, input, select, textarea { font-family: inherit; }
   <canvas id="net" aria-hidden="true"></canvas>
 
   <div class="stage-top">
-    <span></span>
+    <div class="brand">
+      <img src="assets/logo-kpm.jpg" alt="Jata Negara — Kementerian Pendidikan">
+      <div>
+        <div class="brand-org">Kementerian Pendidikan</div>
+        <div class="brand-name">Pejabat Pendidikan Daerah Dalat</div>
+      </div>
+    </div>
     <span class="clock" id="clock"></span>
   </div>
 
   <main class="main">
     <header class="head">
       <div>
-        <div class="brand">
-          <img src="assets/logo-kpm.jpg" alt="Jata Negara — Kementerian Pendidikan">
-          <div>
-            <div class="brand-org">Kementerian Pendidikan</div>
-            <div class="brand-name">Pejabat Pendidikan Daerah Dalat</div>
-          </div>
-        </div>
-        <h1>Portal Pengurusan Digital<br><em>PPD Dalat</em></h1>
+        <h1><span class="h1-baris">Portal Pengurusan Digital</span><br><em>PPD Dalat</em></h1>
         <p class="lede">Pemantauan kualiti sekolah, analitik SPM, pengurusan fasiliti, analisis latihan guru dan PBPPP — semuanya di bawah satu log masuk, mengikut peranan anda.</p>
+        <a class="masuk-btn" href="#log-masuk">Log masuk <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></a>
       </div>
       <div class="hubspot" id="hubspot" aria-hidden="true"></div>
     </header>
@@ -343,6 +437,7 @@ button, input, select, textarea { font-family: inherit; }
     <div class="cards">
 
       <section class="lcard" aria-labelledby="gate-title">
+        <a class="kembali" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>Kembali</a>
         <div>
           <div class="salam" id="salam"></div>
           <h2 id="gate-title">Log masuk</h2>
@@ -717,6 +812,20 @@ $('daftar').addEventListener('submit', e => {
 if (SG.demo) renderDemo();
 pasangGoogle();
 
+/* ── Paparan: halaman utama ↔ halaman log masuk (#log-masuk) ── */
+function paparan() {
+  const masuk = location.hash === '#log-masuk';
+  document.body.classList.toggle('mod-masuk', masuk);
+  document.title = masuk ? 'Log Masuk · Portal PPD Dalat' : 'Portal PPD Dalat';
+  dispatchEvent(new Event('resize'));
+  setTimeout(() => dispatchEvent(new Event('resize')), 800);   // kira semula kedudukan titik selepas animasi kad selesai
+  if (masuk) { scrollTo(0, 0); if (SG.demo && !$('form').hidden) setTimeout(() => $('emel').focus(), 60); }
+}
+addEventListener('hashchange', paparan);
+// Datang daripada pautan terus (?next=…): terus ke halaman log masuk
+if (new URLSearchParams(location.search).get('next') && !location.hash) history.replaceState(null, '', '#log-masuk');
+paparan();
+
 /* ── Carousel aplikasi ────────────────────────── */
 (function () {
   const card = $('ccard');
@@ -750,111 +859,275 @@ pasangGoogle();
 
 /* ── Rangkaian daerah (kanvas) ────────────────── */
 const net = (() => {
+  // Kedudukan sebenar PPD Dalat dan sekolah seliaan (sumber: assets/ppd-lokasi.js) — [nama, jenis, lat, lng]
+  const SEKOLAH = [
+    ["PEJABAT PENDIDIKAN DAERAH DALAT", "PPD", 2.74446, 111.94004],
+    ["SMK DALAT", "SMK", 2.7438, 111.94038],
+    ["SMK AGAMA IGAN", "SMK", 2.82403, 111.71278],
+    ["SMK OYA", "SMK", 2.86259, 111.88585],
+    ["SMK BATANG IGAN", "SMK", 2.60984, 111.82706],
+    ["SJK(C) CHIN HUA", "SJKC", 2.74102, 111.93907],
+    ["SJK(C) POI YUK", "SJKC", 2.7159, 111.83879],
+    ["SJK(C) YAK TEE", "SJKC", 2.85599, 111.87429],
+    ["SJK(C) SAN SAN", "SJKC", 2.65069, 112.04468],
+    ["SK KAMPUNG BAKONG TERUS", "SK", 2.85104, 111.8892],
+    ["SK KAMPUNG KEBUAW", "SK", 2.75025, 111.79422],
+    ["SK KAMPUNG IGAN", "SK", 2.82314, 111.71087],
+    ["SK SG RASAU", "SK", 2.60165, 111.83412],
+    ["SK SG PINANG", "SK", 2.66855, 111.86162],
+    ["SK KG BUNGAN", "SK", 2.63793, 111.82021],
+    ["SK SG ILAS", "SK", 2.78805, 111.78725],
+    ["SK KG TEH", "SK", 2.82046, 111.89296],
+    ["SK BAOH ULU", "SK", 2.57562, 112.1214],
+    ["SK DATU PENGIRAN MOHAMAD", "SK", 2.85881, 111.88647],
+    ["SK KG TANAM", "SK", 2.77202, 111.93753],
+    ["SK ST JOHN KG MEDONG", "SK", 2.68296, 111.93422],
+    ["SK KG BALAN", "SK", 2.80102, 111.91599],
+    ["SK SG UD", "SK", 2.74472, 111.94422],
+    ["SK SUNGAI KUT TENGAH", "SK", 2.71743, 111.88016],
+    ["SK KG SENAU", "SK", 2.86553, 111.87009],
+    ["SK KG KLID/PLAJAU", "SK", 2.67491, 112.04354],
+    ["SK ST LUKE NG BAOH", "SK", 2.58384, 112.04961],
+    ["SK ST JUDE", "SK", 2.71571, 111.91937],
+    ["SK ST BERNARD", "SK", 2.73862, 111.93483],
+    ["SK ST KEVIN SG KUT", "SK", 2.7143, 111.84554]
+  ];
   const cv = $('net'), ctx = cv.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let W = 0, H = 0, hub, nodes = [], links = [], pulses = [], mouse = { x: -1e4, y: -1e4 };
-  let flash = 0, focusAmt = 0, focusTarget = 0, last = 0, spawn = 0;
+  const fine = matchMedia('(pointer: fine)').matches;
+  const RADIUS = 230;   // jejari kesan tetikus
+  let W = 0, H = 0, hub, sekolah = [], amb = [], links = [], ambLinks = [], pulses = [], mouse = { x: -1e4, y: -1e4, on: false };
+  let flash = 0, focusAmt = 0, focusTarget = 0, last = 0, spawn = 0, spot = 0, halang = [];
+
+  // Kawasan kandungan (tajuk, carousel, header, kad log masuk): titik sekolah dan label nama dielakkan daripadanya
+  function kiraHalangan() {
+    const SEL = '.stage-top .brand, .stage-top .clock, .head > div:not(.hubspot), .ccard, .lcard, .stage-foot > *';
+    return [...document.querySelectorAll(SEL)].map(el => el.getBoundingClientRect())
+      .filter(r => r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight)
+      .map(r => ({ l: r.left - 12, t: r.top - 12, r: r.right + 12, b: r.bottom + 12 }));
+  }
+  const dalam = (x, y, h) => x > h.l && x < h.r && y > h.t && y < h.b;
+  const bertindih = (a, h) => a.l < h.r && a.r > h.l && a.t < h.b && a.b > h.t;
 
   function rng(seed) { return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
 
   function layout() {
-    const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-    W = r.width; H = r.height;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const R = rng(47);
-    const hs = $('hubspot');
-    if (hs && hs.offsetParent) {
-      const q = hs.getBoundingClientRect();
-      hub = { x: q.left + q.width / 2 - r.left, y: q.top + q.height / 2 - r.top };
-    } else hub = { x: W * 0.5, y: Math.min(H * 0.16, 130) };
-    const span = Math.max(W, H);
-    nodes = [];
-    for (let i = 0; i < 47; i++) {
-      const a = (i / 47) * Math.PI * 2 + R() * 0.5;
-      const d = (0.12 + Math.pow(R(), 0.8) * 0.5) * span;
-      nodes.push({
-        x: hub.x + Math.cos(a) * d * 1.15, y: hub.y + Math.sin(a) * d * 0.8,
-        r: 1.5 + R() * 1.8, ph: R() * Math.PI * 2, glow: 0,
+    halang = kiraHalangan();
+
+    // Susun atur ikut peta, tetapi direnggangkan supaya cantik:
+    // 1) arah setiap sekolah dari PPD Dalat dikekalkan; 2) jarak dimampatkan (punca kuasa) supaya kelompok bandar
+    // terbuka; 3) titik yang terlalu rapat ditolak menjauh. PPD Dalat diletakkan di tengah skrin.
+    const ppd = SEKOLAH.find(s => s[1] === 'PPD');
+    const kx = Math.cos(ppd[2] * Math.PI / 180);
+    const padX = W * 0.06, padT = Math.min(H * 0.14, 110), padB = H * 0.09;
+    const cx = W / 2, cy = padT + (H - padT - padB) / 2;
+    const Rx = (W - 2 * padX) / 2, Ry = (H - padT - padB) / 2;
+    const mentah = SEKOLAH.filter(s => s[1] !== 'PPD').map(([nama, jenis, lat, lng]) => {
+      const dx = (lng - ppd[3]) * kx, dy = ppd[2] - lat;
+      return { nama, jenis, d: Math.hypot(dx, dy), a: Math.atan2(dy, dx) };
+    });
+    const dMaks = Math.max(...mentah.map(m => m.d)) || 1;
+    hub = { x: cx, y: cy, nama: ppd[0] };
+    sekolah = mentah.map(m => {
+      const k = 0.18 + 0.82 * Math.pow(m.d / dMaks, 0.5);
+      return { nama: m.nama, jenis: m.jenis, x: cx + Math.cos(m.a) * k * Rx, y: cy + Math.sin(m.a) * k * Ry,
+        r: m.jenis === 'SMK' ? 3 : 2.3, ph: R() * Math.PI * 2, glow: 0 };
+    });
+    sekolah.forEach(n => { n.ax = n.x; n.ay = n.y; });
+    const jarakMin = Math.sqrt(((W - 2 * padX) * (H - padT - padB)) / (sekolah.length + 1)) * 0.62;
+    const semua = [hub, ...sekolah];
+    for (let it = 0; it < 160; it++) {
+      for (let a = 0; a < semua.length; a++) for (let b = a + 1; b < semua.length; b++) {
+        const p = semua[a], q = semua[b];
+        let dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
+        if (d >= jarakMin) continue;
+        if (d < 0.01) { dx = R() - 0.5; dy = R() - 0.5; d = Math.hypot(dx, dy); }
+        const tolak = (jarakMin - d) / 2 / d;
+        if (p !== hub) { p.x -= dx * tolak; p.y -= dy * tolak; }
+        if (q !== hub) { q.x += dx * tolak; q.y += dy * tolak; }
+      }
+      sekolah.forEach(n => {
+        n.x += (n.ax - n.x) * 0.015; n.y += (n.ay - n.y) * 0.015;   // tarikan lemah ke kedudukan asal
+        n.x = Math.min(Math.max(n.x, padX), W - padX); n.y = Math.min(Math.max(n.y, padT), H - padB);
+        keluarHalangan(n);
       });
     }
+    sekolah.forEach(keluarHalangan);
+    // Sekolah yang labelnya tiada ruang (contohnya di celah sempit antara blok kandungan):
+    // cari kedudukan terdekat secara berpusing di mana titik dan label kedua-duanya bebas daripada kandungan
+    sekolah.forEach(n => {
+      if (letakLabel(n.nama, n.x, n.y, n.r + 8)) return;
+      for (let rad = 24; rad <= 420; rad += 24) {
+        for (let k = 0; k < 16; k++) {
+          const a = (k / 16) * Math.PI * 2, x = n.x + Math.cos(a) * rad, y = n.y + Math.sin(a) * rad;
+          if (x < padX || x > W - padX || y < padT || y > H - 8) continue;
+          if (halang.some(h => dalam(x, y, h))) continue;
+          if (sekolah.some(m => m !== n && Math.hypot(m.x - x, m.y - y) < 28)) continue;
+          if (letakLabel(n.nama, x, y, n.r + 8)) { n.x = x; n.y = y; return; }
+        }
+      }
+    });
+    // Rangkaian antara sekolah: setiap sekolah ke dua jiran terdekat
+    const kunci = new Set();
     links = [];
-    nodes.forEach((n, i) => nodes.forEach((m, j) => {
-      if (j <= i) return;
-      const dd = Math.hypot(n.x - m.x, n.y - m.y);
-      if (dd < span * 0.11) links.push([n, m, dd]);
-    }));
+    sekolah.forEach((n, i) => {
+      sekolah.map((m, j) => [j, Math.hypot(n.x - m.x, n.y - m.y)]).filter(([j]) => j !== i)
+        .sort((a, b) => a[1] - b[1]).slice(0, 2)
+        .forEach(([j]) => { const k = i < j ? i + ':' + j : j + ':' + i; if (!kunci.has(k)) { kunci.add(k); links.push([n, sekolah[j]]); } });
+    });
+    // Titik latar yang malap supaya animasi memenuhi seluruh skrin
+    const cols = Math.max(5, Math.round(W / 140)), rows = Math.max(5, Math.round(H / 130));
+    const cw = W / cols, chh = H / rows;
+    amb = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      if (R() > 0.6) continue;
+      const x = (c + 0.1 + R() * 0.8) * cw, y = (r + 0.1 + R() * 0.8) * chh;
+      if (sekolah.some(s => Math.hypot(s.x - x, s.y - y) < 36)) continue;
+      amb.push({ x, y, r: 1 + R() * 1.2, ph: R() * Math.PI * 2, glow: 0 });
+    }
+    ambLinks = [];
+    const had = Math.max(cw, chh) * 1.2;
+    amb.forEach((n, i) => amb.forEach((m, j) => { if (j > i && Math.hypot(n.x - m.x, n.y - m.y) < had) ambLinks.push([n, m]); }));
     if (reduce) draw(0);
   }
+
+  // Tolak titik ke tepi terdekat kawasan kandungan (yang masih dalam skrin)
+  function keluarHalangan(n) {
+    for (let k = 0; k < 6; k++) {
+      const h = halang.find(h => dalam(n.x, n.y, h));
+      if (!h) return;
+      const pilihan = [[h.l - 4, n.y, n.x - h.l], [h.r + 4, n.y, h.r - n.x], [n.x, h.t - 4, n.y - h.t], [n.x, h.b + 4, h.b - n.y]]
+        .filter(([x, y]) => x > 6 && x < W - 6 && y > 6 && y < H - 6)
+        .sort((a, b) => a[2] - b[2]);
+      if (!pilihan.length) return;
+      n.x = pilihan[0][0]; n.y = pilihan[0][1];
+    }
+  }
+
+  function dekat(n) { return mouse.on ? Math.max(0, 1 - Math.hypot(n.x - mouse.x, n.y - mouse.y) / RADIUS) : 0; }
 
   function draw(t) {
     ctx.clearRect(0, 0, W, H);
     focusAmt += (focusTarget - focusAmt) * 0.06;
+    spot += ((mouse.on ? 1 : 0) - spot) * 0.12;
 
-    nodes.forEach(n => {
-      ctx.strokeStyle = `rgba(229,192,102,${0.05 + focusAmt * 0.07})`;
-      ctx.lineWidth = 1;
+    // Sorotan lembut di bawah kursor
+    if (spot > 0.02) {
+      const g = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, RADIUS);
+      g.addColorStop(0, `rgba(229,192,102,${0.16 * spot})`); g.addColorStop(0.45, `rgba(229,192,102,${0.05 * spot})`); g.addColorStop(1, 'rgba(229,192,102,0)');
+      ctx.fillStyle = g; ctx.fillRect(mouse.x - RADIUS, mouse.y - RADIUS, RADIUS * 2, RADIUS * 2);
+    }
+
+    // Latar: titik dan garis malap
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(143,182,221,.06)';
+    ambLinks.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
+    amb.forEach(n => {
+      const near = dekat(n);
+      n.glow = Math.max(n.glow * 0.93, near);
+      if (near > 0) { ctx.strokeStyle = `rgba(229,192,102,${near * 0.35})`; ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); }
+      ctx.fillStyle = n.glow > 0.05 ? `rgba(240,212,140,${0.35 + n.glow * 0.5})` : `rgba(143,182,221,${0.22 + 0.15 * Math.sin(t / 1100 + n.ph)})`;
+      ctx.beginPath(); ctx.arc(n.x, n.y, n.r + n.glow * 1.5, 0, 7); ctx.fill();
+    });
+
+    // Sekolah ke PPD, dan antara sekolah berjiran
+    sekolah.forEach(n => {
+      ctx.strokeStyle = `rgba(229,192,102,${0.08 + focusAmt * 0.08 + n.glow * 0.45})`;
+      ctx.lineWidth = 1 + n.glow * 0.8;
       ctx.beginPath(); ctx.moveTo(hub.x, hub.y); ctx.lineTo(n.x, n.y); ctx.stroke();
     });
-    ctx.strokeStyle = 'rgba(143,182,221,.07)';
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(143,182,221,.16)';
     links.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
 
-    nodes.forEach(n => {
-      const dm = Math.hypot(n.x - mouse.x, n.y - mouse.y);
-      const near = Math.max(0, 1 - dm / 160);
+    let terdekat = null, jarak = 64;
+    sekolah.forEach(n => {
+      const near = dekat(n);
       if (near > 0) {
-        ctx.strokeStyle = `rgba(229,192,102,${near * 0.5})`;
-        ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        ctx.strokeStyle = `rgba(240,212,140,${near * 0.85})`; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); ctx.lineWidth = 1;
+        const d = Math.hypot(n.x - mouse.x, n.y - mouse.y);
+        if (d < jarak) { jarak = d; terdekat = n; }
       }
       n.glow = Math.max(n.glow * 0.94, near);
-      const tw = 0.5 + 0.35 * Math.sin(t / 900 + n.ph);
-      const rr = n.r + n.glow * 2.5;
-      if (n.glow > 0.05) {
-        ctx.fillStyle = `rgba(229,192,102,${n.glow * 0.25})`;
-        ctx.beginPath(); ctx.arc(n.x, n.y, rr + 6, 0, 7); ctx.fill();
+      const tw = 0.6 + 0.3 * Math.sin(t / 900 + n.ph);
+      const rr = n.r + n.glow * 3.5;
+      if (n.glow > 0.04) {
+        const h = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, rr + 16);
+        h.addColorStop(0, `rgba(240,212,140,${n.glow * 0.55})`); h.addColorStop(1, 'rgba(240,212,140,0)');
+        ctx.fillStyle = h; ctx.beginPath(); ctx.arc(n.x, n.y, rr + 16, 0, 7); ctx.fill();
       }
-      ctx.fillStyle = n.glow > 0.05 ? `rgba(240,212,140,${0.6 + n.glow * 0.4})` : `rgba(143,182,221,${tw})`;
+      ctx.fillStyle = n.glow > 0.04 ? `rgba(248,224,160,${0.7 + n.glow * 0.3})` : `rgba(170,200,230,${tw})`;
       ctx.beginPath(); ctx.arc(n.x, n.y, rr, 0, 7); ctx.fill();
     });
 
+    // Denyut data dari sekolah ke PPD
     pulses = pulses.filter(p => p.k < 1);
     pulses.forEach(p => {
       p.k += p.v;
       const e = p.k * p.k * (3 - 2 * p.k);
       const x = p.n.x + (hub.x - p.n.x) * e, y = p.n.y + (hub.y - p.n.y) * e;
-      const tx = p.n.x + (hub.x - p.n.x) * Math.max(0, e - 0.08), ty = p.n.y + (hub.y - p.n.y) * Math.max(0, e - 0.08);
+      const tx = p.n.x + (hub.x - p.n.x) * Math.max(0, e - 0.1), ty = p.n.y + (hub.y - p.n.y) * Math.max(0, e - 0.1);
       const g = ctx.createLinearGradient(tx, ty, x, y);
       g.addColorStop(0, 'rgba(229,192,102,0)'); g.addColorStop(1, 'rgba(229,192,102,.9)');
       ctx.strokeStyle = g; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(x, y); ctx.stroke();
       ctx.fillStyle = '#f3d68a'; ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill();
-      if (p.k >= 1) { flash = Math.min(1, flash + 0.35); p.n.glow = Math.max(p.n.glow, 0.4); }
+      if (p.k >= 1) { flash = Math.min(1, flash + 0.3); p.n.glow = Math.max(p.n.glow, 0.35); }
     });
     ctx.lineWidth = 1;
 
+    // PPD Dalat (pusat)
     flash *= 0.95;
     const breathe = reduce ? 0 : (Math.sin(t / 1400) + 1) / 2;
+    const hubNear = dekat(hub);
     for (let i = 3; i >= 1; i--) {
-      ctx.strokeStyle = `rgba(229,192,102,${(0.1 + flash * 0.25) / i})`;
-      ctx.beginPath(); ctx.arc(hub.x, hub.y, 10 + i * 12 + breathe * 4 + flash * 8, 0, 7); ctx.stroke();
+      ctx.strokeStyle = `rgba(229,192,102,${(0.12 + flash * 0.25 + hubNear * 0.3) / i})`;
+      ctx.beginPath(); ctx.arc(hub.x, hub.y, 9 + i * 11 + breathe * 4 + flash * 8, 0, 7); ctx.stroke();
     }
-    ctx.fillStyle = 'rgba(229,192,102,.18)';
-    ctx.beginPath(); ctx.arc(hub.x, hub.y, 14 + flash * 4, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(229,192,102,.2)';
+    ctx.beginPath(); ctx.arc(hub.x, hub.y, 13 + flash * 4, 0, 7); ctx.fill();
     ctx.fillStyle = '#e5c066';
     ctx.beginPath(); ctx.arc(hub.x, hub.y, 6, 0, 7); ctx.fill();
-    if (W < 700) return;
-    ctx.font = '700 10px "Public Sans", system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(229,192,102,.85)';
-    ctx.fillText('P P D   D A L A T', hub.x, hub.y + 62);
+
+    // Nama sekolah terdekat dengan kursor
+    if (terdekat && fine) label(terdekat.nama, terdekat.x, terdekat.y, terdekat.r + 8);
+    else if (hubNear > 0.85 && fine) label(hub.nama, hub.x, hub.y, 30);
+  }
+
+  // Label nama: cuba atas, bawah, kanan, kiri titik; pilih yang tidak bertindih dengan kandungan
+  function letakLabel(teks, px, py, jarak) {
+    ctx.font = '600 12px "Public Sans", system-ui, sans-serif';
+    const w = ctx.measureText(teks).width + 18, h = 22;
+    const calon = [[px, py - jarak - 4], [px, py + jarak + h - 4], [px + jarak + w / 2, py + 4], [px - jarak - w / 2, py + 4]]
+      .map(([x, y]) => [Math.min(Math.max(x, w / 2 + 8), W - w / 2 - 8), Math.min(Math.max(y, 22), H - 8)]);
+    const kotak = ([x, y]) => ({ l: x - w / 2, r: x + w / 2, t: y - 15, b: y - 15 + h });
+    const c = calon.find(c => !halang.some(hh => bertindih(kotak(c), hh)));
+    return c ? { x: c[0], y: c[1], w, h } : null;
+  }
+  function label(teks, px, py, jarak) {
+    const t = letakLabel(teks, px, py, jarak);
+    ctx.font = '600 12px "Public Sans", system-ui, sans-serif';
+    const w = ctx.measureText(teks).width + 18, h = 22;
+    let x = t ? t.x : Math.min(Math.max(px, w / 2 + 8), W - w / 2 - 8), y = t ? t.y : py - jarak - 4;
+    ctx.fillStyle = 'rgba(6,24,41,.88)';
+    ctx.strokeStyle = 'rgba(229,192,102,.55)';
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - w / 2, y - 15, w, h, 6) : ctx.rect(x - w / 2, y - 15, w, h); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f3e2b4'; ctx.textAlign = 'center';
+    ctx.fillText(teks, x, y);
   }
 
   function loop(t) {
     const dt = t - last; last = t;
     spawn -= dt;
-    if (spawn <= 0) {
-      pulses.push({ n: nodes[(Math.random() * nodes.length) | 0], k: 0, v: 0.006 + Math.random() * 0.006 });
-      spawn = 260 - focusAmt * 160;
+    if (spawn <= 0 && sekolah.length) {
+      pulses.push({ n: sekolah[(Math.random() * sekolah.length) | 0], k: 0, v: 0.006 + Math.random() * 0.006 });
+      spawn = 320 - focusAmt * 180;
     }
     draw(t);
     requestAnimationFrame(loop);
@@ -862,16 +1135,17 @@ const net = (() => {
 
   addEventListener('resize', layout);
   addEventListener('load', layout);
-  const stage = cv.parentElement;
-  stage.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
-  stage.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; });
+  if (document.fonts) document.fonts.ready.then(layout);
+  setTimeout(layout, 900);   // selepas animasi masuk kandungan selesai
+  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; mouse.on = e.pointerType !== 'touch'; if (reduce) draw(0); });
+  document.documentElement.addEventListener('pointerleave', () => { mouse.on = false; });
 
   layout();
   if (!reduce) requestAnimationFrame(t => { last = t; loop(t); });
 
   return {
     focus(on) { focusTarget = on ? 1 : 0; if (reduce) draw(0); },
-    burst() { if (reduce) return; nodes.forEach(n => pulses.push({ n, k: Math.random() * 0.3, v: 0.012 + Math.random() * 0.01 })); },
+    burst() { if (reduce) return; sekolah.forEach(n => pulses.push({ n, k: Math.random() * 0.3, v: 0.012 + Math.random() * 0.01 })); },
   };
 })();
 </script>
