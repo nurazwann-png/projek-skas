@@ -236,21 +236,23 @@
     });
   }
 
-  /* ── Ubah nama dan emel pengguna (Superadmin; Admin aplikasi bagi pengguna sekolah dalam skopnya) ── */
+  /* ── Ubah nama dan emel pengguna (Superadmin; Admin aplikasi: nama sahaja bagi pengguna sekolah dalam skopnya) ── */
   function ubah(uid, selepas) {
     const u = A.findById(uid);
     if (!u) return;
+    // Emel ialah identiti log masuk: hanya Superadmin boleh menukarnya (disemak juga di pelayan)
+    const sa = !skopSemasa();
     const m = modal('Ubah maklumat pengguna', `${u.org || namaOrg(u.kodSekolah)}`);
     m.isi.innerHTML = `<div><label for="pdh-nama">Nama penuh</label><input class="inp" id="pdh-nama" maxlength="120" value="${esc(u.nama)}"></div>
-      <div><label for="pdh-emel">Emel rasmi</label><input class="inp" id="pdh-emel" type="email" maxlength="120" value="${esc(u.emel)}"></div>
-      <p class="m" style="margin:0;font-size:12px;color:var(--t3)">Pengguna log masuk dengan akaun Google bagi emel ini. Untuk menukar sekolah, gunakan Pindah.</p>
+      <div><label for="pdh-emel">Emel rasmi</label><input class="inp" id="pdh-emel" type="email" maxlength="120" value="${esc(u.emel)}"${sa ? '' : ' readonly aria-readonly="true" style="opacity:.65"'}></div>
+      <p class="m" style="margin:0;font-size:12px;color:var(--t3)">Pengguna log masuk dengan akaun Google bagi emel ini.${sa ? '' : ' Hanya Superadmin boleh menukar emel.'} Untuk menukar sekolah, gunakan Pindah.</p>
       <div class="pdh-ralat" id="pdh-ralat" hidden></div>
       <div class="pdh-tb"><button type="button" class="pdh-btn" data-t="tutup">Batal</button><button type="button" class="pdh-btn utama" data-t="simpan">Simpan</button></div>`;
     m.isi.addEventListener('click', e => {
       const t = e.target.closest('[data-t]');
       if (!t) return;
       if (t.dataset.t === 'tutup') return m.tutup();
-      const nama = A.besar(m.isi.querySelector('#pdh-nama').value), emel = A.normEmail(m.isi.querySelector('#pdh-emel').value);
+      const nama = A.besar(m.isi.querySelector('#pdh-nama').value), emel = sa ? A.normEmail(m.isi.querySelector('#pdh-emel').value) : A.normEmail(u.emel);
       const ralat = m.isi.querySelector('#pdh-ralat');
       const gagal = x => { ralat.textContent = x; ralat.hidden = false; };
       if (nama.length < 3) return gagal('Masukkan nama penuh seperti dalam rekod rasmi.');

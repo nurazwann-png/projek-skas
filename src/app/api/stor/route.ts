@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { bacaAwam, bacaSemua, catatAktif, modDemo, tulis, type Op } from "@/lib/pelayan/stor";
-import { penggunaSemasa } from "@/lib/pelayan/sesi";
+import { penggunaSemasa, tagBaris, tagBarisSah } from "@/lib/pelayan/sesi";
 import { tapisStor } from "@/lib/pelayan/skop-stor";
 
 const TANPA_CACHE = { "Cache-Control": "no-store" };
@@ -13,7 +13,7 @@ export async function GET(req: NextRequest) {
   if (!u) return NextResponse.json({ ...asas, pengguna: null, stor: await bacaAwam() }, { status: 401, headers: TANPA_CACHE });
   catatAktif(u.id).catch(() => {});
   const { stor, ditapis } = tapisStor(u, await bacaSemua());
-  return NextResponse.json({ ...asas, pengguna: { id: u.id }, ditapis, stor }, { headers: TANPA_CACHE });
+  return NextResponse.json({ ...asas, pengguna: { id: u.id, tag: tagBaris(u.id) }, ditapis, stor }, { headers: TANPA_CACHE });
 }
 
 export async function POST(req: NextRequest) {
@@ -25,6 +25,10 @@ export async function POST(req: NextRequest) {
     const b = await req.json();
     ops = Array.isArray(b?.ops) ? b.ops : [];
     tempat = String(b?.tempat || "").slice(0, 40);
+    // Baris gilir milik pengguna lain (cth. pelayar dikongsi): tolak supaya tidak ditulis atas nama sesi ini
+    if (b?.tag !== undefined && !tagBarisSah(u.id, b.tag)) {
+      return NextResponse.json({ ralat: "Perubahan tertunggak ini bukan milik pengguna yang log masuk.", bukanMilik: true }, { status: 409, headers: TANPA_CACHE });
+    }
   } catch {
     return NextResponse.json({ ralat: "Permintaan tidak sah." }, { status: 400, headers: TANPA_CACHE });
   }

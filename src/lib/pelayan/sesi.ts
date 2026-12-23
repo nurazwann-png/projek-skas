@@ -1,5 +1,6 @@
 // Sesi log masuk: kuki HttpOnly bertandatangan (JWT HS256). Identiti datang daripada Google (ID token),
 // atau daripada akaun demo apabila MOD_DEMO=1 (pembangunan sahaja).
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { SignJWT, jwtVerify, createRemoteJWKSet } from "jose";
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
@@ -17,6 +18,17 @@ function rahsia(): Uint8Array {
   if (process.env.NODE_ENV === "production") throw new Error("SESSION_SECRET (sekurang-kurangnya 32 aksara) belum ditetapkan.");
   if (!g.__ppdRahsia) g.__ppdRahsia = crypto.getRandomValues(new Uint8Array(48));
   return g.__ppdRahsia;
+}
+
+/** Tag baris gilir luar talian: hanya pengguna itu sendiri menerimanya (GET /api/stor). Perubahan tertunggak di pelayar
+ *  membawa tag pemiliknya, jadi baris gilir yang ditanam oleh pengguna lain tidak akan diterima di bawah sesi orang lain. */
+export function tagBaris(uid: string): string {
+  return createHmac("sha256", rahsia()).update("baris:" + uid).digest("base64url").slice(0, 32);
+}
+export function tagBarisSah(uid: string, tag: unknown): boolean {
+  if (typeof tag !== "string" || !tag) return false;
+  const a = Buffer.from(tag), b = Buffer.from(tagBaris(uid));
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 async function tandatangan(muatan: Record<string, unknown>, saat: number) {

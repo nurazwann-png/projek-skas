@@ -20,7 +20,7 @@ export async function namaDiSekolah(kod: string): Promise<string[]> {
 const bolehApp = (u: PenggunaStor) => !(Array.isArray(u.apps) && u.apps.length && !u.apps.includes("pbppp"));
 
 export async function aksesPbppp(u: PenggunaStor): Promise<boolean> {
-  if (!bolehApp(u)) return false;
+  if (!bolehApp(u) || u.belumSah) return false;
   return u.roles.includes("superadmin") || (await orgPejabat()).has(u.kodSekolah);
 }
 export const adminPbppp = (u: PenggunaStor) => u.roles.includes("superadmin") || u.roles.includes("admin_pbppp");
@@ -32,7 +32,7 @@ export async function pegawaiPbppp(): Promise<{ id: string; nama: string; jawata
   ]);
   // Profil Saya (ppd_profil) ialah sumber utama; nilai yang diisi Admin PBPPP (pbppp_pegawai) mengatasinya
   return pengguna
-    .filter((u) => bolehApp(u) && pejabat.has(u.kodSekolah))
+    .filter((u) => bolehApp(u) && !u.belumSah && pejabat.has(u.kodSekolah))
     .map((u) => ({
       id: u.id, nama: u.nama,
       jawatan: info[u.id]?.jawatan || teks(profil?.[u.id]?.jawatan, 80),

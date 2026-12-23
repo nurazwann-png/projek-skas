@@ -130,7 +130,7 @@ const TOPIK: Topik[] = [
       "Klik nama anda di penjuru kanan atas.",
       "Pilih \"Urus Pengguna & Peranan\" (Superadmin) atau \"Urus Peranan Pentadbir Sekolah\" (Admin).",
       "Cari pengguna, kemudian tandakan atau buang peranan dan simpan.",
-      "Admin SK@S, e-Fasiliti dan SPM juga mengurus akaun pengguna sekolah dalam skop aplikasinya: dalam tab Pengguna Sekolah, pilih sekolah untuk mendaftar pengguna baharu, atau tekan \"Ubah\" (nama/emel), \"Pindah\" atau \"Nyahaktif\" pada baris pengguna.",
+      "Admin SK@S, e-Fasiliti dan SPM juga mengurus akaun pengguna sekolah dalam skop aplikasinya: dalam tab Pengguna Sekolah, pilih sekolah untuk mendaftar pengguna baharu, atau tekan \"Ubah\" (nama; emel hanya oleh Superadmin), \"Pindah\" atau \"Nyahaktif\" pada baris pengguna.",
     ],
     nota: "Peranan Admin dan Superadmin memerlukan emel @moe.gov.my. Admin tidak boleh menukar peranan sendiri.",
   },

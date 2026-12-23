@@ -50,7 +50,8 @@ export function skop(a: AktorSkop, org: OrgSkop[]) {
   const o = org.find((x) => x.kod === a.kodSekolah);
   const sa = r.has("superadmin");
   const admin = (app: string) => sa || r.has("admin_" + app);
-  const pejabat = o?.jenis === "Pejabat";
+  // Akaun belum disahkan TIDAK dikira pegawai PPD walaupun mendaftar di pejabat (perlu kelulusan Superadmin)
+  const pejabat = o?.jenis === "Pejabat" && !a.belumSah;
   return {
     uid: a.id,
     // Akaun belum disahkan: data diri sahaja (tiada rakan sekolah, tiada data sekolah)

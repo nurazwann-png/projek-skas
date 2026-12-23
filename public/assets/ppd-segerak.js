@@ -80,11 +80,31 @@
   }
 
   const salin = {};          // keadaan terakhir yang diketahui pelayan (atau sedang dalam baris gilir)
-  let baris = baca(K_BARIS); // op yang belum disahkan pelayan
-  if (!Array.isArray(baris)) baris = [];
+  // Baris gilir: { uid, tag, ops }. Tag dikeluarkan oleh pelayan kepada pemilik sahaja; baris gilir tanpa tag
+  // (format lama atau ditanam) dibuang, dan pelayan menolak tag yang bukan milik sesi semasa (409).
+  const simpananBaris = baca(K_BARIS);
+  const sahBaris = simpananBaris && !Array.isArray(simpananBaris) && Array.isArray(simpananBaris.ops) && simpananBaris.tag && simpananBaris.uid;
+  let baris = sahBaris ? simpananBaris.ops : []; // op yang belum disahkan pelayan
+  let pemilikBaris = sahBaris ? { uid: simpananBaris.uid, tag: simpananBaris.tag } : null;
+  if (simpananBaris && !sahBaris) buangMentah(K_BARIS);
   let luarTalian = false, sedangHantar = 0, masa = null;
   const keadaan = { demo: false, clientId: null };
-  const simpanBaris = () => { baris.length ? tulisMentah(K_BARIS, baris) : buangMentah(K_BARIS); lukisPetunjuk(); };
+  const simpanBaris = () => {
+    if (baris.length && pemilikBaris) tulisMentah(K_BARIS, { uid: pemilikBaris.uid, tag: pemilikBaris.tag, ops: baris });
+    else { buangMentah(K_BARIS); if (!baris.length) pemilikBaris = null; }
+    lukisPetunjuk();
+  };
+  // Pemilik bagi op baharu: sesi semasa (tag daripada respons pelayan terakhir)
+  const pemilikSemasa = () => { const s = baca(K_SESI); return s && s.uid && s.tag ? { uid: s.uid, tag: s.tag } : null; };
+  const buangBaris = () => { baris = []; pemilikBaris = null; buangMentah(K_BARIS); lukisPetunjuk(); };
+  // Semua salinan data pada peranti (log keluar / sesi tamat di komputer kongsi)
+  // (Data PBPPP pengguna sendiri tidak dibuang: ia disimpan pada peranti mengikut uid dan mungkin belum disandarkan.)
+  const DATA_TEMPATAN = ['skas_intervensi'], AWALAN_TEMPATAN = ['ppd_pbppp_seliaan:'];
+  function kosongkanData(kekal) {
+    const ks = kunciKongsiTempatan().concat(DATA_TEMPATAN);
+    try { for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (AWALAN_TEMPATAN.some(a => k.startsWith(a))) ks.push(k); } } catch {}
+    ks.forEach(k => { if (!kekal || !kekal.includes(k)) { buangMentah(k); delete salin[k]; } });
+  }
 
   function xhr(kaedah, url, badan) {
     const x = new XMLHttpRequest();
@@ -122,17 +142,22 @@
   function tetapSesi(j) {
     if (j && j.pengguna && j.pengguna.id) {
       const s = baca(K_SESI);
-      if (!s || s.uid !== j.pengguna.id) tulisMentah(K_SESI, { uid: j.pengguna.id, t: Date.now() });
+      if (!s || s.uid !== j.pengguna.id || s.tag !== j.pengguna.tag) {
+        // Pengguna lain pada pelayar ini: buang salinan data pengguna sebelumnya
+        if (s && s.uid && s.uid !== j.pengguna.id) kosongkanData(Object.keys((j && j.stor) || {}));
+        tulisMentah(K_SESI, { uid: j.pengguna.id, tag: j.pengguna.tag || null, t: Date.now() });
+      }
     } else buangMentah(K_SESI);
   }
 
   // Muat segerak (menyekat) supaya skrip aplikasi selepas ini melihat data terkini
   function muat() {
     if (baris.length) {
-      const r = xhr('POST', '/api/stor', { ops: baris, tempat: TEMPAT });
+      const r = xhr('POST', '/api/stor', { ops: baris, tempat: TEMPAT, tag: pemilikBaris && pemilikBaris.tag });
       if (!r) { luarTalian = true; ambilSalin(); return false; }
       if (r.status === 200) { baris = []; simpanBaris(); }
-      // 401: sesi tamat; baris gilir dikekalkan dan dihantar selepas log masuk semula
+      else if (r.status === 409) buangBaris(); // milik pengguna lain: jangan sekali-kali dihantar di bawah sesi ini
+      // 401: sesi tamat; baris gilir dikekalkan dan dihantar selepas pemiliknya log masuk semula
     }
     const r = xhr('GET', '/api/stor');
     if (!r || !r.j) { luarTalian = true; ambilSalin(); return false; }
@@ -141,10 +166,11 @@
     // Data contoh hanya dijana oleh pelayar dalam mod demo; sistem sebenar bermula kosong
     // Data ditapis ikut skop: senarai kosong di pelayar tidak bermakna pangkalan data kosong, jadi jangan jana data contoh
     window.PPD_TANPA_BENIH = !keadaan.demo || !!r.j.ditapis;
-    if (r.status === 200) { guna(r.j, true); tetapSesi(r.j); }
+    if (r.status === 200) { tetapSesi(r.j); guna(r.j, true); }
     else {
+      // Tidak log masuk: hanya data awam dikekalkan; salinan data peribadi pada peranti dibuang
+      if (!keadaan.demo) kosongkanData(Object.keys(r.j.stor || {}));
       guna(r.j, false);
-      if (!keadaan.demo) { buangMentah('ppd_users'); salin.ppd_users = bentuk('ppd_users', null); }
       tetapSesi(null);
       ambilSalin();
     }
@@ -158,6 +184,11 @@
     const op = beza(k, salin[k] || { item: {}, tertib: null }, baru);
     salin[k] = baru;
     if (!op) return;
+    // Op hanya dibaris gilir atas nama sesi semasa; baris gilir pengguna lain tidak dicampur
+    const pemilik = pemilikSemasa();
+    if (!pemilik) return;
+    if (pemilikBaris && pemilikBaris.uid !== pemilik.uid) { baris = []; sedangHantar = 0; }
+    if (!baris.length) pemilikBaris = pemilik;
     // Gabung dengan op terakhir bagi kunci yang sama jika ia belum dalam penghantaran
     const akhir = baris.length > sedangHantar ? baris[baris.length - 1] : null;
     if (akhir && akhir.k === k) {
@@ -184,8 +215,9 @@
     if (sedangHantar || !baris.length || !baca(K_SESI)) return;
     const n = baris.length; sedangHantar = n;
     try {
-      const res = await fetch('/api/stor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops: baris.slice(0, n), tempat: TEMPAT }) });
+      const res = await fetch('/api/stor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops: baris.slice(0, n), tempat: TEMPAT, tag: pemilikBaris && pemilikBaris.tag }) });
       if (res.status === 401) { sedangHantar = 0; keWelcome(); return; } // baris gilir dikekalkan; dihantar selepas log masuk semula
+      if (res.status === 409) { sedangHantar = 0; buangBaris(); location.reload(); return; } // milik pengguna lain
       if (!res.ok) throw new Error('pelayan ' + res.status);
       const j = await res.json();
       baris = baris.slice(n); sedangHantar = 0; luarTalian = false; simpanBaris();
@@ -304,6 +336,7 @@
     google: async kredensial => selepasMasuk(await pos('/api/auth/google', { kredensial })),
     demoMasuk: async emel => selepasMasuk(await pos('/api/auth/demo', { emel })),
     daftar: async d => selepasMasuk(await pos('/api/auth/daftar', d)),
-    keluar() { xhr('POST', '/api/auth/keluar', {}); buangMentah(K_SESI); },
+    // Log keluar: buang sesi, baris gilir dan semua salinan data pada peranti (komputer kongsi)
+    keluar() { xhr('POST', '/api/auth/keluar', {}); buangBaris(); kosongkanData(['ppd_organisasi']); buangMentah(K_SESI); },
   };
 })();

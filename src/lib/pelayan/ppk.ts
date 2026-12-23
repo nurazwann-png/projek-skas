@@ -3,6 +3,7 @@
 import { bacaKoleksi, type PenggunaStor } from "./stor";
 
 export async function pegawaiPpd(aktor: PenggunaStor): Promise<boolean> {
+  if (aktor.belumSah) return false;
   if (aktor.apps?.length && !aktor.apps.includes("ppk")) return false;
   if (aktor.roles.some((r) => r === "superadmin" || r === "admin_ppk")) return true;
   const org = (await bacaKoleksi<{ kod: string; jenis?: string }[]>("ppd_organisasi")) || [];

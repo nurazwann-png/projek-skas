@@ -65,12 +65,26 @@
   function besar(v) { return String(v ?? '').replace(/\s+/g, ' ').trim().toLocaleUpperCase('ms-MY'); }
   const kodBesar = v => String(v ?? '').replace(/\s+/g, '').toUpperCase();
 
-  function organisasi() {
-    const list = read(ORG_KEY);
-    return (Array.isArray(list) && list.length ? list : DEFAULT_ORG)
-      .map(o => ({ kod: kodBesar(o.kod), nama: besar(o.nama), lokasi: LOKASI.includes(o.lokasi) ? o.lokasi : 'Bandar', jenis: JENIS_ORG.includes(o.jenis) ? o.jenis : 'Sekolah' }));
+  // Cache dikunci pada rentetan mentah localStorage: tidak dihurai semula selagi data tidak berubah.
+  // (Tanpa cache, users() menghurai ppd_organisasi bagi SETIAP pengguna, dan findById dipanggil beribu kali
+  //  semasa SK@S membina senarai sekolah: paparan daerah tergantung beberapa minit.) Pemanggil sentiasa
+  //  menerima salinan, jadi mengubah objek yang dipulangkan tidak merosakkan cache.
+  const mentah = key => { try { return localStorage.getItem(key); } catch { return null; } };
+  let cacheOrg = { raw: undefined, list: [], ikutKod: new Map() };
+  function orgAsas() {
+    const raw = mentah(ORG_KEY);
+    if (raw !== cacheOrg.raw) {
+      let list = null; try { list = raw ? JSON.parse(raw) : null; } catch {}
+      const norm = (Array.isArray(list) && list.length ? list : DEFAULT_ORG)
+        .map(o => ({ kod: kodBesar(o.kod), nama: besar(o.nama), lokasi: LOKASI.includes(o.lokasi) ? o.lokasi : 'Bandar', jenis: JENIS_ORG.includes(o.jenis) ? o.jenis : 'Sekolah' }));
+      const ikutKod = new Map();
+      norm.forEach(o => { if (!ikutKod.has(o.kod)) ikutKod.set(o.kod, o); });
+      cacheOrg = { raw, list: norm, ikutKod };
+    }
+    return cacheOrg;
   }
-  function orgByKod(kod) { const k = kodBesar(kod); return organisasi().find(o => o.kod === k) || null; }
+  function organisasi() { return orgAsas().list.map(o => ({ ...o })); }
+  function orgByKod(kod) { const o = orgAsas().ikutKod.get(kodBesar(kod)); return o ? { ...o } : null; }
   // Analitik SPM hanya untuk sekolah menengah (SMK dan setaraf) serta pegawai PPD; SK dan SJK tidak menduduki SPM.
   const sekolahMenengah = nama => /^(SMK|SMKA|SMA|SM|SMT|SMS|SBP|KOLEJ|MRSM)\b/.test(besar(nama));
   // Akses kad aplikasi (Superadmin: semua):
@@ -87,6 +101,8 @@
     if (r.includes('superadmin') || r.includes('admin_' + app)) return true;
     const o = orgByKod(u.kodSekolah);
     const pejabat = o ? o.jenis === 'Pejabat' : /^(PPD|JPN)\b/.test(besar(u.org));
+    // Akaun pejabat belum disahkan: tiada akses pegawai PPD sehingga Superadmin mengesahkan
+    if ((app === 'ppk' || app === 'pbppp') && u.belumSah) return false;
     const namaSekolah = o ? o.nama : besar(u.org);
     if (app === 'ppk' || app === 'pbppp') return pejabat;
     if (app === 'skas') return !pejabat;
@@ -101,12 +117,23 @@
     return { ...u, nama: besar(u.nama), kodSekolah: o ? o.kod : kodBesar(u.kodSekolah), org: o ? o.nama : besar(u.org), roles: [...(u.roles || [])] };
   };
 
-  function users() {
-    const list = read(USERS_KEY);
-    const base = Array.isArray(list) && list.length ? list : DEFAULT_USERS;
-    // Akaun lama tanpa kod: padankan melalui nama organisasi
-    return base.map(u => u.kodSekolah ? u : { ...u, kodSekolah: (organisasi().find(o => o.nama === besar(u.org)) || {}).kod || '' }).map(seragam);
+  let cacheUsers = { raw: undefined, org: undefined, list: [], ikutId: new Map() };
+  function usersAsas() {
+    const raw = mentah(USERS_KEY), org = orgAsas().raw;
+    if (raw !== cacheUsers.raw || org !== cacheUsers.org) {
+      let list = null; try { list = raw ? JSON.parse(raw) : null; } catch {}
+      const base = Array.isArray(list) && list.length ? list : DEFAULT_USERS;
+      const orgList = orgAsas().list;
+      // Akaun lama tanpa kod: padankan melalui nama organisasi
+      const norm = base.map(u => u.kodSekolah ? u : { ...u, kodSekolah: (orgList.find(o => o.nama === besar(u.org)) || {}).kod || '' }).map(seragam);
+      const ikutId = new Map();
+      norm.forEach(u => { if (!ikutId.has(u.id)) ikutId.set(u.id, u); });
+      cacheUsers = { raw, org, list: norm, ikutId };
+    }
+    return cacheUsers;
   }
+  const salinUser = u => ({ ...u, roles: [...u.roles] });
+  function users() { return usersAsas().list.map(salinUser); }
   function saveUsers(list) { write(USERS_KEY, list.map(seragam)); }
 
   // Pendaftaran kali pertama oleh pengguna sendiri
@@ -127,7 +154,7 @@
 
   function normEmail(e) { return String(e || '').trim().toLowerCase(); }
   function findByEmail(emel) { const e = normEmail(emel); return users().find(u => normEmail(u.emel) === e) || null; }
-  function findById(id) { return users().find(u => u.id === id) || null; }
+  function findById(id) { const u = usersAsas().ikutId.get(id); return u ? salinUser(u) : null; }
 
   function levelsFor(u) {
     if (!u) return [];
@@ -237,7 +264,7 @@
         'sekolah-ubah': `mengemas kini maklumat <b>${esc(e.sasaranNama)}</b>`,
         'sekolah-padam': `memadam <b>${esc(e.sasaranNama)}</b> daripada senarai sekolah`,
         padam: `memadam akaun <b>${esc(e.sasaranNama)}</b>`,
-        'pindah-sekolah': `memindahkan <b>${esc(e.sasaranNama)}</b> dari <b>${esc(e.dari)}</b> ke <b>${esc(e.ke)}</b>${e.peranan && e.peranan.length ? ` (peranan ditarik: ${esc(e.peranan.map(r => ROLES[r] ? ROLES[r].label : r).join(', '))})` : ''}`,
+        'pindah-sekolah': `memindahkan <b>${esc(e.sasaranNama)}</b> dari <b>${esc(e.dari)}</b> ke <b>${esc(e.ke)}</b>${Array.isArray(e.peranan) && e.peranan.length ? ` (peranan ditarik: ${esc(e.peranan.map(r => ROLES[r] ? ROLES[r].label : r).join(', '))})` : ''}`,
         'keluar-daerah': `menandakan <b>${esc(e.sasaranNama)}</b> ${esc(e.ke)} (dari <b>${esc(e.dari)}</b>); akaun tidak lagi boleh log masuk`,
         'mohon-pindah': `memohon tukar sekolah`,
         'tolak-pindah': `menolak permohonan tukar sekolah <b>${esc(e.sasaranNama)}</b>`,
@@ -247,8 +274,9 @@
         'ubah-akaun': `mengemas kini akaun <b>${esc(e.sasaranNama)}</b>${e.namaLama ? ` (nama asal: ${esc(e.namaLama)})` : ''}${e.emelBaru ? ` (emel: ${esc(e.emelLama)} → ${esc(e.emelBaru)})` : ''}`,
         'ppk-eksport-pol': `mengeksport senarai Pelan Operasi Latihan <b>${esc(e.sasaranNama)}</b>`,
       }[e.tindakan] || esc(e.tindakan);
-      const masa = new Date(e.t).toLocaleString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-      return `<div class="aud-row aud-${e.tindakan}"><span class="aud-dot"></span><div><div class="aud-t">${esc(e.olehNama)} ${ayat}</div>
+      const masa = new Date(Number(e.t) || 0).toLocaleString('ms-MY', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const kelas = String(e.tindakan || '').replace(/[^a-z0-9-]/gi, '');
+      return `<div class="aud-row aud-${kelas}"><span class="aud-dot"></span><div><div class="aud-t">${esc(e.olehNama)} ${ayat}</div>
         <div class="aud-m">${masa} · melalui ${TEMPAT[e.tempat] || esc(e.tempat)}${e.olehTahap && LEVELS[e.olehTahap] ? ' · sebagai ' + LEVELS[e.olehTahap].label : ''}</div></div></div>`;
     }).join('');
   }
@@ -267,7 +295,9 @@
     const u = findByEmail(emel);
     if (!u) return { ok: false };
     const level = defaultLevel(u);
-    write(SESSION_KEY, { uid: u.id, level, t: Date.now() });
+    const s0 = read(SESSION_KEY);
+    // Kekalkan tag baris gilir (ppd-segerak.js) bagi pengguna yang sama
+    write(SESSION_KEY, { ...(s0 && s0.uid === u.id ? s0 : {}), uid: u.id, level, t: Date.now() });
     try { localStorage.removeItem('ppd_dalat_user'); } catch {}
     return { ok: true, user: u, level };
   }

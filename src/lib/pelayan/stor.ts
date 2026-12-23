@@ -255,6 +255,13 @@ export async function tambahAudit(e: Record<string, unknown> & { t: number; oleh
 }
 
 /* ── Penulisan daripada pelayar ─────────────────────────────────────────── */
+// Tindakan audit yang boleh dihantar oleh pelayar (selainnya ditulis oleh pelayan sahaja).
+const AUDIT_PELAYAR: Record<string, (aktor: PenggunaStor, e: Record<string, unknown>) => boolean> = {
+  "daftar-sendiri": (aktor, e) => e.sasaranId === aktor.id,
+  "sekolah-tambah": (aktor) => aktor.roles.includes("superadmin"),
+  "sekolah-ubah": (aktor) => aktor.roles.includes("superadmin"),
+  "sekolah-padam": (aktor) => aktor.roles.includes("superadmin"),
+};
 export interface Op {
   k: string;
   set?: Record<string, unknown>;
@@ -292,11 +299,14 @@ function semakPengguna(aktor: PenggunaStor, lama: PenggunaStor | undefined, baru
     const tanpaNama = (u: PenggunaStor) => ({ ...tanpa(u), nama: undefined });
     const namaSahaja = lama.id === aktor.id && sama(tanpaNama(lama), tanpaNama(baru))
       && sama([...(lama.roles || [])].sort(), [...(baru.roles || [])].sort()) && bersihNama(baru.nama).length >= 3;
-    // Admin aplikasi: nama dan emel pengguna sekolah dalam skopnya (sekolah ditukar melalui Pindah)
-    const tanpaNamaEmel = (u: PenggunaStor) => ({ ...tanpa(u), nama: undefined, emel: undefined });
-    const adminUbah = bolehUrusAkaun(aktor, lama, org) && sama(tanpaNamaEmel(lama), tanpaNamaEmel(baru))
-      && bersihNama(baru.nama).length >= 3 && emelRasmi(baru.emel);
-    if (!namaSahaja && !adminUbah) return "Hanya Superadmin boleh mengubah maklumat pengguna ini.";
+    // Admin aplikasi: NAMA pengguna sekolah dalam skopnya sahaja. Emel ialah identiti log masuk; menukarnya boleh
+    // mengambil alih akaun (dan peranan dalam aplikasi lain), jadi hanya Superadmin boleh menukar emel.
+    const adminUbah = bolehUrusAkaun(aktor, lama, org) && sama(tanpaNama(lama), tanpaNama(baru))
+      && sama([...(lama.roles || [])].sort(), [...(baru.roles || [])].sort()) && bersihNama(baru.nama).length >= 3;
+    if (!namaSahaja && !adminUbah) {
+      if (String(lama.emel || "").toLowerCase() !== String(baru.emel || "").toLowerCase()) return "Hanya Superadmin boleh menukar emel pengguna.";
+      return "Hanya Superadmin boleh mengubah maklumat pengguna ini.";
+    }
   }
   const appAdmin = new Set(aktor.roles.filter((r) => r.startsWith("admin_")).map((r) => r.slice(6)));
   const a = new Set(lama?.roles || []), b = new Set(baru?.roles || []);
@@ -311,6 +321,7 @@ function semakPengguna(aktor: PenggunaStor, lama: PenggunaStor | undefined, baru
 
 type LatihanStor = { pemilik?: string; aliran?: Aliran; kuota?: unknown; pesertaDilepas?: unknown; log?: unknown[]; semakanAi?: { cap?: string }; laporan?: { hadir?: number; aktiviti?: string; refleksi?: string; opr?: { ringkasan?: string }; gambar?: unknown[] } };
 async function semakLatihan(q: Pertanyaan, aktor: PenggunaStor, set: [string, unknown][], del: string[]): Promise<string | null> {
+  if (aktor.belumSah) return "Akaun anda belum disahkan.";
   if (aktor.apps?.length && !aktor.apps.includes("ppk")) return "Akaun ini tiada akses Analisis PPK.";
   const admin = aktor.roles.includes("superadmin") || aktor.roles.includes("admin_ppk");
   if (!admin) {
@@ -516,12 +527,22 @@ export async function tulis(aktor: PenggunaStor, ops: Op[], tempatAsal = ""): Pr
       }
 
       if (koleksi === "ppd_audit") {
-        // Log audit: tambah sahaja, atas nama pelaku sebenar; pemadaman (had 500 di pelayar) diabaikan
-        for (const [id, v] of set) {
-          const e = v as { olehId?: string | null; tindakan?: string };
-          if (e && e.olehId && e.olehId !== aktor.id) continue;
-          if (e && ["beri", "tarik", "padam", "daftar"].includes(String(e.tindakan))) continue; // ditulis oleh pelayan
-          await q.query(`INSERT INTO stor_item (koleksi, id, nilai, oleh) VALUES ($1, $2, $3::jsonb, $4) ON CONFLICT DO NOTHING`, [koleksi, id, JSON.stringify(v), aktor.id]);
+        // Log audit: kebanyakan entri ditulis oleh pelayan sendiri. Daripada pelayar hanya tindakan dalam senarai
+        // AUDIT_PELAYAR diterima, dan pelaku, masa serta medan dibina semula di pelayan (tidak boleh dipalsukan).
+        for (const [, v] of set) {
+          const e = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
+          const tindakan = String(e.tindakan || "");
+          const syarat = AUDIT_PELAYAR[tindakan];
+          if (!syarat || !syarat(aktor, e)) continue;
+          const kini = Date.now();
+          const t = Math.abs(Number(e.t) - kini) < 86400000 ? Math.trunc(Number(e.t)) : kini;
+          const teks = (x: unknown, n: number) => (typeof x === "string" ? x.slice(0, n) : undefined);
+          const entri = {
+            t, olehId: aktor.id, olehNama: aktor.nama, olehTahap: superadmin ? "superadmin" : aktor.roles.some(perananTinggi) ? "admin" : "pengguna",
+            tempat: (teks(e.tempat, 30) || "").replace(/[^a-z0-9-]/gi, ""), tindakan,
+            sasaranId: teks(e.sasaranId, 80), sasaranNama: teks(e.sasaranNama, 200), kodSekolah: teks(e.kodSekolah, 20),
+          };
+          await q.query(`INSERT INTO stor_item (koleksi, id, nilai, oleh) VALUES ($1, $2, $3::jsonb, $4) ON CONFLICT DO NOTHING`, [koleksi, `${t}:${aktor.id}`, JSON.stringify(entri), aktor.id]);
         }
         continue;
       }
@@ -844,6 +865,10 @@ export async function sahkanPendaftaran(aktor: PenggunaStor, uid: string, terima
     if (!u) return { ok: false as const, mesej: "Pengguna tidak dijumpai." };
     if (!u.belumSah) return { ok: false as const, mesej: "Pengguna ini sudah disahkan." };
     if (!bolehUrusSekolah(aktor, u)) return { ok: false as const, mesej: "Hanya Pentadbir sekolah ini, Admin atau Superadmin boleh mengesahkan pendaftaran." };
+    // Pendaftaran di pejabat PPD memberi akses data seluruh daerah: Superadmin sahaja yang boleh mengesahkan
+    const o = await q.query<{ nilai: { jenis?: string } }>(`SELECT nilai FROM stor_item WHERE koleksi = 'ppd_organisasi' AND (id = $1 OR nilai->>'kod' = $1) LIMIT 1`, [u.kodSekolah]);
+    if (terima && o.rows[0]?.nilai?.jenis === "Pejabat" && !aktor.roles.includes("superadmin"))
+      return { ok: false as const, mesej: "Pendaftaran di pejabat PPD hanya boleh disahkan oleh Superadmin." };
     const t = Date.now();
     if (terima) {
       const { belumSah: _b, ...baki } = u;

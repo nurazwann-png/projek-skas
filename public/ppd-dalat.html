@@ -1862,7 +1862,7 @@ function openUrusPengguna() {
   document.getElementById('upg-terang').textContent = upgSuper
     ? 'Superadmin menetapkan Admin dan Pentadbir Sekolah bagi semua aplikasi. Admin setiap aplikasi boleh menetapkan Pentadbir Sekolah aplikasinya sendiri. Semua pengguna mempunyai akses Pengguna Biasa.'
     : upgAkaun
-      ? `Sebagai Admin ${appAdmin.join(', ')}, anda mengurus pengguna sekolah yang menggunakan ${appAdmin.length > 1 ? 'aplikasi tersebut' : 'aplikasi ini'}: daftar, ubah nama/emel, pindah antara sekolah, nyahaktif, dan peranan Pentadbir Sekolah ${appAdmin.length > 1 ? 'aplikasi tersebut' : 'aplikasi ini'}. Pegawai PPD dan pemegang peranan Admin diurus oleh Superadmin.`
+      ? `Sebagai Admin ${appAdmin.join(', ')}, anda mengurus pengguna sekolah yang menggunakan ${appAdmin.length > 1 ? 'aplikasi tersebut' : 'aplikasi ini'}: daftar, ubah nama, pindah antara sekolah, nyahaktif, dan peranan Pentadbir Sekolah ${appAdmin.length > 1 ? 'aplikasi tersebut' : 'aplikasi ini'}. Pegawai PPD dan pemegang peranan Admin diurus oleh Superadmin.`
       : `Sebagai Admin ${appAdmin.join(', ')}, anda boleh memberi atau menarik peranan Pentadbir Sekolah bagi ${appAdmin.length > 1 ? 'aplikasi tersebut' : 'aplikasi ini'} sahaja. Pendaftaran dan pemadaman pengguna diurus oleh Superadmin.`;
   upgTab = upgSuper ? 'ppd' : 'sekolah'; upgKod = null;
   tunjukPaneUpg();
@@ -1947,7 +1947,7 @@ function renderUrusPengguna() {
       <div class="upg-top">
         <span class="upg-av" style="background:${A.LEVELS[top].color}">${A.esc(A.initials(u.nama))}</span>
         <div style="min-width:0"><div class="upg-n">${A.esc(u.nama)}${u.belumSah ? '<span class="upg-lencana">Belum disahkan</span>' : ''}${isMe ? ' <span class="rchip" style="--lv:var(--gold)">Anda</span>' : ''}</div><div class="upg-e">${A.esc(u.emel)} · ${u.kodSekolah ? `<b>${A.esc(u.kodSekolah)}</b> ` : ''}${A.esc(u.org || '—')}</div>${upgAktif ? `<div class="upg-aktif${tidakAktif(u) ? ' lama' : ''}">${teksAktif(upgAktif[u.id])}</div>` : ''}</div>
-        ${urusAkaun ? `<button type="button" class="upg-pindah" data-ubah="${A.esc(u.id)}" title="Betulkan nama atau emel">Ubah</button>` : ''}
+        ${urusAkaun ? `<button type="button" class="upg-pindah" data-ubah="${A.esc(u.id)}" title="${upgSuper ? 'Betulkan nama atau emel' : 'Betulkan nama'}">Ubah</button>` : ''}
         ${urusAkaun ? `<button type="button" class="upg-pindah" data-pindah="${A.esc(u.id)}" title="${upgSuper ? 'Pindah ke sekolah atau pejabat lain' : 'Pindah ke sekolah lain dalam skop aplikasi anda'}">Pindah</button>` : ''}
         ${isMe || !urusAkaun ? '' : `<button type="button" class="upg-del" data-nyah="${A.esc(u.id)}">Nyahaktif</button>`}
       </div>
