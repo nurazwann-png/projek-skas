@@ -147,7 +147,9 @@
       if (!s || s.uid !== j.pengguna.id || s.tag !== j.pengguna.tag) {
         // Pengguna lain pada pelayar ini: buang salinan data pengguna sebelumnya
         if (s && s.uid && s.uid !== j.pengguna.id) kosongkanData(Object.keys((j && j.stor) || {}));
-        tulisMentah(K_SESI, { uid: j.pengguna.id, tag: j.pengguna.tag || null, t: Date.now() });
+        // Pengguna yang sama: kekalkan peranan aktif (level) yang dipilih
+        const sama = s && s.uid === j.pengguna.id ? { level: s.level } : {};
+        tulisMentah(K_SESI, { ...sama, uid: j.pengguna.id, tag: j.pengguna.tag || null, t: Date.now() });
       }
     } else buangMentah(K_SESI);
   }

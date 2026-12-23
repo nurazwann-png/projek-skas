@@ -306,7 +306,9 @@
     if (!s) return;
     const u = findById(s.uid);
     if (!levelsFor(u).includes(level)) return;
-    write(SESSION_KEY, { ...s, level });
+    // Tulis di atas rekod mentah: session() tidak membawa tag baris gilir (ppd-segerak.js). Tanpa tag, sesi
+    // dicipta semula pada muatan halaman seterusnya dan peranan pilihan kembali kepada tahap lalai.
+    write(SESSION_KEY, { ...(read(SESSION_KEY) || {}), uid: s.uid, level });
   }
   function logout(semua) {
     if (window.PPDSegerak) window.PPDSegerak.keluar(semua === true);
