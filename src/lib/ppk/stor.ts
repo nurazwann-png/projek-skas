@@ -3,7 +3,7 @@
 //     ditulis ke localStorage dan disegerak ke pelayan oleh ppd-segerak.js (Admin Analisis PPK sahaja).
 // (b) Peti tempatan: data 7 set, kehadiran kursus dan snapshot kitaran individu, DISULITKAN dengan PIN
 //     (PBKDF2 + AES-GCM) dan disimpan dalam IndexedDB pelayar ini sahaja. Data tidak pernah dihantar ke pelayan;
-//     hanya kunci pemulihan (tanpa data) disimpan di pelayan untuk pemulihan PIN melalui log masuk semula Google.
+//     hanya kunci pemulihan (tanpa data) disimpan di pelayan untuk pemulihan PIN dengan kelulusan Admin.
 import type { DataSet, Peraturan, SektorId } from "./jenis";
 import type { Kaedah3P, Peringkat } from "./kpm";
 
@@ -57,11 +57,15 @@ async function idb<T>(mod: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequ
   });
 }
 // v1 (lama): data disulitkan terus dengan kunci daripada PIN (tidak boleh dipulihkan).
-// v2: data disulitkan dengan kunci data (DK) rawak; DK dibungkus dengan PIN, dan dengan kunci pemulihan yang disimpan
-//     di pelayan (/api/ppk/pulih). Pelayan tidak pernah menerima data, jadi kunci pemulihan sahaja tidak membuka apa-apa.
+// v2: data disulitkan dengan kunci data (DK) rawak. DK dibungkus dengan:
+//     - PIN pegawai;
+//     - kod pemulihan sekali papar (disimpan sendiri oleh pegawai; tiada salinan di pelayan);
+//     - kunci pemulihan di pelayan (/api/ppk/pulih), yang hanya dikeluarkan kepada pemilik selepas kelulusan Admin.
+//     Pelayan tidak pernah menerima data, jadi kunci pemulihan sahaja tidak membuka apa-apa.
 type RekodV1 = { salt: ArrayBuffer; iv: ArrayBuffer; ct: ArrayBuffer; t: number; v?: undefined };
 type Bungkus = { iv: ArrayBuffer; bk: ArrayBuffer };
-type RekodV2 = { v: 2; iv: ArrayBuffer; ct: ArrayBuffer; t: number; pin: Bungkus & { salt: ArrayBuffer }; pulih?: Bungkus & { kid: string } };
+type BungkusSalt = Bungkus & { salt: ArrayBuffer };
+type RekodV2 = { v: 2; iv: ArrayBuffer; ct: ArrayBuffer; t: number; pin: BungkusSalt; kod?: BungkusSalt; pulih?: Bungkus & { kid: string } };
 type Rekod = RekodV1 | RekodV2;
 
 async function terbitKunci(pin: string, salt: ArrayBuffer) {
@@ -80,7 +84,7 @@ async function bungkus(kunci: CryptoKey, dk: ArrayBuffer): Promise<Bungkus> {
 const buka = (kunci: CryptoKey, b: Bungkus) => crypto.subtle.decrypt({ name: "AES-GCM", iv: b.iv }, kunci, b.bk);
 
 /** Kunci peti yang sedang dibuka (dalam memori sahaja). dk: kunci data mentah, untuk membungkus semula apabila PIN ditukar. */
-export interface KunciPeti { kunci: CryptoKey; dk: ArrayBuffer; pin: RekodV2["pin"]; pulih?: RekodV2["pulih"] }
+export interface KunciPeti { kunci: CryptoKey; dk: ArrayBuffer; pin: BungkusSalt; kod?: BungkusSalt; pulih?: RekodV2["pulih"] }
 
 /** Daftar kunci pemulihan di pelayan. Gagal (luar talian, dsb.) tidak menghalang penyimpanan; pemulihan dicuba semula kemudian. */
 async function daftarPulih(): Promise<{ kunci: CryptoKey; kid: string } | null> {
@@ -99,17 +103,35 @@ export async function tambahPemulihan(k: KunciPeti): Promise<KunciPeti | null> {
   if (!p) return null;
   return { ...k, pulih: { kid: p.kid, ...(await bungkus(p.kunci, k.dk)) } };
 }
-async function kunciDenganPin(dk: ArrayBuffer, pin: string): Promise<RekodV2["pin"]> {
+async function kunciDenganPin(dk: ArrayBuffer, pin: string): Promise<BungkusSalt> {
   const salt = rawak(16);
   return { salt, ...(await bungkus(await terbitKunci(pin, salt), dk)) };
 }
 
-export interface InfoPeti { t: number; bolehPulih: boolean; kid?: string; lama: boolean }
+/* Kod pemulihan: 20 aksara (100 bit) daripada abjad tanpa aksara yang mengelirukan (0/O, 1/I/L), dalam 4 kumpulan. */
+const ABJAD_KOD = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export const normalKod = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+function janaTeksKod() {
+  const b = new Uint8Array(20);
+  let s = "";
+  while (s.length < 20) {
+    crypto.getRandomValues(b);
+    for (const x of b) if (x < 248 && s.length < 20) s += ABJAD_KOD[x % 31]; // elak bias modulo
+  }
+  return s.match(/.{5}/g)!.join("-");
+}
+/** Jana kod pemulihan baharu bagi kunci peti yang terbuka (kod lama tidak lagi sah selepas disimpan). */
+export async function janaKodPemulihan(k: KunciPeti): Promise<{ k: KunciPeti; kod: string }> {
+  const kod = janaTeksKod();
+  return { k: { ...k, kod: await kunciDenganPin(k.dk, normalKod(kod)) }, kod };
+}
+
+export interface InfoPeti { t: number; bolehPulih: boolean; kid?: string; adaKod: boolean; lama: boolean }
 export async function infoPeti(uid: string): Promise<InfoPeti | null> {
   try {
     const r = await idb<Rekod | undefined>("readonly", (s) => s.get(uid));
     if (!r) return null;
-    return r.v === 2 ? { t: r.t, bolehPulih: !!r.pulih, kid: r.pulih?.kid, lama: false } : { t: r.t, bolehPulih: false, lama: true };
+    return r.v === 2 ? { t: r.t, bolehPulih: !!r.pulih, kid: r.pulih?.kid, adaKod: !!r.kod, lama: false } : { t: r.t, bolehPulih: false, adaKod: false, lama: true };
   } catch {
     return null;
   }
@@ -127,7 +149,7 @@ export async function tukarPin(k: KunciPeti, pinBaru: string): Promise<KunciPeti
 export async function simpanPeti(uid: string, k: KunciPeti, isi: IsiPeti) {
   const iv = rawak(12);
   const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k.kunci, new TextEncoder().encode(JSON.stringify(isi)));
-  await idb("readwrite", (s) => s.put({ v: 2, iv, ct, t: Date.now(), pin: k.pin, ...(k.pulih ? { pulih: k.pulih } : {}) } satisfies RekodV2, uid));
+  await idb("readwrite", (s) => s.put({ v: 2, iv, ct, t: Date.now(), pin: k.pin, ...(k.kod ? { kod: k.kod } : {}), ...(k.pulih ? { pulih: k.pulih } : {}) } satisfies RekodV2, uid));
 }
 function bacaIsi(teks: string): IsiPeti {
   const isi = JSON.parse(teks) as IsiPeti;
@@ -142,7 +164,7 @@ export async function bukaPeti(uid: string, pin: string): Promise<{ isi: IsiPeti
     try { dk = await buka(await terbitKunci(pin, r.pin.salt), r.pin); } catch { throw new Error("PIN salah."); }
     const kunci = await kunciAes(dk);
     const isi = bacaIsi(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: r.iv }, kunci, r.ct)));
-    return { isi, k: { kunci, dk, pin: r.pin, pulih: r.pulih } };
+    return { isi, k: { kunci, dk, pin: r.pin, kod: r.kod, pulih: r.pulih } };
   }
   let isi: IsiPeti;
   try {
@@ -162,10 +184,23 @@ export async function pulihPeti(uid: string, kunciPulihB64: string, pinBaru: str
   try { dk = await buka(await kunciAes(dariB64(kunciPulihB64)), r.pulih); } catch { throw new Error("Kunci pemulihan tidak sepadan dengan data tersimpan ini."); }
   const kunci = await kunciAes(dk);
   const isi = bacaIsi(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: r.iv }, kunci, r.ct)));
-  let k: KunciPeti = { kunci, dk, pin: await kunciDenganPin(dk, pinBaru), pulih: r.pulih };
+  let k: KunciPeti = { kunci, dk, pin: await kunciDenganPin(dk, pinBaru), kod: r.kod, pulih: r.pulih };
   k = (await tambahPemulihan(k)) || k; // kunci pemulihan baharu; yang lama kekal sah jika pendaftaran gagal
   await simpanPeti(uid, k, isi);
   return { isi, k };
+}
+/** Pulihkan dengan kod pemulihan, tetapkan PIN baharu dan jana kod pemulihan baharu (kod lama sudah digunakan). */
+export async function pulihDenganKod(uid: string, kod: string, pinBaru: string): Promise<{ isi: IsiPeti; k: KunciPeti; kodBaru: string }> {
+  const r = await idb<Rekod | undefined>("readonly", (s) => s.get(uid));
+  if (!r || r.v !== 2 || !r.kod) throw new Error("Data tersimpan ini tiada kod pemulihan.");
+  let dk: ArrayBuffer;
+  try { dk = await buka(await terbitKunci(normalKod(kod), r.kod.salt), r.kod); } catch { throw new Error("Kod pemulihan salah."); }
+  const kunci = await kunciAes(dk);
+  const isi = bacaIsi(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: r.iv }, kunci, r.ct)));
+  const asas: KunciPeti = { kunci, dk, pin: await kunciDenganPin(dk, pinBaru), pulih: r.pulih };
+  const { k, kod: kodBaru } = await janaKodPemulihan(asas);
+  await simpanPeti(uid, k, isi);
+  return { isi, k, kodBaru };
 }
 export async function padamPeti(uid: string) {
   await idb("readwrite", (s) => s.delete(uid));

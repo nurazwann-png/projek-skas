@@ -771,6 +771,16 @@ export async function bacaKunciPulihPpk(uid: string, kid: string): Promise<Kunci
   const r = await p.query<{ nilai: KunciPulihPpk }>(`SELECT nilai FROM stor_item WHERE koleksi = $1 AND id = $2`, [K_PPK_PULIH, `${uid}:${kid}`]);
   return r.rows[0]?.nilai;
 }
+/** Permohonan pemulihan PIN (satu bagi setiap pengguna). Kunci dikeluarkan sekali sahaja selepas diluluskan, dalam tempoh terhad. */
+export interface MohonPulihPpk {
+  uid: string; kid: string; status: "menunggu" | "lulus" | "tolak" | "selesai";
+  t: number; oleh: string; olehKeputusan?: string; namaKeputusan?: string; tKeputusan?: number; tamat?: number; sebab?: string;
+}
+export const semuaMohonPulihPpk = () => semuaDalam<MohonPulihPpk>("ppk_pulih_mohon");
+export async function bacaMohonPulihPpk(uid: string): Promise<MohonPulihPpk | undefined> {
+  return (await semuaDalam<MohonPulihPpk>("ppk_pulih_mohon"))[uid];
+}
+export const simpanMohonPulihPpk = (uid: string, v: MohonPulihPpk | null) => simpanDalam("ppk_pulih_mohon", uid, v);
 export async function simpanKunciPulihPpk(v: KunciPulihPpk, simpan = 3) {
   const p = await db();
   await upsert(p, K_PPK_PULIH, `${v.uid}:${v.kid}`, v, v.oleh);

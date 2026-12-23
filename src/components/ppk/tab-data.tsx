@@ -9,6 +9,7 @@ import { SET_DATA, SET_PORTAL, type DataSet, type Peraturan, type SetId, type Su
 import { semakKualiti } from "@/lib/ppk/kualiti";
 import type { Peti } from "./ppk-app";
 import { Info, RingkasanMudah } from "./fahami";
+import { AmaranPin } from "./kod-pemulihan";
 
 const LABEL_ISYARAT: Record<Isyarat["jenis"], string> = { persepsi: "Jurang persepsi SSKD vs SK@S Std 4", inflasi: "Inflasi TP PBD vs SPM/UPDLP", sahsiah: "SK@S 5.3 dan PdPc kedua-duanya rendah" };
 
@@ -66,19 +67,23 @@ function KadPeti({ peti }: { peti: Peti }) {
   const semakPin = () => (pin.length < 6 ? "PIN sekurang-kurangnya 6 aksara." : pin !== pin2 ? "PIN tidak sepadan." : "");
   return (
     <Card>
-      <TajukBahagian tajuk="Simpan data dalam pelayar ini" sub="Data 7 set, kehadiran kursus dan snapshot kitaran disulitkan dengan PIN anda (AES-256) dan disimpan dalam pelayar ini sahaja; data tidak dihantar ke pelayan. Jika lupa PIN, anda boleh memulihkannya dengan log masuk semula Google (akaun yang sama)." />
+      <TajukBahagian tajuk="Simpan data dalam pelayar ini" sub="Data 7 set, kehadiran kursus dan snapshot kitaran disulitkan dengan PIN anda (AES-256) dan disimpan dalam pelayar ini sahaja; data tidak dihantar ke pelayan. Jika lupa PIN, gunakan kod pemulihan anda atau mohon kelulusan Admin Analisis PPK." />
       {peti.kunci ? (
         <div className="mt-3 space-y-3 text-sm">
           <div className="flex flex-wrap items-center gap-3">
             <Badge variant="success"><Lock className="size-3" aria-hidden /> Disulitkan · disimpan automatik</Badge>
+            {peti.kunci.kod && <Badge variant="neutral"><KeyRound className="size-3" aria-hidden /> Kod pemulihan disediakan</Badge>}
             {peti.kunci.pulih
-              ? <Badge variant="neutral"><ShieldCheck className="size-3" aria-hidden /> Pemulihan PIN aktif</Badge>
-              : <span className="flex items-center gap-2 text-amber-700">Pemulihan PIN belum aktif.
+              ? <Badge variant="neutral"><ShieldCheck className="size-3" aria-hidden /> Pemulihan melalui Admin aktif</Badge>
+              : <span className="flex items-center gap-2 text-amber-700">Pemulihan melalui Admin belum aktif.
                   <button type="button" className="font-semibold underline" disabled={sibuk} onClick={async () => { setSibuk(true); setMesej((await peti.aktifkanPemulihan()) ? "" : "Tidak dapat menghubungi pelayan. Cuba lagi kemudian."); setSibuk(false); }}>Aktifkan</button></span>}
             {peti.disimpan && <span className="text-gray-500">Terakhir disimpan {new Date(peti.disimpan).toLocaleTimeString("ms-MY")}</span>}
             <Button variant="secondary" onClick={() => { setTukar((t) => !t); setMesej(""); setPin(""); setPin2(""); }}><KeyRound className="size-4" aria-hidden /> Tukar PIN</Button>
+            <Button variant="secondary" disabled={sibuk} onClick={async () => { setSibuk(true); try { await peti.janaKod(); } catch (err) { setMesej((err as Error).message); } setSibuk(false); }}
+              title="Kod lama tidak sah lagi selepas kod baharu dijana"><RotateCcw className="size-4" aria-hidden /> Jana kod pemulihan baharu</Button>
             <Button variant="danger" onClick={() => setSahPadam(true)}><Trash2 className="size-4" aria-hidden /> Padam data tersimpan</Button>
           </div>
+          {tukar && <AmaranPin />}
           {tukar && (
             <form className="flex flex-wrap items-end gap-3" onSubmit={async (e) => {
               e.preventDefault(); const m = semakPin(); if (m) return setMesej(m);
@@ -94,6 +99,8 @@ function KadPeti({ peti }: { peti: Peti }) {
           {mesej && <p className={mesej === "PIN ditukar." ? "text-emerald-700" : "text-red-700"} role="status">{mesej}</p>}
         </div>
       ) : (
+        <>
+        <div className="mt-3"><AmaranPin /></div>
         <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={async (e) => {
           e.preventDefault(); setMesej("");
           const m = semakPin(); if (m) return setMesej(m);
@@ -105,6 +112,7 @@ function KadPeti({ peti }: { peti: Peti }) {
           {peti.ada && <span className="text-xs text-amber-700">Data tersimpan sedia ada akan diganti. Buka dengan PIN di atas untuk menyambungnya.</span>}
           {mesej && <span className="text-sm text-red-700" role="alert">{mesej}</span>}
         </form>
+        </>
       )}
       <Modal buka={sahPadam} tutup={() => setSahPadam(false)} tajuk="Padam data tersimpan?" sub="Tindakan ini tidak boleh dibatalkan">
         <p className="text-sm">Data 7 set, kehadiran kursus dan snapshot kitaran yang disulitkan dalam pelayar ini akan dipadam. Data yang sedang dipaparkan kekal sehingga halaman ditutup.</p>

@@ -20,7 +20,9 @@ type DataPortal = PPDDataApi & { skas: { all(): Record<string, RekodSkas[]>; sek
 import { janaSimulasi } from "@/lib/ppk/simulasi";
 import { fmtTarikhPanjang, jadual, JADUAL_LALAI, labelTempoh, sahJadual, tetapkanJadual, type Jadual, type SenaraiLayak } from "@/lib/ppk/kpm";
 import { PulihPin } from "./pulih-pin";
-import { baca, bukaPeti, infoPeti, K, kunciBaharu, padamPeti, pulihPeti, simpanPeti, tambahPemulihan, tukarPin, tulis, type InfoPeti, type Kehadiran, type KunciPeti, type Kitaran, type RancanganPol, type SkopPegawai, type Snapshot, type VersiPeraturan } from "@/lib/ppk/stor";
+import { KodPemulihan } from "./kod-pemulihan";
+import { PermohonanPin } from "./permohonan-pin";
+import { baca, bukaPeti, infoPeti, janaKodPemulihan, K, kunciBaharu, padamPeti, pulihDenganKod, pulihPeti, simpanPeti, tambahPemulihan, tukarPin, tulis, type InfoPeti, type Kehadiran, type KunciPeti, type Kitaran, type RancanganPol, type SkopPegawai, type Snapshot, type VersiPeraturan } from "@/lib/ppk/stor";
 import { TabPeraturan } from "./tab-peraturan";
 import { TabData } from "./tab-data";
 import { TabPapan } from "./tab-papan";
@@ -65,13 +67,17 @@ export interface Peti {
   ada: InfoPeti | null; kunci: KunciPeti | null; disimpan: number | null;
   simpanDengan(pin: string): Promise<void>; buka(pin: string): Promise<void>; padam(): Promise<void>;
   tukarPin(pinBaru: string): Promise<void>;
-  /** Pulihkan dengan kunci daripada pelayan (selepas log masuk semula Google) dan tetapkan PIN baharu. */
+  /** Pulihkan dengan kunci daripada pelayan (selepas kelulusan Admin) dan tetapkan PIN baharu. */
   pulih(kunciPulih: string, pinBaru: string): Promise<void>;
+  /** Pulihkan dengan kod pemulihan; kod baharu dipaparkan selepas berjaya. */
+  pulihKod(kod: string, pinBaru: string): Promise<void>;
+  /** Jana kod pemulihan baharu (kod lama tidak sah lagi) dan paparkannya. */
+  janaKod(): Promise<void>;
   /** Cuba aktifkan pemulihan PIN jika belum (contohnya pelayan tidak dapat dihubungi semasa PIN ditetapkan). */
   aktifkanPemulihan(): Promise<boolean>;
 }
 
-const infoDari = (k: KunciPeti | null): InfoPeti => ({ t: Date.now(), bolehPulih: !!k?.pulih, kid: k?.pulih?.kid, lama: false });
+const infoDari = (k: KunciPeti | null): InfoPeti => ({ t: Date.now(), bolehPulih: !!k?.pulih, kid: k?.pulih?.kid, adaKod: !!k?.kod, lama: false });
 
 export function PpkApp() {
   const [k, setK] = useState<Keadaan>({ status: "memuat" });
@@ -100,6 +106,7 @@ export function PpkApp() {
   const tanyaEjen = useCallback((teks: string) => { window.PPDPembantu?.buka(teks); }, []);
   const [peti, setPeti] = useState<{ ada: InfoPeti | null; kunci: KunciPeti | null; disimpan: number | null }>({ ada: null, kunci: null, disimpan: null });
   const [lupaPin, setLupaPin] = useState(false);
+  const [kodBaru, setKodBaru] = useState<string | null>(null);
   const [pinBuka, setPinBuka] = useState("");
   // Sumber SK@S 5.4.1, 5.4.2 dan SPM: fail dimuat naik (lalai, sebelum sistem digunakan secara langsung) atau portal
   const [sumber, setSumberState] = useState<Partial<Record<SetId, SumberSet>>>(() => {
@@ -412,7 +419,9 @@ export function PpkApp() {
   const petiApi: Peti = {
     ada: peti.ada, kunci: peti.kunci, disimpan: peti.disimpan,
     async simpanDengan(pin) {
-      await pasangKunci(await kunciBaharu(pin));
+      const { k, kod } = await janaKodPemulihan(await kunciBaharu(pin));
+      await pasangKunci(k);
+      setKodBaru(kod);
     },
     async buka(pin) {
       const r = await bukaPeti(uid, pin);
@@ -420,7 +429,10 @@ export function PpkApp() {
       isiRef.current = r.isi;
       let k = r.k;
       if (!k.pulih) k = (await tambahPemulihan(k)) || k; // peti lama atau pendaftaran yang gagal sebelum ini
+      let kod: string | null = null;
+      if (!k.kod) ({ k, kod } = await janaKodPemulihan(k)); // peti sebelum kod pemulihan wujud
       await pasangKunci(k);
+      if (kod) setKodBaru(kod);
     },
     async padam() {
       await padamPeti(uid);
@@ -435,6 +447,19 @@ export function PpkApp() {
       setData(r.isi.data); setKehadiran(r.isi.kehadiran); setSnapshot(r.isi.snapshot);
       isiRef.current = r.isi;
       setPeti({ ada: infoDari(r.k), kunci: r.k, disimpan: Date.now() });
+    },
+    async pulihKod(kod, pinBaru) {
+      const r = await pulihDenganKod(uid, kod, pinBaru);
+      setData(r.isi.data); setKehadiran(r.isi.kehadiran); setSnapshot(r.isi.snapshot);
+      isiRef.current = r.isi;
+      setPeti({ ada: infoDari(r.k), kunci: r.k, disimpan: Date.now() });
+      setKodBaru(r.kodBaru);
+    },
+    async janaKod() {
+      if (!peti.kunci) throw new Error("Buka data tersimpan dahulu.");
+      const { k, kod } = await janaKodPemulihan(peti.kunci);
+      await pasangKunci(k);
+      setKodBaru(kod);
     },
     async aktifkanPemulihan() {
       if (!peti.kunci) return false;
@@ -597,6 +622,8 @@ export function PpkApp() {
               </form>
             )}
             {sedia && lupaPin && <PulihPin tutup={() => setLupaPin(false)} peti={petiApi} />}
+            {sedia && kodBaru && <KodPemulihan kod={kodBaru} tutup={() => setKodBaru(null)} />}
+            {sedia && adminPpk && <PermohonanPin />}
             {sedia && superadmin && tab === "peraturan" && (
               <TabPeraturan disahkan={kongsi.disahkan} lalai={PERATURAN_LALAI} bolehSahkan={superadmin} sahkan={sahkan} versi={kongsi.versi}
                 domainSektor={!adminPpk && peraturanPaparan ? new Set(peraturanPaparan.domain.map((d) => d.id)) : tanpaSektor ? new Set<string>() : null}

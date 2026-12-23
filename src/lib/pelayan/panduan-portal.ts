@@ -369,16 +369,17 @@ const TOPIK: Topik[] = [
   },
 
   {
-    id: "ppk_pin", tajuk: "PIN penyulitan data Analisis PPK (tetapkan, tukar, lupa PIN)", kata: "pin penyulitan sulit kunci peti lupa pin tukar pin pulih pulihkan simpan data pelayar dikunci buka data tersimpan kata laluan google",
-    boleh: ppk, siapa: "Pegawai PPD, Admin Analisis PPK dan Superadmin", halaman: "ppk",
+    id: "ppk_pin", tajuk: "PIN penyulitan data Analisis PPK (tetapkan, tukar, lupa PIN, kod pemulihan)", kata: "pin penyulitan sulit kunci peti lupa pin tukar pin pulih pulihkan kod pemulihan simpan data pelayar dikunci buka data tersimpan kelulusan admin mohon permohonan luluskan",
+    boleh: admin("ppk"), siapa: "Admin Analisis PPK dan Superadmin", halaman: "ppk",
     langkah: [
-      "Tetapkan PIN: buka \"Muat Naik Data\", turun ke kad \"Simpan data dalam pelayar ini\", isi \"PIN baharu\" dan \"Ulang PIN\" (sekurang-kurangnya 6 aksara), kemudian tekan \"Sulitkan dan simpan\". Data disimpan automatik selepas itu.",
-      "Buka data: setiap kali Analisis PPK dibuka, masukkan PIN pada jalur \"Data tersimpan anda … dikunci\" dan tekan \"Buka\".",
-      "Tukar PIN: selepas data dibuka, tekan \"Tukar PIN\" dalam kad \"Simpan data dalam pelayar ini\", isi PIN baharu dua kali dan tekan \"Simpan PIN baharu\".",
-      "Lupa PIN: tekan \"Lupa PIN?\" pada jalur PIN, log masuk dengan akaun Google KPM yang sama dengan akaun portal, masukkan kata laluan Google jika diminta, kemudian tetapkan PIN baharu. Semua data kekal.",
-      "Jika muncul \"anda perlu memasukkan kata laluan Google sekali lagi\": log keluar dari akaun Google (pautan disediakan dalam tetingkap), kembali dan tekan butang Google semula.",
+      "Tetapkan PIN: buka \"Muat Naik Data\", turun ke kad \"Simpan data dalam pelayar ini\", isi \"PIN baharu\" dan \"Ulang PIN\" (sekurang-kurangnya 6 aksara), kemudian tekan \"Sulitkan dan simpan\".",
+      "Kod pemulihan dipaparkan SEKALI sahaja: salin atau muat turun, simpan berasingan daripada komputer (contohnya cetak dan simpan dalam laci berkunci), tandakan \"Saya telah menyimpan…\" dan tekan \"Selesai\".",
+      "Buka data: masukkan PIN pada jalur \"Data tersimpan anda … dikunci\" dan tekan \"Buka\". Tukar PIN atau \"Jana kod pemulihan baharu\" dalam kad yang sama selepas data dibuka.",
+      "Lupa PIN dengan kod: tekan \"Lupa PIN?\", pilih \"Kod pemulihan\", masukkan kod dan PIN baharu. Kod baharu akan dipaparkan; kod lama tidak sah lagi.",
+      "Lupa PIN tanpa kod: tekan \"Lupa PIN?\", pilih \"Kelulusan Admin\" dan \"Hantar permohonan kepada Admin\". Hubungi Admin lain. Selepas diluluskan, buka semula \"Lupa PIN?\" di pelayar yang sama dan tetapkan PIN baharu dalam 30 minit.",
+      "Meluluskan permohonan (Admin lain / Superadmin): jalur kuning \"permohonan pemulihan PIN menunggu\" di Analisis PPK → \"Semak permohonan\" → sahkan identiti pegawai secara bersemuka atau telefon → \"Luluskan\" atau \"Tolak\".",
     ],
-    nota: "Data guru individu disulitkan dan disimpan dalam pelayar pegawai sahaja; tidak dihantar ke pelayan. Pemulihan PIN hanya untuk pemilik data sendiri, memerlukan kata laluan Google dimasukkan dalam 10 minit terakhir, dan setiap pemulihan direkodkan dalam log audit. Lencana \"Pemulihan PIN aktif\" menunjukkan pemulihan tersedia; jika tertulis \"belum aktif\", tekan \"Aktifkan\". Data yang disimpan sebelum ciri ini wujud akan diaktifkan secara automatik apabila dibuka dengan PIN. Data dalam pelayar lain atau komputer lain tidak dikongsi; muat naik semula fail di sana.",
+    nota: "Data guru individu disulitkan dan disimpan dalam pelayar sahaja; tidak dihantar ke pelayan. Tiada sesiapa, termasuk Admin, boleh melihat PIN, kod pemulihan atau data. Jangan kongsi PIN atau kod; jangan simpan kod bersama PIN atau dalam fail di komputer yang sama; kunci komputer apabila meninggalkan meja. Permohonan sendiri mesti diluluskan oleh Admin lain; kelulusan sah 30 minit dan sekali guna; permohonan luput selepas 7 hari. Setiap permohonan, kelulusan dan pemulihan direkodkan dalam log audit. Data dalam pelayar atau komputer lain adalah berasingan.",
   },
   {
     id: "ppk_ejen", tajuk: "Analisis keperluan latihan oleh Pembantu tidak berfungsi", kata: "ejen ppk tanya ejen analisis pembantu amaran peraturan jpn belum disahkan sektor belum ditetapkan tidak berfungsi",
